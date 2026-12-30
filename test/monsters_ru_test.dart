@@ -1,0 +1,60 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+Object readJson(String path) {
+  return jsonDecode(File(path).readAsStringSync());
+}
+
+// CR в русском файле — дробь текстом («1/4»), в srd_monsters.json — число.
+String crText(num cr) {
+  if (cr == 0.125) return '1/8';
+  if (cr == 0.25) return '1/4';
+  if (cr == 0.5) return '1/2';
+  return cr.toInt().toString();
+}
+
+void main() {
+  final ru = readJson('assets/data/srd_monsters_ru_part1.json') as Map;
+  final list = readJson('assets/data/srd_monsters.json') as List;
+  final en = <String, Map>{};
+  for (final m in list) {
+    en[m['id'] as String] = m as Map;
+  }
+  final monsters = (ru['monsters'] as List).cast<Map>();
+
+  test('каждое существо есть в srd_monsters.json', () {
+    for (final m in monsters) {
+      expect(en.containsKey(m['id']), isTrue, reason: '${m['id']}');
+    }
+  });
+
+  test('AC, HP, CR и XP совпадают с английскими данными', () {
+    for (final m in monsters) {
+      final e = en[m['id']]!;
+      final id = m['id'];
+      expect(m['ac'], e['ac'], reason: '$id AC');
+      expect(m['hp'], e['hp'], reason: '$id HP');
+      expect(m['cr'], crText(e['cr'] as num), reason: '$id CR');
+      expect(m['xp'], e['xp'], reason: '$id XP');
+    }
+  });
+
+  test('у каждого существа есть русское название и тип', () {
+    for (final m in monsters) {
+      expect(m['nameRu'], isNotEmpty, reason: '${m['id']}');
+      expect(m['typeRu'], isNotEmpty, reason: '${m['id']}');
+    }
+  });
+
+  test('пропущенные существа в метаданных не присутствуют', () {
+    final meta = ru['_meta'] as Map;
+    final missing = (meta['missing'] as List).cast<String>();
+    final present = monsters.map((m) => m['id']).toSet();
+    for (final id in missing) {
+      expect(present.contains(id), isFalse, reason: id);
+    }
+    expect(present.length + missing.length, 18);
+  });
+}

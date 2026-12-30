@@ -324,6 +324,7 @@ class CampaignMap {
     this.partyX = 1.5,
     this.partyY = 1.5,
     this.markers = const [],
+    this.imageRef,
   });
 
   factory CampaignMap.fromJson(Map<String, dynamic> json) => CampaignMap(
@@ -331,6 +332,7 @@ class CampaignMap {
     partyX: (json['partyX'] as num?)?.toDouble() ?? 1.5,
     partyY: (json['partyY'] as num?)?.toDouble() ?? 1.5,
     markers: _readList(json['markers'], MapMarker.fromJson),
+    imageRef: json['imageRef'] as String?,
   );
 
   final double kmPerCell;
@@ -338,16 +340,22 @@ class CampaignMap {
   final double partyY;
   final List<MapMarker> markers;
 
+  /// Ссылка на картинку карты (см. ImageStore); null — без картинки.
+  final String? imageRef;
+
   CampaignMap copyWith({
     double? kmPerCell,
     double? partyX,
     double? partyY,
     List<MapMarker>? markers,
+    String? imageRef,
+    bool clearImage = false,
   }) => CampaignMap(
     kmPerCell: kmPerCell ?? this.kmPerCell,
     partyX: partyX ?? this.partyX,
     partyY: partyY ?? this.partyY,
     markers: markers ?? this.markers,
+    imageRef: clearImage ? null : (imageRef ?? this.imageRef),
   );
 
   Map<String, dynamic> toJson() => {
@@ -355,6 +363,7 @@ class CampaignMap {
     'partyX': partyX,
     'partyY': partyY,
     'markers': [for (final m in markers) m.toJson()],
+    'imageRef': imageRef,
   };
 }
 
@@ -569,6 +578,7 @@ class BattleState {
     this.cols = 20,
     this.rows = 15,
     this.cellFeet = 5,
+    this.backgroundRef,
   });
 
   factory BattleState.fromJson(Map<String, dynamic> json) => BattleState(
@@ -578,9 +588,11 @@ class BattleState {
     cols: json['cols'] as int? ?? 20,
     rows: json['rows'] as int? ?? 15,
     cellFeet: json['cellFeet'] as int? ?? 5,
+    backgroundRef: json['backgroundRef'] as String?,
   );
 
   final List<Combatant> combatants;
+  final String? backgroundRef;
   final int round;
   final String? currentId;
   final int cols;
@@ -597,7 +609,12 @@ class BattleState {
     int? cols,
     int? rows,
     int? cellFeet,
+    String? backgroundRef,
+    bool clearBackground = false,
   }) => BattleState(
+    backgroundRef: clearBackground
+        ? null
+        : (backgroundRef ?? this.backgroundRef),
     combatants: combatants ?? this.combatants,
     round: round ?? this.round,
     currentId: clearCurrent ? null : (currentId ?? this.currentId),
@@ -613,6 +630,7 @@ class BattleState {
     'cols': cols,
     'rows': rows,
     'cellFeet': cellFeet,
+    'backgroundRef': backgroundRef,
   };
 }
 

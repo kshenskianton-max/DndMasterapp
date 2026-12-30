@@ -94,38 +94,60 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
-      # Папки android/ и web/ пока не в репозитории: создаём их только в CI.
+      # Папки android/ и web/ в репозиторий не кладём: создаём в CI.
+      # applicationId фиксирован параметрами --org и --project-name и больше
+      # не меняется: иначе Android считает приложение другим и обновление
+      # не ставится поверх старой версии.
       - name: Platform folders
         run: |
           if [ ! -d android ] || [ ! -d web ]; then
             flutter create --platforms=android,web --project-name dnd_master_assistant --org ru.dndmaster .
           fi
 
-      # Подпись: если заданы секреты ANDROID_*, APK подписывается постоянным
-      # ключом, и новая сборка ставится поверх старой без удаления.
-      # Номер сборки растёт с каждым запуском (versionCode), что нужно для обновления.
-      - name: Build release APK
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+      - name: Check applicationId
+        run: |
+          APP_ID=$(grep -rh "applicationId" android/app/build.gradle* | head -n 1 | grep -o '"[^"]*"' | tr -d '"')
+          echo "applicationId: $APP_ID"
+          if [ "$APP_ID" != "ru.dndmaster.dnd_master_assistant" ]; then
+            echo "::error title=applicationId изменился::Ожидалось ru.dndmaster.dnd_master_assistant, получено $APP_ID. Менять нельзя: обновление перестанет ставиться."
+            exit 1
+          fi
 
-      - name: Sign APK
+      # Один APK на архитектуру (arm64-v8a, armeabi-v7a, x86_64) — меньше размер.
+      # Обфускация: код труднее читать; символы для разбора сбоев не публикуем.
+      - name: Build release APKs
+        run: |
+          flutter build apk --release --split-per-abi --obfuscate \
+            --split-debug-info=build/symbols \
+            --build-number=${{ github.run_number }}
+
+      # Подпись постоянным ключом из секретов. Без секретов шаг падает намеренно:
+      # APK, подписанный временным ключом раннера, нельзя обновлять поверх.
+      - name: Sign APKs with release key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          APK=build/app/outputs/flutter-apk/app-release.apk
-          OUT=build/app/outputs/flutter-apk/dnd-master-test.apk
-          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
-            echo "::warning title=APK не подписан постоянным ключом::Задайте секреты ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Без них обновление поверх старой сборки не установится."
-            cp "$APK" "$OUT"
-            exit 0
+          set -euo pipefail
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error title=Нет секретов подписи::Задайте ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (см. docs/release-signing.md)."
+            exit 1
           fi
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-          "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KS_ALIAS" \
-            --ks-pass "env:KS_PASS" --key-pass "env:KEY_PASS" --out "$OUT" "$APK"
-          "$APKSIGNER" verify --print-certs "$OUT" | head -n 3
+          OUT_DIR=build/app/outputs/flutter-apk
+          for apk in "$OUT_DIR"/app-*-release.apk; do
+            abi=$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')
+            out="$OUT_DIR/dnd-master-$abi.apk"
+            "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KS_ALIAS" \
+              --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out "$out" "$apk"
+            "$APKSIGNER" verify --print-certs "$out" > "$RUNNER_TEMP/certs.txt"
+            FP=$(grep "SHA-256 digest" "$RUNNER_TEMP/certs.txt" | head -n 1 | awk '{print $NF}')
+            echo "$(basename "$out"): SHA-256 сертификата $FP" >> "$GITHUB_STEP_SUMMARY"
+          done
+          rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Build web
         run: flutter build web --release
@@ -134,5 +156,5 @@ jobs:
         with:
           name: test-build-${{ github.sha }}
           path: |
-            build/app/outputs/flutter-apk/dnd-master-test.apk
+            build/app/outputs/flutter-apk/dnd-master-*.apk
             build/web

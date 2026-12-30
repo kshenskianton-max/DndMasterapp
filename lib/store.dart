@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'engine.dart' as engine;
+import 'image_store.dart';
 import 'models.dart';
 
 /// Состояние приложения и локальное хранение (один JSON-документ).
@@ -521,6 +522,30 @@ class AppStore extends ChangeNotifier {
 
   void updateMap(CampaignMap map) {
     _editActive((c) => c.copyWith(map: map));
+  }
+
+  /// Задаёт картинку карты. Прежний файл удаляется, если он заменён.
+  void setMapImage(String? ref) {
+    final old = activeCampaign?.map.imageRef;
+    if (old != null && old != ref) ImageStore.delete(old);
+    _editActive(
+      (c) => c.copyWith(
+        map: ref == null
+            ? c.map.copyWith(clearImage: true)
+            : c.map.copyWith(imageRef: ref),
+      ),
+    );
+  }
+
+  /// Фон поля боя: картинка за сеткой.
+  void setBattleBackground(String? ref) {
+    final old = activeCampaign?.battle.backgroundRef;
+    if (old != null && old != ref) ImageStore.delete(old);
+    _editBattle(
+      (b) => ref == null
+          ? b.copyWith(clearBackground: true)
+          : b.copyWith(backgroundRef: ref),
+    );
   }
 
   // Заметки

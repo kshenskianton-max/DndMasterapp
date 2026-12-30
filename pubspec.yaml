@@ -3,7 +3,7 @@ description: "Помощник Мастера D&D 5e (редакция 2014), о
 publish_to: "none"
 
 # Версия: patch и build +1 при каждом пуше, который собирает APK.
-version: 0.1.1+2
+version: 0.2.0+1
 
 environment:
   sdk: ^3.14.4
@@ -18,6 +18,10 @@ dependencies:
   material_ui: ^1.1.0
   # Локальное хранение данных (JSON), работает на Android, iOS и Web.
   shared_preferences: ^2.3.0
+  # Выбор картинок из галереи (карта и поле боя), без разрешений на Android.
+  image_picker: ^1.1.2
+  # Папка приложения для файлов картинок (Android, iOS, компьютер).
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_test:

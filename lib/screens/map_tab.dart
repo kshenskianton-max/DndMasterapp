@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../image_picker_util.dart';
+import '../image_store.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
@@ -51,6 +53,15 @@ class _MapTabState extends State<MapTab> {
                 tooltip: tr(context, 'Список меток', 'Marker list'),
                 icon: const Icon(Icons.format_list_bulleted),
                 onPressed: () => _showList(context, map),
+              ),
+              IconButton(
+                tooltip: tr(context, 'Картинка карты', 'Map image'),
+                icon: const Icon(Icons.image_outlined),
+                onPressed: () => editImage(
+                  context,
+                  current: map.imageRef,
+                  apply: widget.store.setMapImage,
+                ),
               ),
               IconButton(
                 tooltip: tr(context, 'Масштаб', 'Scale'),
@@ -253,6 +264,10 @@ class _MapCanvas extends StatelessWidget {
         height: height,
         child: Stack(
           children: [
+            if (map.imageRef != null)
+              Positioned.fill(
+                child: ImageStore.view(map.imageRef!, fit: BoxFit.fill),
+              ),
             Positioned.fill(
               child: CustomPaint(painter: _GridPainter(scheme.outlineVariant)),
             ),

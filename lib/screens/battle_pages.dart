@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bestiary.dart';
 import '../engine.dart';
+import '../image_picker_util.dart';
+import '../image_store.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
@@ -468,6 +470,15 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
             icon: const Icon(Icons.aspect_ratio),
             onPressed: () => _editGrid(context, battle),
           ),
+          IconButton(
+            tooltip: tr(context, 'Фон поля', 'Field background'),
+            icon: const Icon(Icons.image_outlined),
+            onPressed: () => editImage(
+              context,
+              current: battle.backgroundRef,
+              apply: widget.store.setBattleBackground,
+            ),
+          ),
         ],
       ),
       body: Column(
@@ -532,7 +543,16 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
               boundaryMargin: const EdgeInsets.all(120),
               child: Padding(
                 padding: const EdgeInsets.all(appGap),
-                child: Column(
+                child: Stack(
+                  children: [
+                    if (battle.backgroundRef != null)
+                      Positioned.fill(
+                        child: ImageStore.view(
+                          battle.backgroundRef!,
+                          fit: BoxFit.fill,
+                        ),
+                      ),
+                    Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (var y = 0; y < battle.rows; y++)
@@ -550,6 +570,8 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                             ),
                         ],
                       ),
+                  ],
+                    ),
                   ],
                 ),
               ),

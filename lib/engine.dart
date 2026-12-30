@@ -1,7 +1,7 @@
 import 'models.dart';
 
-/// Максимальный уровень персонажа в приложении (по ТЗ).
-const int maxCharacterLevel = 12;
+/// Максимальный уровень персонажа по правилам D&D 5e 2014.
+const int maxCharacterLevel = 20;
 
 /// Таблица опыта PHB 2014. Индекс i — минимум XP для уровня i + 1.
 const List<int> xpThresholds = [
@@ -17,7 +17,24 @@ const List<int> xpThresholds = [
   64000,
   85000,
   100000,
+  120000,
+  140000,
+  165000,
+  195000,
+  225000,
+  265000,
+  305000,
+  355000,
 ];
+
+/// Бонус мастерства по уровню (PHB 2014).
+int proficiencyBonusFor(int level) {
+  if (level >= 17) return 6;
+  if (level >= 13) return 5;
+  if (level >= 9) return 4;
+  if (level >= 5) return 3;
+  return 2;
+}
 
 /// Уровень по накопленному опыту (с ограничением максимумом).
 int levelForXp(int xp) {
@@ -73,7 +90,7 @@ Character applyXp(
   );
 }
 
-/// Ручная установка уровня (режим этапов). Значение ограничивается 1..12.
+/// Ручная установка уровня (режим этапов). Значение ограничивается 1..20.
 Character setLevel(Character character, int level, {String reason = ''}) {
   final clamped = level < 1
       ? 1

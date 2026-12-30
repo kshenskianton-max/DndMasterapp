@@ -340,6 +340,8 @@ class Campaign {
     this.quests = const [],
     this.notes = const [],
     this.map = const CampaignMap(),
+    this.plot = const PlotBoard(),
+    this.templates = const [],
   });
 
   factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
@@ -354,6 +356,10 @@ class Campaign {
     map: json['map'] == null
         ? const CampaignMap()
         : CampaignMap.fromJson(json['map'] as Map<String, dynamic>),
+    plot: json['plot'] == null
+        ? const PlotBoard()
+        : PlotBoard.fromJson(json['plot'] as Map<String, dynamic>),
+    templates: _readList(json['templates'], EncounterTemplate.fromJson),
   );
 
   final String id;
@@ -365,6 +371,8 @@ class Campaign {
   final List<Quest> quests;
   final List<Note> notes;
   final CampaignMap map;
+  final PlotBoard plot;
+  final List<EncounterTemplate> templates;
 
   Campaign copyWith({
     String? name,
@@ -374,6 +382,8 @@ class Campaign {
     List<Quest>? quests,
     List<Note>? notes,
     CampaignMap? map,
+    PlotBoard? plot,
+    List<EncounterTemplate>? templates,
   }) => Campaign(
     id: id,
     name: name ?? this.name,
@@ -384,6 +394,8 @@ class Campaign {
     quests: quests ?? this.quests,
     notes: notes ?? this.notes,
     map: map ?? this.map,
+    plot: plot ?? this.plot,
+    templates: templates ?? this.templates,
   );
 
   Map<String, dynamic> toJson() => {
@@ -396,6 +408,150 @@ class Campaign {
     'characters': [for (final c in characters) c.toJson()],
     'quests': [for (final q in quests) q.toJson()],
     'notes': [for (final n in notes) n.toJson()],
+    'plot': plot.toJson(),
+    'templates': [for (final t in templates) t.toJson()],
+  };
+}
+
+/// Блок сюжетной доски: название и текст, позиция на холсте.
+class PlotBlock {
+  const PlotBlock({
+    required this.id,
+    required this.title,
+    required this.text,
+    required this.x,
+    required this.y,
+  });
+
+  factory PlotBlock.fromJson(Map<String, dynamic> json) => PlotBlock(
+    id: json['id'] as String,
+    title: json['title'] as String? ?? '',
+    text: json['text'] as String? ?? '',
+    x: (json['x'] as num? ?? 0).toDouble(),
+    y: (json['y'] as num? ?? 0).toDouble(),
+  );
+
+  final String id;
+  final String title;
+  final String text;
+  final double x;
+  final double y;
+
+  PlotBlock copyWith({String? title, String? text, double? x, double? y}) =>
+      PlotBlock(
+        id: id,
+        title: title ?? this.title,
+        text: text ?? this.text,
+        x: x ?? this.x,
+        y: y ?? this.y,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'text': text,
+    'x': x,
+    'y': y,
+  };
+}
+
+/// Стрелка между блоками сюжетной доски: от [fromId] к [toId].
+class PlotLink {
+  const PlotLink({required this.id, required this.fromId, required this.toId});
+
+  factory PlotLink.fromJson(Map<String, dynamic> json) => PlotLink(
+    id: json['id'] as String,
+    fromId: json['fromId'] as String,
+    toId: json['toId'] as String,
+  );
+
+  final String id;
+  final String fromId;
+  final String toId;
+
+  Map<String, dynamic> toJson() => {'id': id, 'fromId': fromId, 'toId': toId};
+}
+
+/// Сюжетная доска кампании.
+class PlotBoard {
+  const PlotBoard({this.blocks = const [], this.links = const []});
+
+  factory PlotBoard.fromJson(Map<String, dynamic> json) => PlotBoard(
+    blocks: _readList(json['blocks'], PlotBlock.fromJson),
+    links: _readList(json['links'], PlotLink.fromJson),
+  );
+
+  final List<PlotBlock> blocks;
+  final List<PlotLink> links;
+
+  PlotBoard copyWith({List<PlotBlock>? blocks, List<PlotLink>? links}) =>
+      PlotBoard(
+        blocks: blocks ?? this.blocks,
+        links: links ?? this.links,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'blocks': [for (final b in blocks) b.toJson()],
+    'links': [for (final l in links) l.toJson()],
+  };
+}
+
+/// Строка заготовки: существо из бестиария и количество.
+class EncounterEntry {
+  const EncounterEntry({required this.monsterId, required this.count});
+
+  factory EncounterEntry.fromJson(Map<String, dynamic> json) => EncounterEntry(
+    monsterId: json['monsterId'] as String,
+    count: json['count'] as int? ?? 1,
+  );
+
+  final String monsterId;
+  final int count;
+
+  EncounterEntry copyWith({int? count}) =>
+      EncounterEntry(monsterId: monsterId, count: count ?? this.count);
+
+  Map<String, dynamic> toJson() => {'monsterId': monsterId, 'count': count};
+}
+
+/// Собственная заготовка энкаунтера кампании.
+class EncounterTemplate {
+  const EncounterTemplate({
+    required this.id,
+    required this.name,
+    required this.entries,
+    this.notes = '',
+  });
+
+  factory EncounterTemplate.fromJson(Map<String, dynamic> json) =>
+      EncounterTemplate(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? '',
+        notes: json['notes'] as String? ?? '',
+        entries: _readList(json['entries'], EncounterEntry.fromJson),
+      );
+
+  final String id;
+  final String name;
+  final String notes;
+  final List<EncounterEntry> entries;
+
+  EncounterTemplate copyWith({
+    String? name,
+    String? notes,
+    List<EncounterEntry>? entries,
+  }) => EncounterTemplate(
+    id: id,
+    name: name ?? this.name,
+    notes: notes ?? this.notes,
+    entries: entries ?? this.entries,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'notes': notes,
+    'entries': [for (final e in entries) e.toJson()],
   };
 }
 
@@ -407,6 +563,7 @@ class AppData {
     required this.activeCampaignId,
     required this.theme,
     this.library = const {},
+    this.language = 'ru',
   });
 
   factory AppData.empty() => const AppData(
@@ -423,11 +580,15 @@ class AppData {
   final AppThemeMode theme;
   final Map<String, dynamic> library;
 
+  /// Код языка интерфейса: 'ru' или 'en'.
+  final String language;
+
   AppData copyWith({
     List<Campaign>? campaigns,
     String? activeCampaignId,
     bool clearActive = false,
     AppThemeMode? theme,
+    String? language,
   }) => AppData(
     campaigns: campaigns ?? this.campaigns,
     activeCampaignId: clearActive
@@ -435,6 +596,7 @@ class AppData {
         : (activeCampaignId ?? this.activeCampaignId),
     theme: theme ?? this.theme,
     library: library,
+    language: language ?? this.language,
   );
 
   factory AppData.fromJson(Map<String, dynamic> json) => AppData(
@@ -444,6 +606,7 @@ class AppData {
         ? AppThemeMode.light
         : AppThemeMode.dark,
     library: json['library'] as Map<String, dynamic>? ?? const {},
+    language: json['language'] == 'en' ? 'en' : 'ru',
   );
 
   Map<String, dynamic> toJson() => {
@@ -452,5 +615,6 @@ class AppData {
     'activeCampaignId': activeCampaignId,
     'theme': theme.name,
     'library': library,
+    'language': language,
   };
 }

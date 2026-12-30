@@ -15,21 +15,23 @@ void main() {
       expect(levelForXp(6500), 5);
       expect(levelForXp(64000), 10);
       expect(levelForXp(100000), 12);
+      expect(levelForXp(355000), 20);
+      expect(levelForXp(354999), 19);
     });
 
-    test('уровень ограничен 12', () {
+    test('уровень ограничен 20', () {
       expect(levelForXp(355000), maxCharacterLevel);
     });
 
     test('опыт до следующего уровня', () {
       expect(xpToNextLevel(_hero(xp: 100)), 200);
-      expect(xpToNextLevel(_hero(level: 12, xp: 120000)), isNull);
+      expect(xpToNextLevel(_hero(level: 20, xp: 355000)), isNull);
     });
 
     test('прогресс внутри уровня', () {
       expect(xpProgress(_hero(xp: 0)), 0.0);
       expect(xpProgress(_hero(xp: 150)), 0.5);
-      expect(xpProgress(_hero(level: 12, xp: 120000)), 1.0);
+      expect(xpProgress(_hero(level: 20, xp: 355000)), 1.0);
     });
   });
 
@@ -52,7 +54,7 @@ void main() {
       expect(hero.level, 1);
     });
 
-    test('ручной уровень ограничен 1..12', () {
+    test('ручной уровень ограничен 1..20', () {
       expect(setLevel(_hero(), 0).level, 1);
       expect(setLevel(_hero(), 99).level, maxCharacterLevel);
       expect(setLevel(_hero(), 4, reason: 'Этап').level, 4);

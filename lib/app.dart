@@ -14,15 +14,22 @@ class DndMasterApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppThemeMode>(
-      valueListenable: store.themeListenable,
-      builder: (context, mode, _) {
-        return MaterialApp(
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: buildAppTheme(mode),
-          home: HomeShell(store: store),
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        return ValueListenableBuilder<AppThemeMode>(
+          valueListenable: store.themeListenable,
+          builder: (context, mode, _) {
+            return MaterialApp(
+              onGenerateTitle: (context) =>
+                  AppLocalizations.of(context).appTitle,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale(store.language),
+              theme: buildAppTheme(mode),
+              home: HomeShell(store: store),
+            );
+          },
         );
       },
     );

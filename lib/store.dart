@@ -61,6 +61,8 @@ class AppStore extends ChangeNotifier {
 
   AppThemeMode get theme => _data.theme;
 
+  String get language => _data.language;
+
   Campaign? get activeCampaign {
     final id = _data.activeCampaignId;
     for (final campaign in _data.campaigns) {
@@ -95,6 +97,10 @@ class AppStore extends ChangeNotifier {
 
   void setTheme(AppThemeMode mode) {
     _commit(_data.copyWith(theme: mode));
+  }
+
+  void setLanguage(String code) {
+    _commit(_data.copyWith(language: code == 'en' ? 'en' : 'ru'));
   }
 
   // Кампании
@@ -268,6 +274,36 @@ class AppStore extends ChangeNotifier {
         notes: [
           for (final n in c.notes)
             if (n.id != noteId) n,
+        ],
+      ),
+    );
+  }
+
+  // Сюжетная доска
+
+  void savePlot(PlotBoard plot) {
+    _editActive((c) => c.copyWith(plot: plot));
+  }
+
+  // Заготовки энкаунтеров
+
+  void saveTemplate(EncounterTemplate template) {
+    _editActive((c) {
+      final exists = c.templates.any((t) => t.id == template.id);
+      return c.copyWith(
+        templates: exists
+            ? [for (final t in c.templates) t.id == template.id ? template : t]
+            : [...c.templates, template],
+      );
+    });
+  }
+
+  void deleteTemplate(String templateId) {
+    _editActive(
+      (c) => c.copyWith(
+        templates: [
+          for (final t in c.templates)
+            if (t.id != templateId) t,
         ],
       ),
     );

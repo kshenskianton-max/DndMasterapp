@@ -34,7 +34,7 @@ class _HomeShellState extends State<HomeShell> {
             stage: 3,
           ),
           PlaceholderTab(titleRu: 'Поле боя', titleEn: 'Battlefield', stage: 4),
-          const LibraryTab(),
+          LibraryTab(store: widget.store),
         ],
       ),
       bottomNavigationBar: NavigationBar(

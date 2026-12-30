@@ -7,6 +7,8 @@ import '../widgets.dart';
 import 'group_pages.dart';
 import 'note_pages.dart';
 import 'quest_pages.dart';
+import 'settings_page.dart';
+import 'plot_pages.dart';
 
 /// Вкладка «Кампания»: выбранная кампания, группа, квесты и заметки.
 class CampaignTab extends StatelessWidget {
@@ -25,9 +27,13 @@ class CampaignTab extends StatelessWidget {
             title: Text(campaign?.name ?? tr(context, 'Кампании', 'Campaigns')),
             actions: [
               IconButton(
-                tooltip: tr(context, 'Тема', 'Theme'),
-                icon: const Icon(Icons.palette_outlined),
-                onPressed: () => _pickTheme(context),
+                tooltip: tr(context, 'Настройки', 'Settings'),
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsPage(store: store),
+                  ),
+                ),
               ),
               IconButton(
                 tooltip: tr(context, 'Все кампании', 'All campaigns'),
@@ -59,23 +65,6 @@ class CampaignTab extends StatelessWidget {
         );
       },
     );
-  }
-
-  Future<void> _pickTheme(BuildContext context) async {
-    final picked = await showDialog<AppThemeMode>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: Text(tr(dialogContext, 'Тема', 'Theme')),
-        children: [
-          for (final mode in AppThemeMode.values)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(dialogContext).pop(mode),
-              child: Text(themeModeLabel(dialogContext, mode)),
-            ),
-        ],
-      ),
-    );
-    if (picked != null) store.setTheme(picked);
   }
 }
 
@@ -191,6 +180,30 @@ class _CampaignBody extends StatelessWidget {
                     context,
                     'Активных: $active из ${campaign.quests.length}',
                     'Active: $active of ${campaign.quests.length}',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        SectionTitle(title: tr(context, 'Сюжет', 'Story')),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PlotBoardPage(store: store),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.hub_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Сюжетная доска: блоков ${campaign.plot.blocks.length}',
+                    'Plot board: blocks ${campaign.plot.blocks.length}',
                   ),
                 ),
               ),

@@ -2,27 +2,61 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../bestiary.dart';
+import '../store.dart';
 import '../widgets.dart';
+import 'encounter_pages.dart';
+import 'items_view.dart';
 import 'monster_page.dart';
 
-/// Вкладка «Библиотека». Сейчас содержит бестиарий SRD 2014.
-class LibraryTab extends StatefulWidget {
-  const LibraryTab({super.key});
+/// Вкладка «Библиотека»: бестиарий, справочник предметов и заготовки.
+class LibraryTab extends StatelessWidget {
+  const LibraryTab({super.key, required this.store});
+
+  final AppStore store;
 
   @override
-  State<LibraryTab> createState() => _LibraryTabState();
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr(context, 'Библиотека', 'Library')),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: tr(context, 'Бестиарий', 'Bestiary')),
+              Tab(text: tr(context, 'Предметы', 'Items')),
+              Tab(text: tr(context, 'Заготовки', 'Templates')),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            const MonstersView(),
+            const ItemsView(),
+            TemplatesView(store: store),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _LibraryTabState extends State<LibraryTab> {
+/// Бестиарий SRD 2014: поиск, категории и список существ.
+class MonstersView extends StatefulWidget {
+  const MonstersView({super.key});
+
+  @override
+  State<MonstersView> createState() => _MonstersViewState();
+}
+
+class _MonstersViewState extends State<MonstersView> {
   late final Future<List<Monster>> _bestiary = loadBestiary(rootBundle);
   String _query = '';
   String? _category;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'Бестиарий', 'Bestiary'))),
-      body: FutureBuilder<List<Monster>>(
+    return FutureBuilder<List<Monster>>(
         future: _bestiary,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -101,8 +135,7 @@ class _LibraryTabState extends State<LibraryTab> {
             ],
           );
         },
-      ),
-    );
+      );
   }
 
   static const Map<String, (String, String)> _categories = {

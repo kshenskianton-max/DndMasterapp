@@ -103,7 +103,7 @@ class _MapTabState extends State<MapTab> {
                     ),
                     Positioned(
                       left: appGap,
-                      bottom: appGap,
+                      top: appGap,
                       child: _ScaleBadge(
                         text: tr(
                           context,

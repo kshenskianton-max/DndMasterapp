@@ -34,6 +34,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('Кампания'), findsOneWidget);
-    expect(find.text('Библиотека'), findsOneWidget);
+    expect(find.text('Библиотека'), findsWidgets);
   });
 }

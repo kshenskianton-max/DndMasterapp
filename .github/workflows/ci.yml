@@ -24,7 +24,17 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze
-        run: flutter analyze
+        run: |
+          set +e
+          flutter analyze > analyze.txt 2>&1
+          code=$?
+          cat analyze.txt
+          # Дублируем ошибки и предупреждения анализатора аннотациями,
+          # чтобы их было видно в интерфейсе GitHub.
+          grep -E "(error|warning) •" analyze.txt | while IFS= read -r line; do
+            echo "::error title=flutter analyze::$line"
+          done
+          exit $code
 
       - name: Test
         run: flutter test

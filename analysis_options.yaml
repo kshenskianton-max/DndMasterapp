@@ -6,6 +6,8 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+    # Сгенерированная локализация (flutter gen-l10n), не редактируется вручную.
+    - lib/l10n/app_localizations*.dart
 
 linter:
   rules:

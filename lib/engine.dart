@@ -361,4 +361,3 @@ List<Combatant> initiativeOrder(List<Combatant> combatants) {
 
 /// HP в пределах 0..максимум.
 int clampHp(int hp, int maxHp) => hp.clamp(0, maxHp < 0 ? 0 : maxHp).toInt();
-

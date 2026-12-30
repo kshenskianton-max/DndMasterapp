@@ -6,13 +6,8 @@ import 'package:dnd_master_assistant/engine.dart';
 import 'package:dnd_master_assistant/models.dart';
 import 'package:dnd_master_assistant/screens/battle_pages.dart';
 
-Combatant _c(String id, {int? init, int hp = 10, int max = 10}) => Combatant(
-  id: id,
-  name: id,
-  maxHp: max,
-  hp: hp,
-  initiative: init,
-);
+Combatant _c(String id, {int? init, int hp = 10, int max = 10}) =>
+    Combatant(id: id, name: id, maxHp: max, hp: hp, initiative: init);
 
 void main() {
   group('порядок хода', () {

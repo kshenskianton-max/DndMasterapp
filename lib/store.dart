@@ -346,9 +346,7 @@ class AppStore extends ChangeNotifier {
   }
 
   void addCombatant(Combatant combatant) {
-    _editBattle(
-      (b) => b.copyWith(combatants: [...b.combatants, combatant]),
-    );
+    _editBattle((b) => b.copyWith(combatants: [...b.combatants, combatant]));
   }
 
   void updateCombatant(Combatant combatant) {
@@ -371,7 +369,9 @@ class AppStore extends ChangeNotifier {
       final order = engine.initiativeOrder(rest);
       return b.copyWith(
         combatants: rest,
-        currentId: wasCurrent ? (order.isEmpty ? null : order.first.id) : b.currentId,
+        currentId: wasCurrent
+            ? (order.isEmpty ? null : order.first.id)
+            : b.currentId,
         clearCurrent: wasCurrent && order.isEmpty,
       );
     });
@@ -382,7 +382,9 @@ class AppStore extends ChangeNotifier {
       (b) => b.copyWith(
         combatants: [
           for (final x in b.combatants)
-            x.id == combatantId ? x.copyWith(hp: engine.clampHp(hp, x.maxHp)) : x,
+            x.id == combatantId
+                ? x.copyWith(hp: engine.clampHp(hp, x.maxHp))
+                : x,
         ],
       ),
     );
@@ -394,10 +396,7 @@ class AppStore extends ChangeNotifier {
         combatants: [
           for (final x in b.combatants)
             x.id == combatantId
-                ? x.copyWith(
-                    initiative: value,
-                    clearInitiative: value == null,
-                  )
+                ? x.copyWith(initiative: value, clearInitiative: value == null)
                 : x,
         ],
       ),
@@ -439,9 +438,7 @@ class AppStore extends ChangeNotifier {
 
   /// Завершает бой: сбрасывает раунд и текущий ход, участников оставляет.
   void endBattle() {
-    _editBattle(
-      (b) => b.copyWith(round: 0, clearCurrent: true),
-    );
+    _editBattle((b) => b.copyWith(round: 0, clearCurrent: true));
   }
 
   /// Очищает поле боя полностью.

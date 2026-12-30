@@ -91,6 +91,7 @@ class _EncounterBody extends StatelessWidget {
       initial: '1',
     );
     if (count == null || count < 1 || count > 20) return;
+    if (!context.mounted) return;
     final base = monsterName(context, monster);
     final existing = battle.combatants
         .where((c) => c.monsterId == monster.id)
@@ -219,11 +220,15 @@ class _EncounterBody extends StatelessWidget {
                       children: [
                         FilledButton(
                           onPressed: () => store.nextBattleTurn(),
-                          child: Text(tr(context, 'Следующий ход', 'Next turn')),
+                          child: Text(
+                            tr(context, 'Следующий ход', 'Next turn'),
+                          ),
                         ),
                         OutlinedButton(
                           onPressed: () => store.endBattle(),
-                          child: Text(tr(context, 'Завершить бой', 'End battle')),
+                          child: Text(
+                            tr(context, 'Завершить бой', 'End battle'),
+                          ),
                         ),
                       ],
                     ),
@@ -308,7 +313,11 @@ class _EncounterBody extends StatelessWidget {
                         onTap: () async {
                           final hp = await _promptInt(
                             context,
-                            title: tr(context, 'HP: ${c.name}', 'HP: ${c.name}'),
+                            title: tr(
+                              context,
+                              'HP: ${c.name}',
+                              'HP: ${c.name}',
+                            ),
                             initial: '${c.hp}',
                           );
                           if (hp == null) return;
@@ -363,12 +372,18 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
   Future<void> _editGrid(BuildContext context, BattleState battle) async {
     final text = await promptText(
       context,
-      title: tr(context, 'Поле: ширина x высота x футы', 'Grid: width x height x feet'),
+      title: tr(
+        context,
+        'Поле: ширина x высота x футы',
+        'Grid: width x height x feet',
+      ),
       label: tr(context, 'Например 20x15x5', 'For example 20x15x5'),
       initial: '${battle.cols}x${battle.rows}x${battle.cellFeet}',
     );
     if (text == null) return;
-    final parts = text.split(RegExp(r'[xх×*]')).map((p) => int.tryParse(p.trim()));
+    final parts = text
+        .split(RegExp(r'[xх×*]'))
+        .map((p) => int.tryParse(p.trim()));
     final list = parts.toList();
     if (list.length != 3 || list.any((v) => v == null || v! < 1)) return;
     final cols = math.min(60, list[0]!);
@@ -401,11 +416,7 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              tr(
-                context,
-                'Перемещение: $from фт',
-                'Moved: $from ft',
-              ),
+              tr(context, 'Перемещение: $from фт', 'Moved: $from ft'),
             ),
           ),
         );
@@ -428,7 +439,11 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
         appBar: AppBar(title: Text(tr(context, 'Поле боя', 'Battlefield'))),
         body: EmptyState(
           icon: Icons.grid_on,
-          message: tr(context, 'Сначала создайте кампанию', 'Create a campaign first'),
+          message: tr(
+            context,
+            'Сначала создайте кампанию',
+            'Create a campaign first',
+          ),
         ),
       );
     }
@@ -493,19 +508,16 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                     tr(
                       context,
                       'Поле ${battle.cols}×${battle.rows}, клетка ${battle.cellFeet} фт'
-                      '${selected == null ? '' : '. Выбран: ${selected.name}, тап по клетке — переместить'}',
+                          '${selected == null ? '' : '. Выбран: ${selected.name}, тап по клетке — переместить'}',
                       'Grid ${battle.cols}×${battle.rows}, cell ${battle.cellFeet} ft'
-                      '${selected == null ? '' : '. Selected: ${selected.name}, tap a cell to move'}',
+                          '${selected == null ? '' : '. Selected: ${selected.name}, tap a cell to move'}',
                     ),
                   ),
                 ),
                 if (selected != null && selected.onField)
                   TextButton(
-                    onPressed: () => widget.store.placeCombatant(
-                      selected!.id,
-                      null,
-                      null,
-                    ),
+                    onPressed: () =>
+                        widget.store.placeCombatant(selected.id, null, null),
                     child: Text(tr(context, 'Снять', 'Remove')),
                   ),
               ],

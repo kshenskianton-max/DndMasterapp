@@ -243,6 +243,12 @@ class AppStore extends ChangeNotifier {
     );
   }
 
+  // Карта
+
+  void updateMap(CampaignMap map) {
+    _editActive((c) => c.copyWith(map: map));
+  }
+
   // Заметки
 
   void saveNote(Note note) {

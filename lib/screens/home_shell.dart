@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'campaign_tab.dart';
+import 'library_tab.dart';
+import 'map_tab.dart';
 
 /// Нижняя навигация из пяти разделов. Состояние разделов сохраняется
 /// при переключении (IndexedStack).
@@ -25,14 +27,14 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           CampaignTab(store: widget.store),
-          PlaceholderTab(titleRu: 'Карта', titleEn: 'Map', stage: 2),
+          MapTab(store: widget.store),
           PlaceholderTab(
             titleRu: 'Энкаунтеры',
             titleEn: 'Encounters',
             stage: 3,
           ),
           PlaceholderTab(titleRu: 'Поле боя', titleEn: 'Battlefield', stage: 4),
-          PlaceholderTab(titleRu: 'Библиотека', titleEn: 'Library', stage: 2),
+          const LibraryTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

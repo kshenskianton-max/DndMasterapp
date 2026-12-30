@@ -89,4 +89,37 @@ void main() {
     expect(store.campaigns, isEmpty);
     expect(prefs.getString('${AppStore.storageKey}.broken'), '{не json');
   });
+
+  test('карта с метками и положением группы сохраняется', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final store = await AppStore.open(prefs);
+    store.createCampaign('Карта');
+    store.updateMap(
+      const CampaignMap(
+        kmPerCell: 5,
+        partyX: 3.5,
+        partyY: 2.5,
+        markers: [
+          MapMarker(
+            id: 'm1',
+            name: 'Старый колодец',
+            kind: MarkerKind.dungeon,
+            x: 10.5,
+            y: 4.5,
+            distanceKm: 12.5,
+          ),
+        ],
+      ),
+    );
+
+    final reloaded = await AppStore.open(prefs);
+    final map = reloaded.activeCampaign!.map;
+
+    expect(map.kmPerCell, 5);
+    expect(map.partyX, 3.5);
+    expect(map.markers.single.name, 'Старый колодец');
+    expect(map.markers.single.kind, MarkerKind.dungeon);
+    expect(map.markers.single.distanceKm, 12.5);
+  });
 }

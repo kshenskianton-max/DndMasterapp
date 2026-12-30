@@ -1,0 +1,161 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../bestiary.dart';
+import '../widgets.dart';
+import 'monster_page.dart';
+
+/// Вкладка «Библиотека». Сейчас содержит бестиарий SRD 2014.
+class LibraryTab extends StatefulWidget {
+  const LibraryTab({super.key});
+
+  @override
+  State<LibraryTab> createState() => _LibraryTabState();
+}
+
+class _LibraryTabState extends State<LibraryTab> {
+  late final Future<List<Monster>> _bestiary = loadBestiary(rootBundle);
+  String _query = '';
+  String? _category;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'Бестиарий', 'Bestiary'))),
+      body: FutureBuilder<List<Monster>>(
+        future: _bestiary,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return EmptyState(
+              icon: Icons.error_outline,
+              message: tr(context, 'Не удалось загрузить', 'Failed to load'),
+            );
+          }
+          final all = snapshot.data;
+          if (all == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final visible = _filter(all);
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(appGap, appGap, appGap, 0),
+                child: TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    labelText: tr(context, 'Поиск существ', 'Search monsters'),
+                  ),
+                ),
+              ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.all(appGap),
+                child: Row(
+                  children: [
+                    for (final entry in _categories.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(tr(context, entry.value.$1, entry.value.$2)),
+                          selected: _category == entry.key,
+                          onSelected: (_) => setState(() {
+                            _category = _category == entry.key ? null : entry.key;
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: visible.isEmpty
+                    ? EmptyState(
+                        icon: Icons.search_off,
+                        message: tr(context, 'Ничего не найдено', 'Nothing found'),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                          appGap,
+                          0,
+                          appGap,
+                          appGap,
+                        ),
+                        itemCount: visible.length,
+                        itemBuilder: (context, index) {
+                          final monster = visible[index];
+                          return _MonsterTile(
+                            key: ValueKey(monster.id),
+                            monster: monster,
+                          );
+                        },
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  static const Map<String, (String, String)> _categories = {
+    'humanoid': ('Гуманоиды', 'Humanoids'),
+    'beast': ('Звери', 'Beasts'),
+    'undead': ('Нежить', 'Undead'),
+    'dragon': ('Драконы', 'Dragons'),
+    'monster': ('Монстры', 'Monsters'),
+  };
+
+  List<Monster> _filter(List<Monster> all) {
+    final q = _query.trim().toLowerCase();
+    return [
+      for (final m in all)
+        if ((_category == null || m.category == _category) &&
+            (q.isEmpty || m.name.toLowerCase().contains(q)))
+          m,
+    ];
+  }
+}
+
+class _MonsterTile extends StatelessWidget {
+  const _MonsterTile({super.key, required this.monster});
+
+  final Monster monster;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final speed = monster.speed.values.isEmpty
+        ? '—'
+        : monster.speed.entries
+              .map((e) => '${e.key == 'walk' ? '' : '${e.key} '}${e.value}')
+              .join(', ');
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MonsterPage(monster: monster),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(monster.name, style: textTheme.titleSmall),
+              ),
+              Text(
+                'CR ${crLabel(monster.cr)}',
+                style: textTheme.labelLarge,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${monster.size} ${monster.type} · '
+            'AC ${monster.ac} · HP ${monster.hp} · $speed',
+            style: textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}

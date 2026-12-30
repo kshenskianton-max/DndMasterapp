@@ -243,6 +243,92 @@ class Note {
   };
 }
 
+enum MarkerKind { city, village, dungeon, camp, landmark, other }
+
+/// Метка на карте. Координаты — в клетках (центр клетки).
+class MapMarker {
+  const MapMarker({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.x,
+    required this.y,
+    this.note = '',
+    this.distanceKm,
+  });
+
+  factory MapMarker.fromJson(Map<String, dynamic> json) => MapMarker(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    kind: _enumByName(MarkerKind.values, json['kind'], MarkerKind.other),
+    x: (json['x'] as num).toDouble(),
+    y: (json['y'] as num).toDouble(),
+    note: json['note'] as String? ?? '',
+    distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+  );
+
+  final String id;
+  final String name;
+  final MarkerKind kind;
+  final double x;
+  final double y;
+  final String note;
+
+  /// Расстояние до метки в километрах, задаётся Мастером вручную.
+  final double? distanceKm;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind.name,
+    'x': x,
+    'y': y,
+    'note': note,
+    'distanceKm': distanceKm,
+  };
+}
+
+/// Карта кампании: масштаб, положение группы и метки.
+class CampaignMap {
+  const CampaignMap({
+    this.kmPerCell = 1,
+    this.partyX = 1.5,
+    this.partyY = 1.5,
+    this.markers = const [],
+  });
+
+  factory CampaignMap.fromJson(Map<String, dynamic> json) => CampaignMap(
+    kmPerCell: (json['kmPerCell'] as num?)?.toDouble() ?? 1,
+    partyX: (json['partyX'] as num?)?.toDouble() ?? 1.5,
+    partyY: (json['partyY'] as num?)?.toDouble() ?? 1.5,
+    markers: _readList(json['markers'], MapMarker.fromJson),
+  );
+
+  final double kmPerCell;
+  final double partyX;
+  final double partyY;
+  final List<MapMarker> markers;
+
+  CampaignMap copyWith({
+    double? kmPerCell,
+    double? partyX,
+    double? partyY,
+    List<MapMarker>? markers,
+  }) => CampaignMap(
+    kmPerCell: kmPerCell ?? this.kmPerCell,
+    partyX: partyX ?? this.partyX,
+    partyY: partyY ?? this.partyY,
+    markers: markers ?? this.markers,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'kmPerCell': kmPerCell,
+    'partyX': partyX,
+    'partyY': partyY,
+    'markers': [for (final m in markers) m.toJson()],
+  };
+}
+
 class Campaign {
   const Campaign({
     required this.id,
@@ -253,6 +339,7 @@ class Campaign {
     this.characters = const [],
     this.quests = const [],
     this.notes = const [],
+    this.map = const CampaignMap(),
   });
 
   factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
@@ -264,6 +351,9 @@ class Campaign {
     characters: _readList(json['characters'], Character.fromJson),
     quests: _readList(json['quests'], Quest.fromJson),
     notes: _readList(json['notes'], Note.fromJson),
+    map: json['map'] == null
+        ? const CampaignMap()
+        : CampaignMap.fromJson(json['map'] as Map<String, dynamic>),
   );
 
   final String id;
@@ -274,6 +364,7 @@ class Campaign {
   final List<Character> characters;
   final List<Quest> quests;
   final List<Note> notes;
+  final CampaignMap map;
 
   Campaign copyWith({
     String? name,
@@ -282,6 +373,7 @@ class Campaign {
     List<Character>? characters,
     List<Quest>? quests,
     List<Note>? notes,
+    CampaignMap? map,
   }) => Campaign(
     id: id,
     name: name ?? this.name,
@@ -291,6 +383,7 @@ class Campaign {
     characters: characters ?? this.characters,
     quests: quests ?? this.quests,
     notes: notes ?? this.notes,
+    map: map ?? this.map,
   );
 
   Map<String, dynamic> toJson() => {
@@ -298,6 +391,7 @@ class Campaign {
     'name': name,
     'description': description,
     'levelMode': levelMode.name,
+    'map': map.toJson(),
     'createdAt': createdAt.toIso8601String(),
     'characters': [for (final c in characters) c.toJson()],
     'quests': [for (final q in quests) q.toJson()],

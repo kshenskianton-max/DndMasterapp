@@ -1,0 +1,205 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../bestiary.dart';
+import '../widgets.dart';
+
+const List<String> _abilityNames = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+
+/// Карточка существа: компактные данные сверху, способности — по нажатию.
+class MonsterPage extends StatelessWidget {
+  const MonsterPage({super.key, required this.monster});
+
+  final Monster monster;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Scaffold(
+      appBar: AppBar(title: Text(monster.name)),
+      body: ListView(
+        padding: const EdgeInsets.all(appGap),
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${monster.size} ${monster.type}, '
+                  '${monster.alignment}',
+                  style: textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+                const SizedBox(height: appGap),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  children: [
+                    _Stat(label: 'CR', value: crLabel(monster.cr)),
+                    _Stat(
+                      label: tr(context, 'XP', 'XP'),
+                      value: '${monster.xp}',
+                    ),
+                    _Stat(
+                      label: tr(context, 'БМ', 'PB'),
+                      value: signed(monster.pb),
+                    ),
+                    _Stat(
+                      label: tr(context, 'КД', 'AC'),
+                      value: '${monster.ac} (${monster.acType})',
+                    ),
+                    _Stat(
+                      label: tr(context, 'ХП', 'HP'),
+                      value: '${monster.hp} (${monster.hitDice})',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: appGap),
+                Text(
+                  '${tr(context, 'Скорость', 'Speed')}: '
+                  '${monster.speed.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: appGap),
+          AppCard(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var i = 0; i < 6; i++)
+                  Column(
+                    children: [
+                      Text(_abilityNames[i], style: textTheme.labelMedium),
+                      Text(
+                        '${monster.abilities[i]}',
+                        style: textTheme.titleSmall,
+                      ),
+                      Text(
+                        signed(abilityModifier(monster.abilities[i])),
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+          if (monster.proficiencies.isNotEmpty)
+            _Block(
+              title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
+              text: monster.proficiencies
+                  .map((p) => '${p.name.replaceFirst(RegExp(r'^(Saving Throw|Skill): '), '')} ${signed(p.value)}')
+                  .join(', '),
+            ),
+          if (monster.resistances.isNotEmpty)
+            _Block(
+              title: tr(context, 'Сопротивления', 'Resistances'),
+              text: monster.resistances.join(', '),
+            ),
+          if (monster.immunities.isNotEmpty)
+            _Block(
+              title: tr(context, 'Иммунитеты', 'Immunities'),
+              text: monster.immunities.join(', '),
+            ),
+          if (monster.vulnerabilities.isNotEmpty)
+            _Block(
+              title: tr(context, 'Уязвимости', 'Vulnerabilities'),
+              text: monster.vulnerabilities.join(', '),
+            ),
+          if (monster.conditionImmunities.isNotEmpty)
+            _Block(
+              title: tr(context, 'Иммунитет к состояниям', 'Condition immunities'),
+              text: monster.conditionImmunities.join(', '),
+            ),
+          _Block(
+            title: tr(context, 'Чувства', 'Senses'),
+            text: monster.senses.entries
+                .map((e) => '${e.key.replaceAll('_', ' ')} ${e.value}')
+                .join(', '),
+          ),
+          _Block(
+            title: tr(context, 'Языки', 'Languages'),
+            text: monster.languages.isEmpty ? '—' : monster.languages,
+          ),
+          _EntrySection(
+            title: tr(context, 'Особенности', 'Traits'),
+            entries: monster.traits,
+          ),
+          _EntrySection(
+            title: tr(context, 'Действия', 'Actions'),
+            entries: monster.actions,
+          ),
+          _EntrySection(
+            title: tr(context, 'Легендарные действия', 'Legendary actions'),
+            entries: monster.legendary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        Text(value, style: Theme.of(context).textTheme.titleSmall),
+      ],
+    );
+  }
+}
+
+class _Block extends StatelessWidget {
+  const _Block({required this.title, required this.text});
+
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 2),
+          Text(text),
+        ],
+      ),
+    );
+  }
+}
+
+class _EntrySection extends StatelessWidget {
+  const _EntrySection({required this.title, required this.entries});
+
+  final String title;
+  final List<MonsterEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    if (entries.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(title: title),
+        for (final entry in entries)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(entry.name),
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            expandedAlignment: Alignment.centerLeft,
+            children: [Text(entry.desc)],
+          ),
+      ],
+    );
+  }
+}

@@ -37,7 +37,11 @@ class SettingsPage extends StatelessWidget {
         content: Text(
           imported
               ? tr(context, 'Данные восстановлены', 'Data restored')
-              : tr(context, 'Не удалось прочитать копию', 'Could not read backup'),
+              : tr(
+                  context,
+                  'Не удалось прочитать копию',
+                  'Could not read backup',
+                ),
         ),
       ),
     );
@@ -101,9 +105,7 @@ class SettingsPage extends StatelessWidget {
                 onSelectionChanged: (selection) =>
                     store.setTextScale(selection.first),
               ),
-              SectionTitle(
-                title: tr(context, 'Резервная копия', 'Backup'),
-              ),
+              SectionTitle(title: tr(context, 'Резервная копия', 'Backup')),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -43,22 +43,27 @@ void main() {
   });
 
   group('магазин', () {
-    test('избранное переключается, недавние не повторяются и ограничены', () async {
-      SharedPreferences.setMockInitialValues({});
-      final store = await AppStore.open(await SharedPreferences.getInstance());
-      store.toggleFavorite('m:ankheg');
-      expect(store.isFavorite('m:ankheg'), isTrue);
-      store.toggleFavorite('m:ankheg');
-      expect(store.isFavorite('m:ankheg'), isFalse);
+    test(
+      'избранное переключается, недавние не повторяются и ограничены',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final store = await AppStore.open(
+          await SharedPreferences.getInstance(),
+        );
+        store.toggleFavorite('m:ankheg');
+        expect(store.isFavorite('m:ankheg'), isTrue);
+        store.toggleFavorite('m:ankheg');
+        expect(store.isFavorite('m:ankheg'), isFalse);
 
-      for (var i = 0; i < 25; i++) {
-        store.addRecent('i:item$i');
-      }
-      store.addRecent('i:item3');
-      expect(store.recent.length, 20);
-      expect(store.recent.first, 'i:item3');
-      expect(store.recent.where((k) => k == 'i:item3').length, 1);
-    });
+        for (var i = 0; i < 25; i++) {
+          store.addRecent('i:item$i');
+        }
+        store.addRecent('i:item3');
+        expect(store.recent.length, 20);
+        expect(store.recent.first, 'i:item3');
+        expect(store.recent.where((k) => k == 'i:item3').length, 1);
+      },
+    );
 
     test('резервная копия восстанавливает кампании', () async {
       SharedPreferences.setMockInitialValues({});

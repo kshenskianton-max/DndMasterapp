@@ -25,7 +25,11 @@ class LibraryTab extends StatelessWidget {
           title: Text(tr(context, 'Библиотека', 'Library')),
           actions: [
             IconButton(
-              tooltip: tr(context, 'Избранное и недавние', 'Favorites and recent'),
+              tooltip: tr(
+                context,
+                'Избранное и недавние',
+                'Favorites and recent',
+              ),
               icon: const Icon(Icons.star_outline),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -183,11 +187,7 @@ class _MonstersViewState extends State<MonstersView> {
 }
 
 class _MonsterTile extends StatelessWidget {
-  const _MonsterTile({
-    super.key,
-    required this.monster,
-    required this.store,
-  });
+  const _MonsterTile({super.key, required this.monster, required this.store});
 
   final Monster monster;
   final AppStore store;

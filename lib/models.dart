@@ -819,7 +819,7 @@ class AppData {
   /// Код языка интерфейса: 'ru' или 'en'.
   final String language;
 
-  /// Избранное и недавние справочника: ключи 'm:<id>' (существо), 'i:<id>' (предмет).
+  /// Избранное и недавние справочника: ключи вида m:id (существо), i:id (предмет).
   final List<String> favorites;
   final List<String> recent;
 

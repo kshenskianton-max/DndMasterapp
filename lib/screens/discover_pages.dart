@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bestiary.dart';
 import '../items.dart';
-import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'favorite_button.dart';
@@ -45,9 +44,7 @@ Future<void> _showText(BuildContext context, String title, String body) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
-      content: SingleChildScrollView(
-        child: Text(body.isEmpty ? '—' : body),
-      ),
+      content: SingleChildScrollView(child: Text(body.isEmpty ? '—' : body)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
@@ -145,7 +142,11 @@ class _SearchPageState extends State<SearchPage> {
           controller: _controller,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: tr(context, 'Поиск по всему приложению', 'Search everything'),
+            hintText: tr(
+              context,
+              'Поиск по всему приложению',
+              'Search everything',
+            ),
             border: InputBorder.none,
           ),
           onChanged: (value) => setState(() => _query = value),
@@ -203,7 +204,10 @@ class _SearchPageState extends State<SearchPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         HintText(hit.category),
-                        Text(hit.title, style: Theme.of(context).textTheme.titleSmall),
+                        Text(
+                          hit.title,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                         if (hit.subtitle.isNotEmpty)
                           Text(
                             hit.subtitle,
@@ -286,9 +290,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       listenable: widget.store,
       builder: (context, _) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text(tr(context, 'Избранное', 'Favorites')),
-          ),
+          appBar: AppBar(title: Text(tr(context, 'Избранное', 'Favorites'))),
           body: FutureBuilder<List<Monster>>(
             future: _monsters,
             builder: (context, monstersSnap) {

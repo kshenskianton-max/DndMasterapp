@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart' show TextScaler;
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
@@ -38,9 +37,7 @@ class DndMasterApp extends StatelessWidget {
                   _ => 1.0,
                 };
                 return MediaQuery(
-                  data: media.copyWith(
-                    textScaler: TextScaler.linear(factor),
-                  ),
+                  data: media.copyWith(textScaler: TextScaler.linear(factor)),
                   child: child!,
                 );
               },

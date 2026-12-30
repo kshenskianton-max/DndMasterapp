@@ -106,6 +106,18 @@ jobs:
             flutter create --platforms=android,web --project-name dnd_master_assistant --org ru.dndmaster .
           fi
 
+      # lintVital падает внутри самого lint на плагине image_picker_android
+      # (баг инструмента, не код приложения). Отключаем только эту проверку
+      # перед сборкой release; компиляция и обфускация не меняются.
+      - name: Disable lintVital (баг lint в плагине image_picker)
+        run: |
+          LINT_OFF='subprojects { tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false } }'
+          if [ -f android/build.gradle.kts ]; then
+            echo "$LINT_OFF" >> android/build.gradle.kts
+          else
+            echo "allprojects { tasks.matching { it.name.startsWith('lintVital') }.configureEach { enabled = false } }" >> android/build.gradle
+          fi
+
       - name: Check applicationId
         run: |
           APP_ID=$(grep -rh "applicationId" android/app/build.gradle* | head -n 1 | grep -o '"[^"]*"' | tr -d '"')

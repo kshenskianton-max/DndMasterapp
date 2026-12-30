@@ -118,11 +118,28 @@ jobs:
       # Один APK на архитектуру (arm64-v8a, armeabi-v7a, x86_64) — меньше размер.
       # Обфускация: код труднее читать; символы для разбора сбоев не публикуем.
       # versionCode = номер запуска CI: растёт с каждой сборкой.
+      # При ошибке ошибки и хвост лога выводятся аннотациями в base64, по частям:
+      # полный лог сборки недоступен без входа в аккаунт GitHub.
       - name: Build release APKs
         run: |
+          set +e
           flutter build apk --release --split-per-abi --obfuscate \
             --split-debug-info=build/symbols \
-            --build-number=${{ github.run_number }}
+            --build-number=${{ github.run_number }} > build-apk.log 2>&1
+          code=$?
+          tail -n 25 build-apk.log
+          if [ $code -ne 0 ]; then
+            { grep -n -i -E "error|exception|failure|what went wrong|e: " build-apk.log | head -n 80; echo "--- хвост лога ---"; tail -n 80 build-apk.log; } > build-err.txt
+            base64 -w0 build-err.txt > build-err.b64
+            split -b 3000 build-err.b64 builderr_
+            n=0
+            for part in builderr_*; do
+              n=$((n+1))
+              echo "::error title=build part $(printf %03d $n)::$(cat "$part")"
+            done
+            echo "::error title=build parts::total=$n"
+          fi
+          exit $code
 
       # Подпись без постоянного ключа: APK подписан отладочным ключом Flutter.
       # Такие APK ставятся на телефон, но обновлять поверх друг друга можно

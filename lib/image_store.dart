@@ -2,7 +2,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'image_store_io.dart' if (dart.library.js_interop) 'image_store_web.dart'
+import 'image_store_io.dart'
+    if (dart.library.js_interop) 'image_store_web.dart'
     as impl;
 
 /// Хранилище картинок карты и поля боя.

@@ -553,24 +553,24 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                         ),
                       ),
                     Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var y = 0; y < battle.rows; y++)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var x = 0; x < battle.cols; x++)
-                            _cellWidget(
-                              context,
-                              battle,
-                              tokens['$x,$y'],
-                              x,
-                              y,
-                              scheme,
-                            ),
-                        ],
-                      ),
-                  ],
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var y = 0; y < battle.rows; y++)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var x = 0; x < battle.cols; x++)
+                                _cellWidget(
+                                  context,
+                                  battle,
+                                  tokens['$x,$y'],
+                                  x,
+                                  y,
+                                  scheme,
+                                ),
+                            ],
+                          ),
+                      ],
                     ),
                   ],
                 ),

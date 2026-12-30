@@ -21,9 +21,8 @@ Future<void> initImages() => _imagesDir();
 Future<String> saveImage(Uint8List bytes) async {
   final dir = await _imagesDir();
   final name = '${DateTime.now().microsecondsSinceEpoch}.jpg';
-  await File(
-    '${dir.path}${Platform.pathSeparator}$name',
-  ).writeAsBytes(bytes, flush: true);
+  await File('${dir.path}${Platform.pathSeparator}$name')
+      .writeAsBytes(bytes, flush: true);
   return name;
 }
 

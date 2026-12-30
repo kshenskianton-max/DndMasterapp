@@ -101,8 +101,31 @@ jobs:
             flutter create --platforms=android,web --project-name dnd_master_assistant --org ru.dndmaster .
           fi
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      # Подпись: если заданы секреты ANDROID_*, APK подписывается постоянным
+      # ключом, и новая сборка ставится поверх старой без удаления.
+      # Номер сборки растёт с каждым запуском (versionCode), что нужно для обновления.
+      - name: Build release APK
+        run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - name: Sign APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          OUT=build/app/outputs/flutter-apk/dnd-master-test.apk
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
+            echo "::warning title=APK не подписан постоянным ключом::Задайте секреты ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Без них обновление поверх старой сборки не установится."
+            cp "$APK" "$OUT"
+            exit 0
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KS_ALIAS" \
+            --ks-pass "env:KS_PASS" --key-pass "env:KEY_PASS" --out "$OUT" "$APK"
+          "$APKSIGNER" verify --print-certs "$OUT" | head -n 3
 
       - name: Build web
         run: flutter build web --release
@@ -111,5 +134,5 @@ jobs:
         with:
           name: test-build-${{ github.sha }}
           path: |
-            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/dnd-master-test.apk
             build/web

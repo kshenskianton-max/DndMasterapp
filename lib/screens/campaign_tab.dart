@@ -6,6 +6,7 @@ import '../store.dart';
 import '../widgets.dart';
 import 'group_pages.dart';
 import 'note_pages.dart';
+import 'automation_pages.dart';
 import 'quest_pages.dart';
 import 'settings_page.dart';
 import 'plot_pages.dart';
@@ -204,6 +205,47 @@ class _CampaignBody extends StatelessWidget {
                     context,
                     'Сюжетная доска: блоков ${campaign.plot.blocks.length}',
                     'Plot board: blocks ${campaign.plot.blocks.length}',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        SectionTitle(title: tr(context, 'Мастеру', 'For the DM')),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => GeneratorsPage(store: store),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(tr(context, 'Генераторы', 'Generators')),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CampaignLogPage(store: store),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.menu_book_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Журнал: ${campaign.log.length}, казна: ${campaign.gold} зм',
+                    'Log: ${campaign.log.length}, treasury: ${campaign.gold} gp',
                   ),
                 ),
               ),

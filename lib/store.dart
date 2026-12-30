@@ -250,6 +250,94 @@ class AppStore extends ChangeNotifier {
     );
   }
 
+  // Журнал и казна
+
+  void addLogEntry(LogKind kind, String text) {
+    _editActive(
+      (c) => c.copyWith(
+        log: [
+          ...c.log,
+          CampaignLogEntry(
+            id: newId(),
+            at: DateTime.now(),
+            kind: kind,
+            text: text,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void deleteLogEntry(String entryId) {
+    _editActive(
+      (c) => c.copyWith(
+        log: [
+          for (final e in c.log)
+            if (e.id != entryId) e,
+        ],
+      ),
+    );
+  }
+
+  void addToTreasury({int gold = 0, List<String> items = const []}) {
+    _editActive(
+      (c) => c.copyWith(gold: c.gold + gold, loot: [...c.loot, ...items]),
+    );
+  }
+
+  void spendGold(int amount) {
+    _editActive(
+      (c) => c.copyWith(gold: (c.gold - amount).clamp(0, 1 << 31).toInt()),
+    );
+  }
+
+  void removeLoot(int index) {
+    _editActive(
+      (c) => c.copyWith(
+        loot: [
+          for (var i = 0; i < c.loot.length; i++)
+            if (i != index) c.loot[i],
+        ],
+      ),
+    );
+  }
+
+  /// Выдаёт награды квеста один раз: опыт группе, золото и предметы в казну.
+  void grantQuestRewards(Quest quest, {required String questTitle}) {
+    if (quest.rewardsGranted) return;
+    _editActive((c) {
+      final characters = [
+        for (final ch in c.characters)
+          quest.rewardXp > 0
+              ? engine.applyXp(ch, quest.rewardXp, questTitle, c.levelMode)
+              : ch,
+      ];
+      final reward = [
+        if (quest.rewardXp > 0) '${quest.rewardXp} XP',
+        if (quest.rewardGold > 0) '${quest.rewardGold} зм',
+        ...quest.rewardItems,
+      ].join(', ');
+      return c.copyWith(
+        characters: characters,
+        gold: c.gold + quest.rewardGold,
+        loot: [...c.loot, ...quest.rewardItems],
+        quests: [
+          for (final q in c.quests)
+            q.id == quest.id ? q.copyWith(rewardsGranted: true) : q,
+        ],
+        log: [
+          ...c.log,
+          CampaignLogEntry(
+            id: newId(),
+            at: DateTime.now(),
+            kind: LogKind.quest,
+            text: 'Награды за «$questTitle»: ${reward.isEmpty ? '—' : reward}',
+          ),
+        ],
+      );
+    });
+  }
+
   // Карта
 
   void updateMap(CampaignMap map) {

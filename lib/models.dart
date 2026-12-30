@@ -154,6 +154,10 @@ class Quest {
     required this.status,
     this.steps = const [],
     this.history = const [],
+    this.rewardXp = 0,
+    this.rewardGold = 0,
+    this.rewardItems = const [],
+    this.rewardsGranted = false,
   });
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -165,6 +169,13 @@ class Quest {
     status: _enumByName(QuestStatus.values, json['status'], QuestStatus.active),
     steps: _readList(json['steps'], QuestStep.fromJson),
     history: _readList(json['history'], QuestEvent.fromJson),
+    rewardXp: json['rewardXp'] as int? ?? 0,
+    rewardGold: json['rewardGold'] as int? ?? 0,
+    rewardItems: [
+      for (final item in json['rewardItems'] as List<dynamic>? ?? const [])
+        item as String,
+    ],
+    rewardsGranted: json['rewardsGranted'] as bool? ?? false,
   );
 
   final String id;
@@ -176,6 +187,12 @@ class Quest {
   final List<QuestStep> steps;
   final List<QuestEvent> history;
 
+  /// Награды за квест: опыт всей группе, золото в казну, предметы в казну.
+  final int rewardXp;
+  final int rewardGold;
+  final List<String> rewardItems;
+  final bool rewardsGranted;
+
   Quest copyWith({
     String? title,
     String? description,
@@ -184,6 +201,10 @@ class Quest {
     QuestStatus? status,
     List<QuestStep>? steps,
     List<QuestEvent>? history,
+    int? rewardXp,
+    int? rewardGold,
+    List<String>? rewardItems,
+    bool? rewardsGranted,
   }) => Quest(
     id: id,
     title: title ?? this.title,
@@ -193,6 +214,10 @@ class Quest {
     status: status ?? this.status,
     steps: steps ?? this.steps,
     history: history ?? this.history,
+    rewardXp: rewardXp ?? this.rewardXp,
+    rewardGold: rewardGold ?? this.rewardGold,
+    rewardItems: rewardItems ?? this.rewardItems,
+    rewardsGranted: rewardsGranted ?? this.rewardsGranted,
   );
 
   Map<String, dynamic> toJson() => {
@@ -204,6 +229,10 @@ class Quest {
     'status': status.name,
     'steps': [for (final step in steps) step.toJson()],
     'history': [for (final event in history) event.toJson()],
+    'rewardXp': rewardXp,
+    'rewardGold': rewardGold,
+    'rewardItems': rewardItems,
+    'rewardsGranted': rewardsGranted,
   };
 }
 
@@ -342,6 +371,9 @@ class Campaign {
     this.map = const CampaignMap(),
     this.plot = const PlotBoard(),
     this.templates = const [],
+    this.gold = 0,
+    this.loot = const [],
+    this.log = const [],
   });
 
   factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
@@ -360,6 +392,11 @@ class Campaign {
         ? const PlotBoard()
         : PlotBoard.fromJson(json['plot'] as Map<String, dynamic>),
     templates: _readList(json['templates'], EncounterTemplate.fromJson),
+    gold: json['gold'] as int? ?? 0,
+    loot: [
+      for (final item in json['loot'] as List<dynamic>? ?? const []) item as String,
+    ],
+    log: _readList(json['log'], CampaignLogEntry.fromJson),
   );
 
   final String id;
@@ -374,6 +411,13 @@ class Campaign {
   final PlotBoard plot;
   final List<EncounterTemplate> templates;
 
+  /// Казна группы: золото и предметы, которые можно выдать персонажам.
+  final int gold;
+  final List<String> loot;
+
+  /// История кампании: события, бои, добыча, квесты, опыт.
+  final List<CampaignLogEntry> log;
+
   Campaign copyWith({
     String? name,
     String? description,
@@ -384,6 +428,9 @@ class Campaign {
     CampaignMap? map,
     PlotBoard? plot,
     List<EncounterTemplate>? templates,
+    int? gold,
+    List<String>? loot,
+    List<CampaignLogEntry>? log,
   }) => Campaign(
     id: id,
     name: name ?? this.name,
@@ -396,6 +443,9 @@ class Campaign {
     map: map ?? this.map,
     plot: plot ?? this.plot,
     templates: templates ?? this.templates,
+    gold: gold ?? this.gold,
+    loot: loot ?? this.loot,
+    log: log ?? this.log,
   );
 
   Map<String, dynamic> toJson() => {
@@ -410,6 +460,42 @@ class Campaign {
     'notes': [for (final n in notes) n.toJson()],
     'plot': plot.toJson(),
     'templates': [for (final t in templates) t.toJson()],
+    'gold': gold,
+    'loot': loot,
+    'log': [for (final entry in log) entry.toJson()],
+  };
+}
+
+/// Тип записи истории кампании.
+enum LogKind { event, encounter, loot, quest, xp }
+
+/// Запись истории кампании.
+class CampaignLogEntry {
+  const CampaignLogEntry({
+    required this.id,
+    required this.at,
+    required this.kind,
+    required this.text,
+  });
+
+  factory CampaignLogEntry.fromJson(Map<String, dynamic> json) =>
+      CampaignLogEntry(
+        id: json['id'] as String,
+        at: DateTime.parse(json['at'] as String),
+        kind: _enumByName(LogKind.values, json['kind'], LogKind.event),
+        text: json['text'] as String? ?? '',
+      );
+
+  final String id;
+  final DateTime at;
+  final LogKind kind;
+  final String text;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'at': at.toIso8601String(),
+    'kind': kind.name,
+    'text': text,
   };
 }
 

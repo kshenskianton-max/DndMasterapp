@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../engine.dart';
@@ -103,12 +105,24 @@ class _QuestEditPageState extends State<QuestEditPage> {
   late QuestKind _kind = widget.quest?.kind ?? QuestKind.main;
   late QuestStatus _status = widget.quest?.status ?? QuestStatus.active;
   late List<QuestStep> _steps = [...?widget.quest?.steps];
+  late final TextEditingController _rewardXp = TextEditingController(
+    text: '${widget.quest?.rewardXp ?? 0}',
+  );
+  late final TextEditingController _rewardGold = TextEditingController(
+    text: '${widget.quest?.rewardGold ?? 0}',
+  );
+  late final TextEditingController _rewardItems = TextEditingController(
+    text: (widget.quest?.rewardItems ?? const []).join('\n'),
+  );
 
   @override
   void dispose() {
     _title.dispose();
     _description.dispose();
     _location.dispose();
+    _rewardXp.dispose();
+    _rewardGold.dispose();
+    _rewardItems.dispose();
     super.dispose();
   }
 
@@ -124,7 +138,7 @@ class _QuestEditPageState extends State<QuestEditPage> {
     });
   }
 
-  void _save() {
+  void _save({bool grant = false}) {
     final title = _title.text.trim();
     if (title.isEmpty) return;
     final old = widget.quest;
@@ -143,8 +157,7 @@ class _QuestEditPageState extends State<QuestEditPage> {
         ),
       );
     }
-    widget.store.saveQuest(
-      Quest(
+    final saved = Quest(
         id: old?.id ?? newId(),
         title: title,
         description: _description.text.trim(),
@@ -153,8 +166,18 @@ class _QuestEditPageState extends State<QuestEditPage> {
         status: _status,
         steps: _steps,
         history: history,
-      ),
-    );
+        rewardXp: max(0, int.tryParse(_rewardXp.text.trim()) ?? 0),
+        rewardGold: max(0, int.tryParse(_rewardGold.text.trim()) ?? 0),
+        rewardItems: [
+          for (final line in _rewardItems.text.split('\n'))
+            if (line.trim().isNotEmpty) line.trim(),
+        ],
+        rewardsGranted: old?.rewardsGranted ?? false,
+      );
+    widget.store.saveQuest(saved);
+    if (grant) {
+      widget.store.grantQuestRewards(saved, questTitle: saved.title);
+    }
     Navigator.of(context).pop();
   }
 
@@ -223,6 +246,57 @@ class _QuestEditPageState extends State<QuestEditPage> {
               labelText: tr(context, 'Локация', 'Location'),
             ),
           ),
+          SectionTitle(title: tr(context, 'Награды', 'Rewards')),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _rewardXp,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Опыт группе', 'XP for party'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: TextField(
+                  controller: _rewardGold,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: tr(context, 'Золото в казну', 'Gold to treasury'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: appGap),
+          TextField(
+            controller: _rewardItems,
+            minLines: 1,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: tr(
+                context,
+                'Предметы в казну (по одному в строке)',
+                'Items to treasury (one per line)',
+              ),
+            ),
+          ),
+          if (widget.quest != null) ...[
+            const SizedBox(height: appGap),
+            OutlinedButton.icon(
+              onPressed: widget.quest!.rewardsGranted
+                  ? null
+                  : () => _save(grant: true),
+              icon: const Icon(Icons.card_giftcard_outlined),
+              label: Text(
+                widget.quest!.rewardsGranted
+                    ? tr(context, 'Награды выданы', 'Rewards granted')
+                    : tr(context, 'Выдать награды', 'Grant rewards'),
+              ),
+            ),
+          ],
           SectionTitle(title: tr(context, 'Тип', 'Type')),
           SegmentedButton<QuestKind>(
             segments: [

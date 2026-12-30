@@ -12,38 +12,70 @@ import '../widgets.dart';
 
 /// Таблица случайных событий: пары русского и английского текста.
 const List<(String, String)> randomEvents = [
-  ('Гонец принёс срочное письмо с печатью неизвестного ордена.',
-      'A messenger brings an urgent letter sealed with an unknown order\'s seal.'),
-  ('Ночью в лагере пропала провизия, а следов нет.',
-      'Overnight, supplies vanish from camp and there are no tracks.'),
-  ('Путники встречают торговца, который продаёт карту «без обмана».',
-      'The party meets a merchant selling a map "no tricks, honest".'),
-  ('Пошёл сильный дождь, дорога размыта, тележка застряла.',
-      'Heavy rain turns the road to mud and a cart gets stuck.'),
-  ('Из реки выловили бутылку с запиской на забытом языке.',
-      'A bottle with a note in a forgotten language is pulled from the river.'),
-  ('Городская стража ищет похожих на героев людей.',
-      'City guards are looking for people who look like the heroes.'),
-  ('Выводок диких животных перебегает дорогу и пугает лошадей.',
-      'A pack of wild animals crosses the road and spooks the horses.'),
-  ('Местный жрец просит помочь с ритуалом у старого алтаря.',
-      'A local priest asks for help with a ritual at an old altar.'),
-  ('Сигнальный дым поднимается над соседним холмом.',
-      'Signal smoke rises from a hill nearby.'),
-  ('Найдена свежая могила без надписи.',
-      'A fresh grave with no inscription is found.'),
-  ('Заблудившийся ребёнок говорит, что его ведёт «добрая тень».',
-      'A lost child says a "kind shadow" is leading them.'),
-  ('Погода резко меняется: туман скрывает тропу.',
-      'The weather turns sharply and fog hides the trail.'),
-  ('Бард просит рассказать историю в обмен на ночлег и еду.',
-      'A bard asks for a story in exchange for a bed and a meal.'),
-  ('Вдалеке слышен рёв, похожий на зов крупного зверя.',
-      'A roar, like the call of a large beast, echoes in the distance.'),
-  ('Караван просит охрану до следующего поселения.',
-      'A caravan asks for escort to the next settlement.'),
-  ('На стене таверны появилась свежая надпись с угрозой.',
-      'A fresh threatening message appears on the tavern wall.'),
+  (
+    'Гонец принёс срочное письмо с печатью неизвестного ордена.',
+    'A messenger brings an urgent letter sealed with an unknown order\'s seal.',
+  ),
+  (
+    'Ночью в лагере пропала провизия, а следов нет.',
+    'Overnight, supplies vanish from camp and there are no tracks.',
+  ),
+  (
+    'Путники встречают торговца, который продаёт карту «без обмана».',
+    'The party meets a merchant selling a map "no tricks, honest".',
+  ),
+  (
+    'Пошёл сильный дождь, дорога размыта, тележка застряла.',
+    'Heavy rain turns the road to mud and a cart gets stuck.',
+  ),
+  (
+    'Из реки выловили бутылку с запиской на забытом языке.',
+    'A bottle with a note in a forgotten language is pulled from the river.',
+  ),
+  (
+    'Городская стража ищет похожих на героев людей.',
+    'City guards are looking for people who look like the heroes.',
+  ),
+  (
+    'Выводок диких животных перебегает дорогу и пугает лошадей.',
+    'A pack of wild animals crosses the road and spooks the horses.',
+  ),
+  (
+    'Местный жрец просит помочь с ритуалом у старого алтаря.',
+    'A local priest asks for help with a ritual at an old altar.',
+  ),
+  (
+    'Сигнальный дым поднимается над соседним холмом.',
+    'Signal smoke rises from a hill nearby.',
+  ),
+  (
+    'Найдена свежая могила без надписи.',
+    'A fresh grave with no inscription is found.',
+  ),
+  (
+    'Заблудившийся ребёнок говорит, что его ведёт «добрая тень».',
+    'A lost child says a "kind shadow" is leading them.',
+  ),
+  (
+    'Погода резко меняется: туман скрывает тропу.',
+    'The weather turns sharply and fog hides the trail.',
+  ),
+  (
+    'Бард просит рассказать историю в обмен на ночлег и еду.',
+    'A bard asks for a story in exchange for a bed and a meal.',
+  ),
+  (
+    'Вдалеке слышен рёв, похожий на зов крупного зверя.',
+    'A roar, like the call of a large beast, echoes in the distance.',
+  ),
+  (
+    'Караван просит охрану до следующего поселения.',
+    'A caravan asks for escort to the next settlement.',
+  ),
+  (
+    'На стене таверны появилась свежая надпись с угрозой.',
+    'A fresh threatening message appears on the tavern wall.',
+  ),
 ];
 
 String _logKindLabel(BuildContext context, LogKind kind) => switch (kind) {
@@ -191,7 +223,9 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                 if (event != null)
                   Text(tr(context, event.$1, event.$2))
                 else
-                  HintText(tr(context, 'Нажмите, чтобы бросить', 'Tap to roll')),
+                  HintText(
+                    tr(context, 'Нажмите, чтобы бросить', 'Tap to roll'),
+                  ),
                 const SizedBox(height: appGap),
                 Row(
                   children: [
@@ -214,7 +248,9 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
               ],
             ),
           ),
-          SectionTitle(title: tr(context, 'Генератор боя', 'Encounter generator')),
+          SectionTitle(
+            title: tr(context, 'Генератор боя', 'Encounter generator'),
+          ),
           SegmentedButton<EncounterDifficulty>(
             segments: [
               for (final d in EncounterDifficulty.values)
@@ -250,7 +286,9 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                     ),
                   )
                 else
-                  HintText(tr(context, 'Встреча не создана', 'No encounter yet')),
+                  HintText(
+                    tr(context, 'Встреча не создана', 'No encounter yet'),
+                  ),
                 const SizedBox(height: appGap),
                 Wrap(
                   spacing: appGap,
@@ -278,18 +316,26 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
               ],
             ),
           ),
-          SectionTitle(title: tr(context, 'Генератор добычи', 'Loot generator')),
+          SectionTitle(
+            title: tr(context, 'Генератор добычи', 'Loot generator'),
+          ),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (loot != null) ...[
                   Text(
-                    tr(context, 'Золото: ${loot.gold} зм', 'Gold: ${loot.gold} gp'),
+                    tr(
+                      context,
+                      'Золото: ${loot.gold} зм',
+                      'Gold: ${loot.gold} gp',
+                    ),
                   ),
                   for (final item in loot.items) Text('• $item'),
                   if (loot.items.isEmpty)
-                    HintText(tr(context, 'Магических предметов нет', 'No magic items')),
+                    HintText(
+                      tr(context, 'Магических предметов нет', 'No magic items'),
+                    ),
                 ] else
                   HintText(tr(context, 'Добыча не создана', 'No loot yet')),
                 const SizedBox(height: appGap),
@@ -310,10 +356,7 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                           );
                           widget.store.addLogEntry(
                             LogKind.loot,
-                            [
-                              '${loot.gold} зм',
-                              ...loot.items,
-                            ].join(', '),
+                            ['${loot.gold} зм', ...loot.items].join(', '),
                           );
                           setState(() => _loot = null);
                         },
@@ -401,7 +444,11 @@ class CampaignLogPage extends StatelessWidget {
                       : () async {
                           final text = await promptText(
                             context,
-                            title: tr(context, 'Потратить золото', 'Spend gold'),
+                            title: tr(
+                              context,
+                              'Потратить золото',
+                              'Spend gold',
+                            ),
                             label: tr(context, 'Сумма', 'Amount'),
                           );
                           final amount = int.tryParse(text ?? '');
@@ -414,14 +461,20 @@ class CampaignLogPage extends StatelessWidget {
             ),
           ),
           if (campaign.loot.isEmpty)
-            HintText(tr(context, 'Предметов в казне нет', 'No items in treasury')),
+            HintText(
+              tr(context, 'Предметов в казне нет', 'No items in treasury'),
+            ),
           for (var i = 0; i < campaign.loot.length; i++)
             AppCard(
               child: Row(
                 children: [
                   Expanded(child: Text(campaign.loot[i])),
                   IconButton(
-                    tooltip: tr(context, 'Убрать из казны', 'Remove from treasury'),
+                    tooltip: tr(
+                      context,
+                      'Убрать из казны',
+                      'Remove from treasury',
+                    ),
                     icon: const Icon(Icons.close),
                     onPressed: () => store.removeLoot(i),
                   ),

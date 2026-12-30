@@ -87,8 +87,11 @@ void main() {
         );
         expect(result, isNotNull, reason: d.name);
         if (d != EncounterDifficulty.deadly) {
-          expect(result!.adjustedXp >= partyBudget(levels, d), isTrue,
-              reason: d.name);
+          expect(
+            result!.adjustedXp >= partyBudget(levels, d),
+            isTrue,
+            reason: d.name,
+          );
         }
       }
     });

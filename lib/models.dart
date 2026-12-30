@@ -394,7 +394,8 @@ class Campaign {
     templates: _readList(json['templates'], EncounterTemplate.fromJson),
     gold: json['gold'] as int? ?? 0,
     loot: [
-      for (final item in json['loot'] as List<dynamic>? ?? const []) item as String,
+      for (final item in json['loot'] as List<dynamic>? ?? const [])
+        item as String,
     ],
     log: _readList(json['log'], CampaignLogEntry.fromJson),
   );

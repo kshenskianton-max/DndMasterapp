@@ -231,8 +231,10 @@ GeneratedEncounter? generateEncounter({
   final low = partyBudget(levels, difficulty).toDouble();
   final high = difficulty == EncounterDifficulty.deadly
       ? low * 1.3
-      : partyBudget(levels, EncounterDifficulty.values[difficulty.index + 1])
-            .toDouble();
+      : partyBudget(
+          levels,
+          EncounterDifficulty.values[difficulty.index + 1],
+        ).toDouble();
   final target = (low + high) / 2;
 
   GeneratedEncounter? best;
@@ -325,4 +327,3 @@ LootRoll rollLoot({
   }
   return LootRoll(gold: gold, items: items);
 }
-

@@ -223,9 +223,7 @@ class _CampaignBody extends StatelessWidget {
             children: [
               const Icon(Icons.auto_awesome_outlined),
               const SizedBox(width: appGap),
-              Expanded(
-                child: Text(tr(context, 'Генераторы', 'Generators')),
-              ),
+              Expanded(child: Text(tr(context, 'Генераторы', 'Generators'))),
               const Icon(Icons.chevron_right),
             ],
           ),

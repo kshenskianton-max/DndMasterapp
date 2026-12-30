@@ -158,22 +158,22 @@ class _QuestEditPageState extends State<QuestEditPage> {
       );
     }
     final saved = Quest(
-        id: old?.id ?? newId(),
-        title: title,
-        description: _description.text.trim(),
-        location: _location.text.trim(),
-        kind: _kind,
-        status: _status,
-        steps: _steps,
-        history: history,
-        rewardXp: max(0, int.tryParse(_rewardXp.text.trim()) ?? 0),
-        rewardGold: max(0, int.tryParse(_rewardGold.text.trim()) ?? 0),
-        rewardItems: [
-          for (final line in _rewardItems.text.split('\n'))
-            if (line.trim().isNotEmpty) line.trim(),
-        ],
-        rewardsGranted: old?.rewardsGranted ?? false,
-      );
+      id: old?.id ?? newId(),
+      title: title,
+      description: _description.text.trim(),
+      location: _location.text.trim(),
+      kind: _kind,
+      status: _status,
+      steps: _steps,
+      history: history,
+      rewardXp: max(0, int.tryParse(_rewardXp.text.trim()) ?? 0),
+      rewardGold: max(0, int.tryParse(_rewardGold.text.trim()) ?? 0),
+      rewardItems: [
+        for (final line in _rewardItems.text.split('\n'))
+          if (line.trim().isNotEmpty) line.trim(),
+      ],
+      rewardsGranted: old?.rewardsGranted ?? false,
+    );
     widget.store.saveQuest(saved);
     if (grant) {
       widget.store.grantQuestRewards(saved, questTitle: saved.title);
@@ -264,7 +264,11 @@ class _QuestEditPageState extends State<QuestEditPage> {
                   controller: _rewardGold,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: tr(context, 'Золото в казну', 'Gold to treasury'),
+                    labelText: tr(
+                      context,
+                      'Золото в казну',
+                      'Gold to treasury',
+                    ),
                   ),
                 ),
               ),

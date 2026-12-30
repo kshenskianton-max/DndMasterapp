@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'models.dart';
 import 'screens/home_shell.dart';
 import 'store.dart';
 import 'theme.dart';

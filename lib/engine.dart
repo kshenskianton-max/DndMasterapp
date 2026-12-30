@@ -46,12 +46,14 @@ double xpProgress(Character character) {
   return value;
 }
 
-XpEntry _entry(int amount, String reason) => XpEntry(
-  id: newId(),
-  amount: amount,
-  reason: reason,
-  at: DateTime.now(),
-);
+XpEntry _entry(int amount, String reason) {
+  return XpEntry(
+    id: newId(),
+    amount: amount,
+    reason: reason,
+    at: DateTime.now(),
+  );
+}
 
 /// Начисление (или списание, если amount < 0) опыта. В режиме XP уровень
 /// пересчитывается автоматически, в режиме этапов — не меняется.

@@ -3,7 +3,7 @@ description: "Помощник Мастера D&D 5e (редакция 2014), о
 publish_to: "none"
 
 # Версия: patch и build +1 при каждом пуше, который собирает APK.
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.14.4

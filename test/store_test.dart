@@ -50,7 +50,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final first = await AppStore.open(prefs);
     first.createCampaign('Сохранённая');
-    first.setTheme(AppThemeMode.neutralLight);
+    first.setTheme(AppThemeMode.light);
     first.saveNote(
       Note(
         id: 'n1',
@@ -64,7 +64,7 @@ void main() {
     final second = await AppStore.open(prefs);
 
     expect(second.activeCampaign?.name, 'Сохранённая');
-    expect(second.theme, AppThemeMode.neutralLight);
+    expect(second.theme, AppThemeMode.light);
     expect(second.activeCampaign?.notes.single.title, 'Заметка');
   });
 

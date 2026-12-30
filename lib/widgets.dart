@@ -47,16 +47,6 @@ String themeModeLabel(BuildContext context, AppThemeMode mode) {
   return switch (mode) {
     AppThemeMode.dark => tr(context, 'Тёмная', 'Dark'),
     AppThemeMode.light => tr(context, 'Светлая', 'Light'),
-    AppThemeMode.neutralLight => tr(
-      context,
-      'Нейтральная светлая',
-      'Neutral light',
-    ),
-    AppThemeMode.neutralDark => tr(
-      context,
-      'Нейтральная тёмная',
-      'Neutral dark',
-    ),
   };
 }
 

@@ -30,7 +30,7 @@ enum QuestStatus { active, completed, failed }
 
 enum NoteCategory { npc, place, organization, plot, other }
 
-enum AppThemeMode { dark, light, neutralLight, neutralDark }
+enum AppThemeMode { dark, light }
 
 class XpEntry {
   const XpEntry({
@@ -440,7 +440,9 @@ class AppData {
   factory AppData.fromJson(Map<String, dynamic> json) => AppData(
     campaigns: _readList(json['campaigns'], Campaign.fromJson),
     activeCampaignId: json['activeCampaignId'] as String?,
-    theme: _enumByName(AppThemeMode.values, json['theme'], AppThemeMode.dark),
+    theme: json['theme'] == 'light' || json['theme'] == 'neutralLight'
+        ? AppThemeMode.light
+        : AppThemeMode.dark,
     library: json['library'] as Map<String, dynamic>? ?? const {},
   );
 

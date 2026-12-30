@@ -16,7 +16,7 @@ class MonsterPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(title: Text(monster.name)),
+      appBar: AppBar(title: Text(monsterName(context, monster))),
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [
@@ -25,8 +25,9 @@ class MonsterPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${monster.size} ${monster.type}, '
-                  '${monster.alignment}',
+                  '${sizeLabel(context, monster.size)} '
+                  '${typeLabel(context, monster.type)}, '
+                  '${alignmentLabel(context, monster.alignment)}',
                   style: textTheme.bodyMedium?.copyWith(color: muted),
                 ),
                 const SizedBox(height: appGap),

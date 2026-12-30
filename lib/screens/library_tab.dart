@@ -118,7 +118,9 @@ class _LibraryTabState extends State<LibraryTab> {
     return [
       for (final m in all)
         if ((_category == null || m.category == _category) &&
-            (q.isEmpty || m.name.toLowerCase().contains(q)))
+            (q.isEmpty ||
+                m.name.toLowerCase().contains(q) ||
+                m.nameRu.toLowerCase().contains(q)))
           m,
     ];
   }
@@ -152,7 +154,8 @@ class _MonsterTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${monster.size} ${monster.type} · '
+            '${sizeLabel(context, monster.size)} '
+            '${typeLabel(context, monster.type)} · '
             'AC ${monster.ac} · HP ${monster.hp} · $speed',
             style: textTheme.bodySmall,
           ),

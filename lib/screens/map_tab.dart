@@ -82,24 +82,37 @@ class _MapTabState extends State<MapTab> {
                       : tr(
                           context,
                           'Нажмите на клетку, чтобы добавить метку. '
-                              'Нажмите на метку, чтобы изменить. '
-                              '1 клетка = ${_fmt(map.kmPerCell)} км',
-                          'Tap a cell to add a marker. Tap a marker to edit. '
-                              '1 cell = ${_fmt(map.kmPerCell)} km',
+                              'Нажмите на метку, чтобы изменить.',
+                          'Tap a cell to add a marker. Tap a marker to edit.',
                         ),
                 ),
               ),
               Expanded(
-                child: InteractiveViewer(
-                  constrained: false,
-                  minScale: 0.5,
-                  maxScale: 4,
-                  boundaryMargin: const EdgeInsets.all(120),
-                  child: _MapCanvas(
-                    map: map,
-                    onTap: (cell) => _onCellTap(context, map, cell),
-                    onMarkerTap: (marker) => _editMarker(context, marker),
-                  ),
+                child: Stack(
+                  children: [
+                    InteractiveViewer(
+                      constrained: false,
+                      minScale: 0.5,
+                      maxScale: 4,
+                      boundaryMargin: const EdgeInsets.all(120),
+                      child: _MapCanvas(
+                        map: map,
+                        onTap: (cell) => _onCellTap(context, map, cell),
+                        onMarkerTap: (marker) => _editMarker(context, marker),
+                      ),
+                    ),
+                    Positioned(
+                      left: appGap,
+                      bottom: appGap,
+                      child: _ScaleBadge(
+                        text: tr(
+                          context,
+                          'Масштаб: 1 клетка = ${_fmt(map.kmPerCell)} км',
+                          'Scale: 1 cell = ${_fmt(map.kmPerCell)} km',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -247,21 +260,27 @@ class _MapCanvas extends StatelessWidget {
             ),
             for (final marker in map.markers)
               Positioned(
+                left: marker.x * cellPx - 70,
+                top: marker.y * cellPx - 42,
+                width: 140,
+                child: IgnorePointer(
+                  child: Center(child: _MarkerLabel(text: marker.name)),
+                ),
+              ),
+            for (final marker in map.markers)
+              Positioned(
                 left: marker.x * cellPx - 14,
                 top: marker.y * cellPx - 14,
                 child: GestureDetector(
                   key: ValueKey(marker.id),
                   onTap: () => onMarkerTap(marker),
-                  child: Tooltip(
-                    message: marker.name,
-                    child: CircleAvatar(
-                      radius: 14,
-                      backgroundColor: scheme.secondaryContainer,
-                      child: Icon(
-                        markerIcon(marker.kind),
-                        size: 16,
-                        color: scheme.onSecondaryContainer,
-                      ),
+                  child: CircleAvatar(
+                    radius: 14,
+                    backgroundColor: scheme.secondaryContainer,
+                    child: Icon(
+                      markerIcon(marker.kind),
+                      size: 16,
+                      color: scheme.onSecondaryContainer,
                     ),
                   ),
                 ),
@@ -280,6 +299,51 @@ class _MapCanvas extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MarkerLabel extends StatelessWidget {
+  const _MarkerLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.labelSmall,
+      ),
+    );
+  }
+}
+
+class _ScaleBadge extends StatelessWidget {
+  const _ScaleBadge({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Text(text, style: Theme.of(context).textTheme.labelMedium),
     );
   }
 }

@@ -3,11 +3,14 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets.dart';
+
 /// Существо из SRD 5.1 (редакция 2014). Данные только для чтения.
 class Monster {
   const Monster({
     required this.id,
     required this.name,
+    required this.nameRu,
     required this.size,
     required this.type,
     required this.category,
@@ -44,6 +47,7 @@ class Monster {
     return Monster(
       id: json['id'] as String,
       name: json['name'] as String,
+      nameRu: json['nameRu'] as String? ?? json['name'] as String,
       size: json['size'] as String,
       type: json['type'] as String,
       category: json['category'] as String,
@@ -78,6 +82,7 @@ class Monster {
 
   final String id;
   final String name;
+  final String nameRu;
   final String size;
   final String type;
 
@@ -156,3 +161,58 @@ String crLabel(double cr) {
 int abilityModifier(int score) => ((score - 10) / 2).floor();
 
 String signed(int value) => value >= 0 ? '+$value' : '$value';
+
+/// Название существа на языке интерфейса.
+String monsterName(BuildContext context, Monster monster) {
+  return tr(context, monster.nameRu, monster.name);
+}
+
+String sizeLabel(BuildContext context, String size) {
+  return switch (size) {
+    'Tiny' => tr(context, 'Крошечный', 'Tiny'),
+    'Small' => tr(context, 'Маленький', 'Small'),
+    'Medium' => tr(context, 'Средний', 'Medium'),
+    'Large' => tr(context, 'Большой', 'Large'),
+    'Huge' => tr(context, 'Огромный', 'Huge'),
+    'Gargantuan' => tr(context, 'Громадный', 'Gargantuan'),
+    _ => size,
+  };
+}
+
+String typeLabel(BuildContext context, String type) {
+  return switch (type) {
+    'aberration' => tr(context, 'аберрация', 'aberration'),
+    'beast' => tr(context, 'зверь', 'beast'),
+    'celestial' => tr(context, 'небожитель', 'celestial'),
+    'construct' => tr(context, 'конструкт', 'construct'),
+    'dragon' => tr(context, 'дракон', 'dragon'),
+    'elemental' => tr(context, 'элементаль', 'elemental'),
+    'fey' => tr(context, 'фей', 'fey'),
+    'fiend' => tr(context, 'исчадие', 'fiend'),
+    'giant' => tr(context, 'великан', 'giant'),
+    'humanoid' => tr(context, 'гуманоид', 'humanoid'),
+    'monstrosity' => tr(context, 'чудовище', 'monstrosity'),
+    'ooze' => tr(context, 'слизь', 'ooze'),
+    'plant' => tr(context, 'растение', 'plant'),
+    'undead' => tr(context, 'нежить', 'undead'),
+    'swarm of Tiny beasts' => tr(context, 'рой Крошечных зверей', 'swarm of Tiny beasts'),
+    _ => type,
+  };
+}
+
+String alignmentLabel(BuildContext context, String alignment) {
+  return switch (alignment) {
+    'unaligned' => tr(context, 'без мировоззрения', 'unaligned'),
+    'any alignment' => tr(context, 'любое мировоззрение', 'any alignment'),
+    'neutral' => tr(context, 'нейтральное', 'neutral'),
+    'lawful good' => tr(context, 'законно-доброе', 'lawful good'),
+    'lawful neutral' => tr(context, 'законно-нейтральное', 'lawful neutral'),
+    'lawful evil' => tr(context, 'законно-злое', 'lawful evil'),
+    'neutral good' => tr(context, 'нейтрально-доброе', 'neutral good'),
+    'neutral evil' => tr(context, 'нейтрально-злое', 'neutral evil'),
+    'chaotic good' => tr(context, 'хаотично-доброе', 'chaotic good'),
+    'chaotic neutral' => tr(context, 'хаотично-нейтральное', 'chaotic neutral'),
+    'chaotic evil' => tr(context, 'хаотично-злое', 'chaotic evil'),
+    _ => alignment,
+  };
+}

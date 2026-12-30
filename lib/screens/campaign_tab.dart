@@ -304,6 +304,12 @@ class _CharacterCard extends StatelessWidget {
                 '${tr(context, 'ур.', 'lvl')} ${character.level}',
                 style: textTheme.bodySmall,
               ),
+              IconButton(
+                tooltip: tr(context, 'Опыт', 'XP'),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add_circle_outline),
+                onPressed: () => _quickXp(context),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -314,6 +320,15 @@ class _CharacterCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _quickXp(BuildContext context) async {
+    final change = await showXpDialog(
+      context,
+      title: tr(context, 'Опыт: ${character.name}', 'XP: ${character.name}'),
+    );
+    if (change == null) return;
+    store.applyXp(character.id, change.amount, change.reason);
   }
 }
 

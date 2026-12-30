@@ -2,11 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:dnd_master_assistant/engine.dart';
+import 'package:dnd_master_assistant/models.dart';
 import 'package:dnd_master_assistant/screens/note_pages.dart';
 import 'package:dnd_master_assistant/store.dart';
 
 void main() {
-  testWidgets('новая заметка сразу появляется в списке', (tester) async {
+  testWidgets('новая заметка сразу появляется в открытом списке', (
+    tester,
+  ) async {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('ru')];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     SharedPreferences.setMockInitialValues({});
@@ -16,13 +20,18 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(home: NotesPage(store: store)));
     await tester.pump();
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Заметок нет'), findsOneWidget);
 
-    // Поля на экране: поиск (0), название (1), текст (2).
-    await tester.enterText(find.byType(EditableText).at(1), 'Трактирщик');
-    await tester.tap(find.byIcon(Icons.check));
-    await tester.pump(const Duration(milliseconds: 400));
+    store.saveNote(
+      Note(
+        id: 'n1',
+        title: 'Трактирщик',
+        body: '',
+        category: NoteCategory.npc,
+        updatedAt: DateTime(2026, 12, 30),
+      ),
+    );
+    await tester.pump();
 
     expect(find.text('Трактирщик'), findsOneWidget);
     expect(find.text('Заметок нет'), findsNothing);

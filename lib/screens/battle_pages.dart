@@ -385,7 +385,7 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
         .split(RegExp(r'[xх×*]'))
         .map((p) => int.tryParse(p.trim()));
     final list = parts.toList();
-    if (list.length != 3 || list.any((v) => v == null || v! < 1)) return;
+    if (list.length != 3 || list.any((v) => v == null || v < 1)) return;
     final cols = math.min(60, list[0]!);
     final rows = math.min(60, list[1]!);
     widget.store.setBattleGrid(cols: cols, rows: rows, cellFeet: list[2]!);
@@ -457,6 +457,7 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
       if (c.id == _selected) selected = c;
     }
     if (selected == null) _selected = null;
+    final selectedNow = selected;
 
     return Scaffold(
       appBar: AppBar(
@@ -514,10 +515,13 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                     ),
                   ),
                 ),
-                if (selected != null && selected.onField)
+                if (selectedNow != null && selectedNow.onField)
                   TextButton(
-                    onPressed: () =>
-                        widget.store.placeCombatant(selected.id, null, null),
+                    onPressed: () => widget.store.placeCombatant(
+                      selectedNow.id,
+                      null,
+                      null,
+                    ),
                     child: Text(tr(context, 'Снять', 'Remove')),
                   ),
               ],

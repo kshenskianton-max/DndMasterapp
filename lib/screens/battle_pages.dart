@@ -1,0 +1,597 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../bestiary.dart';
+import '../engine.dart';
+import '../models.dart';
+import '../store.dart';
+import '../widgets.dart';
+import 'encounter_pages.dart';
+
+final _random = math.Random();
+
+/// Короткое имя для фишки: первые буквы первых двух слов.
+String _initials(String name) {
+  final parts = name.trim().split(RegExp(r'\s+'));
+  final letters = [
+    for (final p in parts)
+      if (p.isNotEmpty) p.substring(0, 1).toUpperCase(),
+  ];
+  if (letters.isEmpty) return '?';
+  return letters.take(2).join();
+}
+
+/// Расстояние по правилам 5e: диагональ считается как прямой шаг.
+int cellDistance(int x1, int y1, int x2, int y2) =>
+    math.max((x1 - x2).abs(), (y1 - y2).abs());
+
+Future<int?> _promptInt(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+}) async {
+  final text = await promptText(
+    context,
+    title: title,
+    label: tr(context, 'Число', 'Number'),
+    initial: initial,
+  );
+  return int.tryParse((text ?? '').trim());
+}
+
+/// Вкладка «Энкаунтеры»: активный набор существ и инициатива.
+class EncountersTab extends StatelessWidget {
+  const EncountersTab({super.key, required this.store});
+
+  final AppStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final campaign = store.activeCampaign;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'Энкаунтеры', 'Encounters'))),
+      body: campaign == null
+          ? EmptyState(
+              icon: Icons.casino_outlined,
+              message: tr(
+                context,
+                'Сначала создайте кампанию',
+                'Create a campaign first',
+              ),
+            )
+          : _EncounterBody(store: store, campaign: campaign),
+    );
+  }
+}
+
+class _EncounterBody extends StatelessWidget {
+  const _EncounterBody({required this.store, required this.campaign});
+
+  final AppStore store;
+  final Campaign campaign;
+
+  BattleState get battle => campaign.battle;
+
+  Future<void> _addMonster(BuildContext context) async {
+    final monster = await Navigator.of(context).push<Monster>(
+      MaterialPageRoute<Monster>(builder: (_) => const MonsterPickerPage()),
+    );
+    if (monster == null || !context.mounted) return;
+    final count = await _promptInt(
+      context,
+      title: tr(context, 'Сколько существ?', 'How many creatures?'),
+      initial: '1',
+    );
+    if (count == null || count < 1 || count > 20) return;
+    final base = monsterName(context, monster);
+    final existing = battle.combatants
+        .where((c) => c.monsterId == monster.id)
+        .length;
+    final mod = abilityModifier(monster.abilities[1]);
+    for (var i = 0; i < count; i++) {
+      final number = existing + i + 1;
+      store.addCombatant(
+        Combatant(
+          id: newId(),
+          name: count == 1 && existing == 0 ? base : '$base $number',
+          monsterId: monster.id,
+          maxHp: monster.hp,
+          hp: monster.hp,
+          initMod: mod,
+        ),
+      );
+    }
+  }
+
+  Future<void> _addCharacter(BuildContext context) async {
+    if (campaign.characters.isEmpty) return;
+    final character = await showDialog<Character>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(tr(ctx, 'Персонаж', 'Character')),
+        children: [
+          for (final ch in campaign.characters)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(ch),
+              child: Text(ch.name),
+            ),
+        ],
+      ),
+    );
+    if (character == null || !context.mounted) return;
+    final hp = await _promptInt(
+      context,
+      title: tr(context, 'Максимум HP', 'Max HP'),
+      initial: '10',
+    );
+    if (hp == null || hp < 1) return;
+    store.addCombatant(
+      Combatant(
+        id: newId(),
+        name: character.name,
+        isPlayer: true,
+        maxHp: hp,
+        hp: hp,
+      ),
+    );
+  }
+
+  void _start() {
+    if (battle.combatants.any((c) => c.initiative == null)) {
+      store.rollAllInitiative(_random);
+    }
+    store.startBattle();
+  }
+
+  Future<void> _damage(BuildContext context, Combatant c) async {
+    final n = await _promptInt(
+      context,
+      title: tr(context, 'Урон: ${c.name}', 'Damage: ${c.name}'),
+    );
+    if (n == null || n <= 0) return;
+    store.setHp(c.id, c.hp - n);
+  }
+
+  Future<void> _heal(BuildContext context, Combatant c) async {
+    final n = await _promptInt(
+      context,
+      title: tr(context, 'Лечение: ${c.name}', 'Heal: ${c.name}'),
+    );
+    if (n == null || n <= 0) return;
+    store.setHp(c.id, c.hp + n);
+  }
+
+  Future<void> _initiative(BuildContext context, Combatant c) async {
+    final value = await _promptInt(
+      context,
+      title: tr(context, 'Инициатива: ${c.name}', 'Initiative: ${c.name}'),
+      initial: c.initiative?.toString() ?? '',
+    );
+    if (value == null) return;
+    store.setInitiative(c.id, value);
+  }
+
+  Future<void> _remove(BuildContext context, Combatant c) async {
+    final ok = await confirmDialog(
+      context,
+      title: tr(context, 'Убрать участника?', 'Remove combatant?'),
+      message: c.name,
+      confirmLabel: tr(context, 'Убрать', 'Remove'),
+    );
+    if (ok) store.removeCombatant(c.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final order = initiativeOrder(battle.combatants);
+    final current = battle.currentId;
+    String? currentName;
+    for (final c in battle.combatants) {
+      if (c.id == current) currentName = c.name;
+    }
+    return ListView(
+      padding: const EdgeInsets.all(appGap),
+      children: [
+        AppCard(
+          child: battle.started
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(
+                        context,
+                        'Раунд ${battle.round}. Ход: ${currentName ?? '—'}',
+                        'Round ${battle.round}. Turn: ${currentName ?? '—'}',
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: appGap),
+                    Wrap(
+                      spacing: appGap,
+                      children: [
+                        FilledButton(
+                          onPressed: () => store.nextBattleTurn(),
+                          child: Text(tr(context, 'Следующий ход', 'Next turn')),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => store.endBattle(),
+                          child: Text(tr(context, 'Завершить бой', 'End battle')),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr(context, 'Бой не начат', 'Battle not started')),
+                    const SizedBox(height: appGap),
+                    FilledButton(
+                      onPressed: battle.combatants.isEmpty ? null : _start,
+                      child: Text(tr(context, 'Начать бой', 'Start battle')),
+                    ),
+                  ],
+                ),
+        ),
+        Wrap(
+          spacing: appGap,
+          runSpacing: appGap,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _addMonster(context),
+              icon: const Icon(Icons.pets_outlined),
+              label: Text(tr(context, 'Существо', 'Creature')),
+            ),
+            OutlinedButton.icon(
+              onPressed: campaign.characters.isEmpty
+                  ? null
+                  : () => _addCharacter(context),
+              icon: const Icon(Icons.person_outline),
+              label: Text(tr(context, 'Персонаж', 'Character')),
+            ),
+            OutlinedButton.icon(
+              onPressed: battle.combatants.isEmpty
+                  ? null
+                  : () => store.rollAllInitiative(_random),
+              icon: const Icon(Icons.casino_outlined),
+              label: Text(tr(context, 'Инициатива', 'Initiative')),
+            ),
+            if (battle.combatants.isNotEmpty)
+              TextButton(
+                onPressed: () => store.clearBattle(),
+                child: Text(tr(context, 'Очистить', 'Clear')),
+              ),
+          ],
+        ),
+        SectionTitle(title: tr(context, 'Участники', 'Participants')),
+        if (order.isEmpty)
+          HintText(
+            tr(
+              context,
+              'Добавьте существ или персонажей',
+              'Add creatures or characters',
+            ),
+          ),
+        for (final c in order)
+          AppCard(
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: () => _initiative(context, c),
+                  child: CircleAvatar(
+                    radius: 16,
+                    child: Text(c.initiative?.toString() ?? '—'),
+                  ),
+                ),
+                const SizedBox(width: appGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        c.name,
+                        style: TextStyle(
+                          fontWeight: c.id == current
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () async {
+                          final hp = await _promptInt(
+                            context,
+                            title: tr(context, 'HP: ${c.name}', 'HP: ${c.name}'),
+                            initial: '${c.hp}',
+                          );
+                          if (hp == null) return;
+                          store.setHp(c.id, hp);
+                        },
+                        child: Text(
+                          'HP ${c.hp} / ${c.maxHp}'
+                          '${c.onField ? ' · ${tr(context, 'на поле', 'on field')}' : ''}',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Урон', 'Damage'),
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: () => _damage(context, c),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Лечение', 'Heal'),
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: () => _heal(context, c),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Убрать', 'Remove'),
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _remove(context, c),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Вкладка «Поле боя»: сетка, фишки участников и расстояния.
+class BattlefieldTab extends StatefulWidget {
+  const BattlefieldTab({super.key, required this.store});
+
+  final AppStore store;
+
+  @override
+  State<BattlefieldTab> createState() => _BattlefieldTabState();
+}
+
+class _BattlefieldTabState extends State<BattlefieldTab> {
+  String? _selected;
+
+  static const double _cell = 44;
+
+  Future<void> _editGrid(BuildContext context, BattleState battle) async {
+    final text = await promptText(
+      context,
+      title: tr(context, 'Поле: ширина x высота x футы', 'Grid: width x height x feet'),
+      label: tr(context, 'Например 20x15x5', 'For example 20x15x5'),
+      initial: '${battle.cols}x${battle.rows}x${battle.cellFeet}',
+    );
+    if (text == null) return;
+    final parts = text.split(RegExp(r'[xх×*]')).map((p) => int.tryParse(p.trim()));
+    final list = parts.toList();
+    if (list.length != 3 || list.any((v) => v == null || v! < 1)) return;
+    final cols = math.min(60, list[0]!);
+    final rows = math.min(60, list[1]!);
+    widget.store.setBattleGrid(cols: cols, rows: rows, cellFeet: list[2]!);
+  }
+
+  void _onCellTap(BuildContext context, BattleState battle, int x, int y) {
+    final occupant = battle.combatants
+        .where((c) => c.onField && c.x == x && c.y == y)
+        .firstOrNull;
+    if (occupant != null) {
+      setState(() => _selected = occupant.id);
+      return;
+    }
+    final selectedId = _selected;
+    if (selectedId == null) return;
+    Combatant? mover;
+    for (final c in battle.combatants) {
+      if (c.id == selectedId) mover = c;
+    }
+    if (mover == null) return;
+    final from = mover.onField
+        ? cellDistance(mover.x!, mover.y!, x, y) * battle.cellFeet
+        : null;
+    widget.store.placeCombatant(selectedId, x, y);
+    if (from != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                context,
+                'Перемещение: $from фт',
+                'Moved: $from ft',
+              ),
+            ),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final campaign = widget.store.activeCampaign;
+    final scheme = Theme.of(context).colorScheme;
+    if (campaign == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(tr(context, 'Поле боя', 'Battlefield'))),
+        body: EmptyState(
+          icon: Icons.grid_on,
+          message: tr(context, 'Сначала создайте кампанию', 'Create a campaign first'),
+        ),
+      );
+    }
+    final battle = campaign.battle;
+    final tokens = {
+      for (final c in battle.combatants)
+        if (c.onField) '${c.x},${c.y}': c,
+    };
+    Combatant? selected;
+    for (final c in battle.combatants) {
+      if (c.id == _selected) selected = c;
+    }
+    if (selected == null) _selected = null;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr(context, 'Поле боя', 'Battlefield')),
+        actions: [
+          IconButton(
+            tooltip: tr(context, 'Размер поля', 'Grid size'),
+            icon: const Icon(Icons.aspect_ratio),
+            onPressed: () => _editGrid(context, battle),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(appGap, appGap, appGap, 0),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (battle.combatants.isEmpty)
+                  HintText(
+                    tr(
+                      context,
+                      'Сначала добавьте участников на вкладке «Энкаунтеры»',
+                      'Add combatants on the Encounters tab first',
+                    ),
+                  ),
+                for (final c in battle.combatants)
+                  ChoiceChip(
+                    label: Text(c.onField ? c.name : '${c.name} ·'),
+                    selected: _selected == c.id,
+                    onSelected: (_) => setState(
+                      () => _selected = _selected == c.id ? null : c.id,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: appGap,
+              vertical: 4,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: HintText(
+                    tr(
+                      context,
+                      'Поле ${battle.cols}×${battle.rows}, клетка ${battle.cellFeet} фт'
+                      '${selected == null ? '' : '. Выбран: ${selected.name}, тап по клетке — переместить'}',
+                      'Grid ${battle.cols}×${battle.rows}, cell ${battle.cellFeet} ft'
+                      '${selected == null ? '' : '. Selected: ${selected.name}, tap a cell to move'}',
+                    ),
+                  ),
+                ),
+                if (selected != null && selected.onField)
+                  TextButton(
+                    onPressed: () => widget.store.placeCombatant(
+                      selected!.id,
+                      null,
+                      null,
+                    ),
+                    child: Text(tr(context, 'Снять', 'Remove')),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 3,
+              constrained: false,
+              boundaryMargin: const EdgeInsets.all(120),
+              child: Padding(
+                padding: const EdgeInsets.all(appGap),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var y = 0; y < battle.rows; y++)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var x = 0; x < battle.cols; x++)
+                            _cellWidget(
+                              context,
+                              battle,
+                              tokens['$x,$y'],
+                              x,
+                              y,
+                              scheme,
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cellWidget(
+    BuildContext context,
+    BattleState battle,
+    Combatant? token,
+    int x,
+    int y,
+    ColorScheme scheme,
+  ) {
+    final isCurrent = token != null && token.id == battle.currentId;
+    final isSelected = token != null && token.id == _selected;
+    return GestureDetector(
+      onTap: () => _onCellTap(context, battle, x, y),
+      child: Container(
+        width: _BattlefieldTabState._cell,
+        height: _BattlefieldTabState._cell,
+        decoration: BoxDecoration(
+          border: Border.all(color: scheme.outlineVariant, width: 0.5),
+        ),
+        alignment: Alignment.center,
+        child: token == null
+            ? null
+            : Container(
+                width: _BattlefieldTabState._cell - 6,
+                height: _BattlefieldTabState._cell - 6,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: token.isPlayer ? scheme.primary : scheme.error,
+                  border: Border.all(
+                    color: isSelected
+                        ? scheme.tertiary
+                        : (isCurrent ? scheme.secondary : Colors.transparent),
+                    width: 3,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  _initials(token.name),
+                  style: TextStyle(
+                    color: token.isPlayer ? scheme.onPrimary : scheme.onError,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}

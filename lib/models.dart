@@ -374,6 +374,7 @@ class Campaign {
     this.gold = 0,
     this.loot = const [],
     this.log = const [],
+    this.battle = const BattleState(),
   });
 
   factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
@@ -398,6 +399,9 @@ class Campaign {
         item as String,
     ],
     log: _readList(json['log'], CampaignLogEntry.fromJson),
+    battle: json['battle'] == null
+        ? const BattleState()
+        : BattleState.fromJson(json['battle'] as Map<String, dynamic>),
   );
 
   final String id;
@@ -419,6 +423,9 @@ class Campaign {
   /// История кампании: события, бои, добыча, квесты, опыт.
   final List<CampaignLogEntry> log;
 
+  /// Активный набор существ, участники и состояние поля боя.
+  final BattleState battle;
+
   Campaign copyWith({
     String? name,
     String? description,
@@ -432,6 +439,7 @@ class Campaign {
     int? gold,
     List<String>? loot,
     List<CampaignLogEntry>? log,
+    BattleState? battle,
   }) => Campaign(
     id: id,
     name: name ?? this.name,
@@ -447,6 +455,7 @@ class Campaign {
     gold: gold ?? this.gold,
     loot: loot ?? this.loot,
     log: log ?? this.log,
+    battle: battle ?? this.battle,
   );
 
   Map<String, dynamic> toJson() => {
@@ -464,6 +473,146 @@ class Campaign {
     'gold': gold,
     'loot': loot,
     'log': [for (final entry in log) entry.toJson()],
+    'battle': battle.toJson(),
+  };
+}
+
+/// Участник боя: существо из набора или персонаж группы.
+class Combatant {
+  const Combatant({
+    required this.id,
+    required this.name,
+    required this.maxHp,
+    required this.hp,
+    this.monsterId,
+    this.isPlayer = false,
+    this.initMod = 0,
+    this.initiative,
+    this.x,
+    this.y,
+  });
+
+  factory Combatant.fromJson(Map<String, dynamic> json) => Combatant(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    monsterId: json['monsterId'] as String?,
+    isPlayer: json['isPlayer'] as bool? ?? false,
+    maxHp: json['maxHp'] as int? ?? 1,
+    hp: json['hp'] as int? ?? 1,
+    initMod: json['initMod'] as int? ?? 0,
+    initiative: json['initiative'] as int?,
+    x: json['x'] as int?,
+    y: json['y'] as int?,
+  );
+
+  final String id;
+  final String name;
+  final String? monsterId;
+  final bool isPlayer;
+  final int maxHp;
+  final int hp;
+
+  /// Модификатор инициативы (ловкость), для существ из бестиария.
+  final int initMod;
+  final int? initiative;
+
+  /// Клетка поля боя; null — участник не на поле.
+  final int? x;
+  final int? y;
+
+  bool get onField => x != null && y != null;
+
+  /// [clearInitiative] и [clearPosition] снимают значения явно.
+  Combatant copyWith({
+    String? name,
+    int? hp,
+    int? maxHp,
+    int? initiative,
+    bool clearInitiative = false,
+    int? x,
+    int? y,
+    bool clearPosition = false,
+  }) => Combatant(
+    id: id,
+    name: name ?? this.name,
+    monsterId: monsterId,
+    isPlayer: isPlayer,
+    maxHp: maxHp ?? this.maxHp,
+    hp: hp ?? this.hp,
+    initMod: initMod,
+    initiative: clearInitiative ? null : (initiative ?? this.initiative),
+    x: clearPosition ? null : (x ?? this.x),
+    y: clearPosition ? null : (y ?? this.y),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'monsterId': monsterId,
+    'isPlayer': isPlayer,
+    'maxHp': maxHp,
+    'hp': hp,
+    'initMod': initMod,
+    'initiative': initiative,
+    'x': x,
+    'y': y,
+  };
+}
+
+/// Состояние боя: участники, раунд, чей ход, размер поля и масштаб клетки.
+/// round == 0 — бой не начат.
+class BattleState {
+  const BattleState({
+    this.combatants = const [],
+    this.round = 0,
+    this.currentId,
+    this.cols = 20,
+    this.rows = 15,
+    this.cellFeet = 5,
+  });
+
+  factory BattleState.fromJson(Map<String, dynamic> json) => BattleState(
+    combatants: _readList(json['combatants'], Combatant.fromJson),
+    round: json['round'] as int? ?? 0,
+    currentId: json['currentId'] as String?,
+    cols: json['cols'] as int? ?? 20,
+    rows: json['rows'] as int? ?? 15,
+    cellFeet: json['cellFeet'] as int? ?? 5,
+  );
+
+  final List<Combatant> combatants;
+  final int round;
+  final String? currentId;
+  final int cols;
+  final int rows;
+  final int cellFeet;
+
+  bool get started => round > 0;
+
+  BattleState copyWith({
+    List<Combatant>? combatants,
+    int? round,
+    String? currentId,
+    bool clearCurrent = false,
+    int? cols,
+    int? rows,
+    int? cellFeet,
+  }) => BattleState(
+    combatants: combatants ?? this.combatants,
+    round: round ?? this.round,
+    currentId: clearCurrent ? null : (currentId ?? this.currentId),
+    cols: cols ?? this.cols,
+    rows: rows ?? this.rows,
+    cellFeet: cellFeet ?? this.cellFeet,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'combatants': [for (final c in combatants) c.toJson()],
+    'round': round,
+    'currentId': currentId,
+    'cols': cols,
+    'rows': rows,
+    'cellFeet': cellFeet,
   };
 }
 

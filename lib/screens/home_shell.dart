@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../store.dart';
 import '../widgets.dart';
+import 'battle_pages.dart';
 import 'campaign_tab.dart';
 import 'library_tab.dart';
 import 'map_tab.dart';
@@ -28,12 +29,8 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           CampaignTab(store: widget.store),
           MapTab(store: widget.store),
-          PlaceholderTab(
-            titleRu: 'Энкаунтеры',
-            titleEn: 'Encounters',
-            stage: 3,
-          ),
-          PlaceholderTab(titleRu: 'Поле боя', titleEn: 'Battlefield', stage: 4),
+          EncountersTab(store: widget.store),
+          BattlefieldTab(store: widget.store),
           LibraryTab(store: widget.store),
         ],
       ),

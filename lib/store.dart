@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -336,6 +337,142 @@ class AppStore extends ChangeNotifier {
         ],
       );
     });
+  }
+
+  // Бой
+
+  void _editBattle(BattleState Function(BattleState) edit) {
+    _editActive((c) => c.copyWith(battle: edit(c.battle)));
+  }
+
+  void addCombatant(Combatant combatant) {
+    _editBattle(
+      (b) => b.copyWith(combatants: [...b.combatants, combatant]),
+    );
+  }
+
+  void updateCombatant(Combatant combatant) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final x in b.combatants) x.id == combatant.id ? combatant : x,
+        ],
+      ),
+    );
+  }
+
+  void removeCombatant(String combatantId) {
+    _editBattle((b) {
+      final rest = [
+        for (final x in b.combatants)
+          if (x.id != combatantId) x,
+      ];
+      final wasCurrent = b.currentId == combatantId;
+      final order = engine.initiativeOrder(rest);
+      return b.copyWith(
+        combatants: rest,
+        currentId: wasCurrent ? (order.isEmpty ? null : order.first.id) : b.currentId,
+        clearCurrent: wasCurrent && order.isEmpty,
+      );
+    });
+  }
+
+  void setHp(String combatantId, int hp) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final x in b.combatants)
+            x.id == combatantId ? x.copyWith(hp: engine.clampHp(hp, x.maxHp)) : x,
+        ],
+      ),
+    );
+  }
+
+  void setInitiative(String combatantId, int? value) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final x in b.combatants)
+            x.id == combatantId
+                ? x.copyWith(
+                    initiative: value,
+                    clearInitiative: value == null,
+                  )
+                : x,
+        ],
+      ),
+    );
+  }
+
+  /// Бросает инициативу всем участникам (d20 + модификатор).
+  void rollAllInitiative(math.Random random) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final x in b.combatants)
+            x.copyWith(initiative: engine.rollInitiative(random, x.initMod)),
+        ],
+      ),
+    );
+  }
+
+  /// Начинает бой с первого участника по инициативе, раунд 1.
+  void startBattle() {
+    _editBattle((b) {
+      final order = engine.initiativeOrder(b.combatants);
+      if (order.isEmpty) return b;
+      return b.copyWith(round: 1, currentId: order.first.id);
+    });
+  }
+
+  void nextBattleTurn() {
+    _editBattle((b) {
+      if (!b.started) return b;
+      final next = engine.nextTurn(b);
+      return b.copyWith(
+        currentId: next.id,
+        clearCurrent: next.id == null,
+        round: next.wrapped ? b.round + 1 : b.round,
+      );
+    });
+  }
+
+  /// Завершает бой: сбрасывает раунд и текущий ход, участников оставляет.
+  void endBattle() {
+    _editBattle(
+      (b) => b.copyWith(round: 0, clearCurrent: true),
+    );
+  }
+
+  /// Очищает поле боя полностью.
+  void clearBattle() {
+    _editActive((c) => c.copyWith(battle: const BattleState()));
+  }
+
+  /// Ставит участника в клетку (x, y) или снимает с поля, если x или y null.
+  void placeCombatant(String combatantId, int? x, int? y) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final c in b.combatants)
+            c.id == combatantId
+                ? (x == null || y == null
+                      ? c.copyWith(clearPosition: true)
+                      : c.copyWith(x: x, y: y))
+                : c,
+        ],
+      ),
+    );
+  }
+
+  void setBattleGrid({int? cols, int? rows, int? cellFeet}) {
+    _editBattle(
+      (b) => b.copyWith(
+        cols: cols ?? b.cols,
+        rows: rows ?? b.rows,
+        cellFeet: cellFeet ?? b.cellFeet,
+      ),
+    );
   }
 
   // Карта

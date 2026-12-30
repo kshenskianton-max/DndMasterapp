@@ -327,3 +327,38 @@ LootRoll rollLoot({
   }
   return LootRoll(gold: gold, items: items);
 }
+
+// ---- Бой: инициатива и очерёдность ходов ----
+
+/// Бросок инициативы: d20 + модификатор.
+int rollInitiative(math.Random random, int modifier) =>
+    1 + random.nextInt(20) + modifier;
+
+/// Порядок хода: по убыванию инициативы; без броска — в конце.
+/// При равенстве сохраняется порядок добавления.
+List<Combatant> initiativeOrder(List<Combatant> combatants) {
+  final sorted = [...combatants];
+  sorted.sort((a, b) {
+    final ai = a.initiative;
+    final bi = b.initiative;
+    if (ai == null && bi == null) return 0;
+    if (ai == null) return 1;
+    if (bi == null) return -1;
+    return bi.compareTo(ai);
+  });
+  return sorted;
+}
+
+/// Следующий участник после текущего. wrapped — true, если начался новый раунд.
+({String? id, bool wrapped}) nextTurn(BattleState battle) {
+  final order = initiativeOrder(battle.combatants);
+  if (order.isEmpty) return (id: null, wrapped: false);
+  final index = order.indexWhere((c) => c.id == battle.currentId);
+  if (index < 0) return (id: order.first.id, wrapped: false);
+  final next = (index + 1) % order.length;
+  return (id: order[next].id, wrapped: next == 0);
+}
+
+/// HP в пределах 0..максимум.
+int clampHp(int hp, int maxHp) => hp.clamp(0, maxHp < 0 ? 0 : maxHp).toInt();
+

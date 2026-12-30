@@ -34,8 +34,9 @@ class Monster {
   });
 
   factory Monster.fromJson(Map<String, dynamic> json) {
-    List<String> strings(String key) =>
-        [for (final v in json[key] as List<dynamic>) v as String];
+    List<String> strings(String key) => [
+      for (final v in json[key] as List<dynamic>) v as String,
+    ];
     List<MonsterEntry> entries(String key) => [
       for (final v in json[key] as List<dynamic>)
         MonsterEntry.fromJson(v as Map<String, dynamic>),
@@ -67,9 +68,7 @@ class Monster {
       immunities: strings('immunities'),
       vulnerabilities: strings('vulnerabilities'),
       conditionImmunities: strings('conditionImmunities'),
-      senses: Map<String, String>.from(
-        json['senses'] as Map<dynamic, dynamic>,
-      ),
+      senses: Map<String, String>.from(json['senses'] as Map<dynamic, dynamic>),
       languages: json['languages'] as String,
       traits: entries('traits'),
       actions: entries('actions'),
@@ -118,10 +117,8 @@ class MonsterProficiency {
 class MonsterEntry {
   const MonsterEntry({required this.name, required this.desc});
 
-  factory MonsterEntry.fromJson(Map<String, dynamic> json) => MonsterEntry(
-    name: json['name'] as String,
-    desc: json['desc'] as String,
-  );
+  factory MonsterEntry.fromJson(Map<String, dynamic> json) =>
+      MonsterEntry(name: json['name'] as String, desc: json['desc'] as String);
 
   final String name;
   final String desc;

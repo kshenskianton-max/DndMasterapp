@@ -53,4 +53,19 @@ jobs:
 
       - name: Test
         if: always()
-        run: flutter test
+        run: |
+          set +e
+          flutter test --reporter expanded > test.log 2>&1
+          code=$?
+          tail -n 3 test.log
+          if [ $code -ne 0 ]; then
+            # Полный лог тестов в base64, по частям в аннотациях.
+            base64 -w0 test.log > test.b64
+            split -b 3000 test.b64 testpart_
+            n=0
+            for part in testpart_*; do
+              n=$((n+1))
+              echo "::error title=testpart $(printf %03d $n)::$(cat "$part")"
+            done
+          fi
+          exit $code

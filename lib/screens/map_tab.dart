@@ -1,5 +1,3 @@
-import 'dart:ui' show Canvas, Offset, Paint, Size;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
@@ -113,18 +111,12 @@ class _MapTabState extends State<MapTab> {
 
   void _onCellTap(BuildContext context, CampaignMap map, Offset cell) {
     if (_moveParty) {
-      widget.store.updateMap(
-        map.copyWith(partyX: cell.dx, partyY: cell.dy),
-      );
+      widget.store.updateMap(map.copyWith(partyX: cell.dx, partyY: cell.dy));
       return;
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MarkerPage(
-          store: widget.store,
-          x: cell.dx,
-          y: cell.dy,
-        ),
+        builder: (_) => MarkerPage(store: widget.store, x: cell.dx, y: cell.dy),
       ),
     );
   }
@@ -251,9 +243,7 @@ class _MapCanvas extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: _GridPainter(scheme.outlineVariant),
-              ),
+              child: CustomPaint(painter: _GridPainter(scheme.outlineVariant)),
             ),
             for (final marker in map.markers)
               Positioned(

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../bestiary.dart';
@@ -56,10 +57,14 @@ class _LibraryTabState extends State<LibraryTab> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(tr(context, entry.value.$1, entry.value.$2)),
+                          label: Text(
+                            tr(context, entry.value.$1, entry.value.$2),
+                          ),
                           selected: _category == entry.key,
                           onSelected: (_) => setState(() {
-                            _category = _category == entry.key ? null : entry.key;
+                            _category = _category == entry.key
+                                ? null
+                                : entry.key;
                           }),
                         ),
                       ),
@@ -70,7 +75,11 @@ class _LibraryTabState extends State<LibraryTab> {
                 child: visible.isEmpty
                     ? EmptyState(
                         icon: Icons.search_off,
-                        message: tr(context, 'Ничего не найдено', 'Nothing found'),
+                        message: tr(
+                          context,
+                          'Ничего не найдено',
+                          'Nothing found',
+                        ),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(
@@ -130,22 +139,15 @@ class _MonsterTile extends StatelessWidget {
               .join(', ');
     return AppCard(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => MonsterPage(monster: monster),
-        ),
+        MaterialPageRoute<void>(builder: (_) => MonsterPage(monster: monster)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(monster.name, style: textTheme.titleSmall),
-              ),
-              Text(
-                'CR ${crLabel(monster.cr)}',
-                style: textTheme.labelLarge,
-              ),
+              Expanded(child: Text(monster.name, style: textTheme.titleSmall)),
+              Text('CR ${crLabel(monster.cr)}', style: textTheme.labelLarge),
             ],
           ),
           const SizedBox(height: 4),

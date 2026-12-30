@@ -87,7 +87,10 @@ class MonsterPage extends StatelessWidget {
             _Block(
               title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
               text: monster.proficiencies
-                  .map((p) => '${p.name.replaceFirst(RegExp(r'^(Saving Throw|Skill): '), '')} ${signed(p.value)}')
+                  .map(
+                    (p) =>
+                        '${p.name.replaceFirst(RegExp(r'^(Saving Throw|Skill): '), '')} ${signed(p.value)}',
+                  )
                   .join(', '),
             ),
           if (monster.resistances.isNotEmpty)
@@ -107,7 +110,11 @@ class MonsterPage extends StatelessWidget {
             ),
           if (monster.conditionImmunities.isNotEmpty)
             _Block(
-              title: tr(context, 'Иммунитет к состояниям', 'Condition immunities'),
+              title: tr(
+                context,
+                'Иммунитет к состояниям',
+                'Condition immunities',
+              ),
               text: monster.conditionImmunities.join(', '),
             ),
           _Block(

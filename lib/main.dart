@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'store.dart';
 
-void main() {
-  runApp(const DndMasterApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final store = await AppStore.open(prefs);
+  runApp(DndMasterApp(store: store));
 }

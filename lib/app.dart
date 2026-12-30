@@ -1,44 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'screens/home_shell.dart';
+import 'store.dart';
+import 'theme.dart';
 
-/// Корневой виджет приложения. Экраны разделов добавляются на этапах 2–4.
+/// Корневой виджет приложения.
 class DndMasterApp extends StatelessWidget {
-  const DndMasterApp({super.key});
+  const DndMasterApp({super.key, required this.store});
+
+  final AppStore store;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF5C4B8A),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color(0xFF5C4B8A),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
-      home: const _StartScreen(),
-    );
-  }
-}
-
-class _StartScreen extends StatelessWidget {
-  const _StartScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(
-          AppLocalizations.of(context).appTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-          textAlign: TextAlign.center,
-        ),
-      ),
+    return ValueListenableBuilder<AppThemeMode>(
+      valueListenable: store.themeListenable,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildAppTheme(mode),
+          home: HomeShell(store: store),
+        );
+      },
     );
   }
 }

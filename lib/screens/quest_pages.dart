@@ -1,0 +1,316 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../engine.dart';
+import '../models.dart';
+import '../store.dart';
+import '../widgets.dart';
+
+/// Квестовая доска: список квестов кампании.
+class QuestsPage extends StatelessWidget {
+  const QuestsPage({super.key, required this.store});
+
+  final AppStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final campaign = store.activeCampaign;
+        final quests = sortQuests(campaign?.quests ?? const <Quest>[]);
+        return Scaffold(
+          appBar: AppBar(title: Text(tr(context, 'Квесты', 'Quests'))),
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.add),
+            label: Text(tr(context, 'Квест', 'Quest')),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => QuestEditPage(store: store),
+              ),
+            ),
+          ),
+          body: quests.isEmpty
+              ? EmptyState(
+                  icon: Icons.flag_outlined,
+                  message: tr(context, 'Квестов пока нет', 'No quests yet'),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(appGap),
+                  children: [
+                    for (final quest in quests)
+                      AppCard(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => QuestEditPage(
+                              store: store,
+                              quest: quest,
+                            ),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              quest.title,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                Chip(
+                                  label: Text(
+                                    questKindLabel(context, quest.kind),
+                                  ),
+                                ),
+                                Chip(
+                                  label: Text(
+                                    questStatusLabel(context, quest.status),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+/// Создание и редактирование квеста: этапы, статус, история.
+class QuestEditPage extends StatefulWidget {
+  const QuestEditPage({super.key, required this.store, this.quest});
+
+  final AppStore store;
+  final Quest? quest;
+
+  @override
+  State<QuestEditPage> createState() => _QuestEditPageState();
+}
+
+class _QuestEditPageState extends State<QuestEditPage> {
+  late final TextEditingController _title = TextEditingController(
+    text: widget.quest?.title ?? '',
+  );
+  late final TextEditingController _description = TextEditingController(
+    text: widget.quest?.description ?? '',
+  );
+  late final TextEditingController _location = TextEditingController(
+    text: widget.quest?.location ?? '',
+  );
+  late QuestKind _kind = widget.quest?.kind ?? QuestKind.main;
+  late QuestStatus _status = widget.quest?.status ?? QuestStatus.active;
+  late List<QuestStep> _steps = [...?widget.quest?.steps];
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    _location.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addStep() async {
+    final text = await promptText(
+      context,
+      title: tr(context, 'Новый этап', 'New step'),
+      label: tr(context, 'Описание этапа', 'Step description'),
+    );
+    if (text == null || text.isEmpty) return;
+    setState(() {
+      _steps = [..._steps, QuestStep(id: newId(), title: text)];
+    });
+  }
+
+  void _save() {
+    final title = _title.text.trim();
+    if (title.isEmpty) return;
+    final old = widget.quest;
+    final history = [...?old?.history];
+    if (old != null && old.status != _status) {
+      history.add(
+        QuestEvent(
+          at: DateTime.now(),
+          text: tr(
+            context,
+            'Статус: ${questStatusLabel(context, old.status)} → '
+                '${questStatusLabel(context, _status)}',
+            'Status: ${questStatusLabel(context, old.status)} → '
+                '${questStatusLabel(context, _status)}',
+          ),
+        ),
+      );
+    }
+    widget.store.saveQuest(
+      Quest(
+        id: old?.id ?? newId(),
+        title: title,
+        description: _description.text.trim(),
+        location: _location.text.trim(),
+        kind: _kind,
+        status: _status,
+        steps: _steps,
+        history: history,
+      ),
+    );
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    final old = widget.quest;
+    if (old == null) return;
+    final ok = await confirmDialog(
+      context,
+      title: tr(context, 'Удалить квест?', 'Delete quest?'),
+      message: old.title,
+      confirmLabel: tr(context, 'Удалить', 'Delete'),
+    );
+    if (!ok) return;
+    widget.store.deleteQuest(old.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isNew = widget.quest == null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          isNew
+              ? tr(context, 'Новый квест', 'New quest')
+              : tr(context, 'Квест', 'Quest'),
+        ),
+        actions: [
+          if (!isNew)
+            IconButton(
+              tooltip: tr(context, 'Удалить', 'Delete'),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _delete,
+            ),
+          IconButton(
+            tooltip: tr(context, 'Сохранить', 'Save'),
+            icon: const Icon(Icons.check),
+            onPressed: _save,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(appGap),
+        children: [
+          TextField(
+            controller: _title,
+            autofocus: isNew,
+            decoration: InputDecoration(
+              labelText: tr(context, 'Название', 'Title'),
+            ),
+          ),
+          const SizedBox(height: appGap),
+          TextField(
+            controller: _description,
+            minLines: 2,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: tr(context, 'Описание', 'Description'),
+            ),
+          ),
+          const SizedBox(height: appGap),
+          TextField(
+            controller: _location,
+            decoration: InputDecoration(
+              labelText: tr(context, 'Локация', 'Location'),
+            ),
+          ),
+          SectionTitle(title: tr(context, 'Тип', 'Type')),
+          SegmentedButton<QuestKind>(
+            segments: [
+              for (final kind in QuestKind.values)
+                ButtonSegment<QuestKind>(
+                  value: kind,
+                  label: Text(questKindLabel(context, kind)),
+                ),
+            ],
+            selected: {_kind},
+            onSelectionChanged: (s) => setState(() => _kind = s.first),
+          ),
+          SectionTitle(title: tr(context, 'Статус', 'Status')),
+          SegmentedButton<QuestStatus>(
+            segments: [
+              for (final status in QuestStatus.values)
+                ButtonSegment<QuestStatus>(
+                  value: status,
+                  label: Text(questStatusLabel(context, status)),
+                ),
+            ],
+            selected: {_status},
+            onSelectionChanged: (s) => setState(() => _status = s.first),
+          ),
+          SectionTitle(
+            title: tr(context, 'Этапы', 'Steps'),
+            actions: [
+              IconButton(
+                tooltip: tr(context, 'Добавить этап', 'Add step'),
+                icon: const Icon(Icons.add),
+                onPressed: _addStep,
+              ),
+            ],
+          ),
+          if (_steps.isEmpty)
+            HintText(tr(context, 'Этапов пока нет', 'No steps yet')),
+          for (final step in _steps)
+            Row(
+              children: [
+                Checkbox(
+                  value: step.done,
+                  onChanged: (value) => setState(() {
+                    _steps = [
+                      for (final s in _steps)
+                        s.id == step.id ? s.copyWith(done: value ?? false) : s,
+                    ];
+                  }),
+                ),
+                Expanded(
+                  child: Text(
+                    step.title,
+                    style: step.done
+                        ? textTheme.bodyMedium?.copyWith(
+                            decoration: TextDecoration.lineThrough,
+                          )
+                        : textTheme.bodyMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Удалить этап', 'Delete step'),
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() {
+                    _steps = [
+                      for (final s in _steps)
+                        if (s.id != step.id) s,
+                    ];
+                  }),
+                ),
+              ],
+            ),
+          if (widget.quest != null &&
+              (widget.quest?.history.isNotEmpty ?? false)) ...[
+            SectionTitle(title: tr(context, 'История', 'History')),
+            for (final event in widget.quest!.history.reversed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(event.text)),
+                    HintText(formatDateTime(event.at)),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}

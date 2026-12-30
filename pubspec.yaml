@@ -16,6 +16,8 @@ dependencies:
   intl: any
   # Дизайн-система (как в EasySheet): Flutter 3.50 рекомендует этот пакет вместо material.
   material_ui: ^1.1.0
+  # Локальное хранение данных (JSON), работает на Android, iOS и Web.
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:

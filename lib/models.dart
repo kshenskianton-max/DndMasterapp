@@ -1,0 +1,374 @@
+import 'dart:math';
+
+/// Уникальный id: время и случайная часть.
+String newId() {
+  final random = Random();
+  return DateTime.now().microsecondsSinceEpoch.toRadixString(36) +
+      random.nextInt(1 << 30).toRadixString(36);
+}
+
+T _enumByName<T extends Enum>(List<T> values, Object? name, T fallback) {
+  for (final value in values) {
+    if (value.name == name) return value;
+  }
+  return fallback;
+}
+
+List<T> _readList<T>(
+  Object? raw,
+  T Function(Map<String, dynamic> json) fromJson,
+) {
+  final items = raw as List<dynamic>? ?? const <dynamic>[];
+  return [for (final item in items) fromJson(item as Map<String, dynamic>)];
+}
+
+enum LevelMode { xp, milestone }
+
+enum QuestKind { main, side }
+
+enum QuestStatus { active, completed, failed }
+
+enum NoteCategory { npc, place, organization, plot, other }
+
+enum AppThemeMode { dark, light, neutralLight, neutralDark }
+
+class XpEntry {
+  const XpEntry({
+    required this.id,
+    required this.amount,
+    required this.reason,
+    required this.at,
+  });
+
+  factory XpEntry.fromJson(Map<String, dynamic> json) => XpEntry(
+    id: json['id'] as String,
+    amount: json['amount'] as int,
+    reason: json['reason'] as String? ?? '',
+    at: DateTime.parse(json['at'] as String),
+  );
+
+  final String id;
+  final int amount;
+  final String reason;
+  final DateTime at;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'amount': amount,
+    'reason': reason,
+    'at': at.toIso8601String(),
+  };
+}
+
+class Character {
+  const Character({
+    required this.id,
+    required this.name,
+    required this.classKey,
+    required this.level,
+    required this.xp,
+    this.xpLog = const [],
+  });
+
+  factory Character.fromJson(Map<String, dynamic> json) => Character(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    classKey: json['classKey'] as String,
+    level: json['level'] as int,
+    xp: json['xp'] as int,
+    xpLog: _readList(json['xpLog'], XpEntry.fromJson),
+  );
+
+  final String id;
+  final String name;
+  final String classKey;
+  final int level;
+  final int xp;
+  final List<XpEntry> xpLog;
+
+  Character copyWith({
+    String? name,
+    String? classKey,
+    int? level,
+    int? xp,
+    List<XpEntry>? xpLog,
+  }) => Character(
+    id: id,
+    name: name ?? this.name,
+    classKey: classKey ?? this.classKey,
+    level: level ?? this.level,
+    xp: xp ?? this.xp,
+    xpLog: xpLog ?? this.xpLog,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'classKey': classKey,
+    'level': level,
+    'xp': xp,
+    'xpLog': [for (final entry in xpLog) entry.toJson()],
+  };
+}
+
+class QuestStep {
+  const QuestStep({required this.id, required this.title, this.done = false});
+
+  factory QuestStep.fromJson(Map<String, dynamic> json) => QuestStep(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    done: json['done'] as bool? ?? false,
+  );
+
+  final String id;
+  final String title;
+  final bool done;
+
+  QuestStep copyWith({String? title, bool? done}) => QuestStep(
+    id: id,
+    title: title ?? this.title,
+    done: done ?? this.done,
+  );
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'done': done};
+}
+
+class QuestEvent {
+  const QuestEvent({required this.at, required this.text});
+
+  factory QuestEvent.fromJson(Map<String, dynamic> json) => QuestEvent(
+    at: DateTime.parse(json['at'] as String),
+    text: json['text'] as String,
+  );
+
+  final DateTime at;
+  final String text;
+
+  Map<String, dynamic> toJson() => {
+    'at': at.toIso8601String(),
+    'text': text,
+  };
+}
+
+class Quest {
+  const Quest({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.location,
+    required this.kind,
+    required this.status,
+    this.steps = const [],
+    this.history = const [],
+  });
+
+  factory Quest.fromJson(Map<String, dynamic> json) => Quest(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    location: json['location'] as String? ?? '',
+    kind: _enumByName(QuestKind.values, json['kind'], QuestKind.side),
+    status: _enumByName(
+      QuestStatus.values,
+      json['status'],
+      QuestStatus.active,
+    ),
+    steps: _readList(json['steps'], QuestStep.fromJson),
+    history: _readList(json['history'], QuestEvent.fromJson),
+  );
+
+  final String id;
+  final String title;
+  final String description;
+  final String location;
+  final QuestKind kind;
+  final QuestStatus status;
+  final List<QuestStep> steps;
+  final List<QuestEvent> history;
+
+  Quest copyWith({
+    String? title,
+    String? description,
+    String? location,
+    QuestKind? kind,
+    QuestStatus? status,
+    List<QuestStep>? steps,
+    List<QuestEvent>? history,
+  }) => Quest(
+    id: id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    location: location ?? this.location,
+    kind: kind ?? this.kind,
+    status: status ?? this.status,
+    steps: steps ?? this.steps,
+    history: history ?? this.history,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'location': location,
+    'kind': kind.name,
+    'status': status.name,
+    'steps': [for (final step in steps) step.toJson()],
+    'history': [for (final event in history) event.toJson()],
+  };
+}
+
+class Note {
+  const Note({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.category,
+    required this.updatedAt,
+  });
+
+  factory Note.fromJson(Map<String, dynamic> json) => Note(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    body: json['body'] as String? ?? '',
+    category: _enumByName(
+      NoteCategory.values,
+      json['category'],
+      NoteCategory.other,
+    ),
+    updatedAt: DateTime.parse(json['updatedAt'] as String),
+  );
+
+  final String id;
+  final String title;
+  final String body;
+  final NoteCategory category;
+  final DateTime updatedAt;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'body': body,
+    'category': category.name,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+}
+
+class Campaign {
+  const Campaign({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.levelMode,
+    required this.createdAt,
+    this.characters = const [],
+    this.quests = const [],
+    this.notes = const [],
+  });
+
+  factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String? ?? '',
+    levelMode: _enumByName(LevelMode.values, json['levelMode'], LevelMode.xp),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    characters: _readList(json['characters'], Character.fromJson),
+    quests: _readList(json['quests'], Quest.fromJson),
+    notes: _readList(json['notes'], Note.fromJson),
+  );
+
+  final String id;
+  final String name;
+  final String description;
+  final LevelMode levelMode;
+  final DateTime createdAt;
+  final List<Character> characters;
+  final List<Quest> quests;
+  final List<Note> notes;
+
+  Campaign copyWith({
+    String? name,
+    String? description,
+    LevelMode? levelMode,
+    List<Character>? characters,
+    List<Quest>? quests,
+    List<Note>? notes,
+  }) => Campaign(
+    id: id,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    levelMode: levelMode ?? this.levelMode,
+    createdAt: createdAt,
+    characters: characters ?? this.characters,
+    quests: quests ?? this.quests,
+    notes: notes ?? this.notes,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'description': description,
+    'levelMode': levelMode.name,
+    'createdAt': createdAt.toIso8601String(),
+    'characters': [for (final c in characters) c.toJson()],
+    'quests': [for (final q in quests) q.toJson()],
+    'notes': [for (final n in notes) n.toJson()],
+  };
+}
+
+/// Корневой документ хранения. [library] — общая библиотека (заполняется
+/// на этапах 2 и далее), [campaigns] — данные кампаний.
+class AppData {
+  const AppData({
+    required this.campaigns,
+    required this.activeCampaignId,
+    required this.theme,
+    this.library = const {},
+  });
+
+  factory AppData.empty() => const AppData(
+    campaigns: [],
+    activeCampaignId: null,
+    theme: AppThemeMode.dark,
+  );
+
+  /// Текущая версия схемы. При изменении формата добавлять миграцию.
+  static const int schemaVersion = 1;
+
+  final List<Campaign> campaigns;
+  final String? activeCampaignId;
+  final AppThemeMode theme;
+  final Map<String, dynamic> library;
+
+  AppData copyWith({
+    List<Campaign>? campaigns,
+    String? activeCampaignId,
+    bool clearActive = false,
+    AppThemeMode? theme,
+  }) => AppData(
+    campaigns: campaigns ?? this.campaigns,
+    activeCampaignId: clearActive
+        ? null
+        : (activeCampaignId ?? this.activeCampaignId),
+    theme: theme ?? this.theme,
+    library: library,
+  );
+
+  factory AppData.fromJson(Map<String, dynamic> json) => AppData(
+    campaigns: _readList(json['campaigns'], Campaign.fromJson),
+    activeCampaignId: json['activeCampaignId'] as String?,
+    theme: _enumByName(
+      AppThemeMode.values,
+      json['theme'],
+      AppThemeMode.dark,
+    ),
+    library: json['library'] as Map<String, dynamic>? ?? const {},
+  );
+
+  Map<String, dynamic> toJson() => {
+    'schemaVersion': schemaVersion,
+    'campaigns': [for (final c in campaigns) c.toJson()],
+    'activeCampaignId': activeCampaignId,
+    'theme': theme.name,
+    'library': library,
+  };
+}

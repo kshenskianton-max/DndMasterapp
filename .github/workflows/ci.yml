@@ -21,9 +21,19 @@ jobs:
         run: flutter pub get
 
       - name: Format check
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          if ! dart format --output=none --set-exit-if-changed lib test; then
+            # Печатаем, что именно не отформатировано, в аннотации.
+            dart format lib test > /dev/null
+            git diff > fmt.diff
+            head -n 80 fmt.diff | while IFS= read -r line; do
+              echo "::error title=dart format::$line"
+            done
+            exit 1
+          fi
 
       - name: Analyze
+        if: always()
         run: |
           set +e
           flutter analyze > analyze.txt 2>&1
@@ -37,4 +47,5 @@ jobs:
           exit $code
 
       - name: Test
+        if: always()
         run: flutter test

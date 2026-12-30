@@ -31,7 +31,7 @@ jobs:
           cat analyze.txt
           # Дублируем ошибки и предупреждения анализатора аннотациями,
           # чтобы их было видно в интерфейсе GitHub.
-          grep -E "(error|warning) •" analyze.txt | while IFS= read -r line; do
+          grep -E "(error|warning|info) •" analyze.txt | while IFS= read -r line; do
             echo "::error title=flutter analyze::$line"
           done
           exit $code

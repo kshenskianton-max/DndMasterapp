@@ -517,11 +517,8 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                 ),
                 if (selectedNow != null && selectedNow.onField)
                   TextButton(
-                    onPressed: () => widget.store.placeCombatant(
-                      selectedNow.id,
-                      null,
-                      null,
-                    ),
+                    onPressed: () =>
+                        widget.store.placeCombatant(selectedNow.id, null, null),
                     child: Text(tr(context, 'Снять', 'Remove')),
                   ),
               ],

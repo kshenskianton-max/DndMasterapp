@@ -195,7 +195,11 @@ String typeLabel(BuildContext context, String type) {
     'ooze' => tr(context, 'слизь', 'ooze'),
     'plant' => tr(context, 'растение', 'plant'),
     'undead' => tr(context, 'нежить', 'undead'),
-    'swarm of Tiny beasts' => tr(context, 'рой Крошечных зверей', 'swarm of Tiny beasts'),
+    'swarm of Tiny beasts' => tr(
+      context,
+      'рой Крошечных зверей',
+      'swarm of Tiny beasts',
+    ),
     _ => type,
   };
 }

@@ -17,12 +17,11 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: NotesPage(store: store)));
     await tester.pump();
     await tester.tap(find.byType(FloatingActionButton));
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    await tester.enterText(find.widgetWithText(TextField, 'Название'), 'Трактирщик');
+    // Поля на экране: поиск (0), название (1), текст (2).
+    await tester.enterText(find.byType(EditableText).at(1), 'Трактирщик');
     await tester.tap(find.byIcon(Icons.check));
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Трактирщик'), findsOneWidget);

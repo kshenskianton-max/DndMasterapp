@@ -19,9 +19,6 @@ ThemeData buildAppTheme(AppThemeMode mode) {
 ThemeData _build(Color seed, Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: brightness,
-    ),
+    colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: brightness),
   );
 }

@@ -71,10 +71,7 @@ class _NotesPageState extends State<NotesPage> {
                 AppCard(
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => NotePage(
-                        store: widget.store,
-                        note: note,
-                      ),
+                      builder: (_) => NotePage(store: widget.store, note: note),
                     ),
                   ),
                   child: Column(

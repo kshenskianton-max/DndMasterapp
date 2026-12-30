@@ -41,10 +41,8 @@ class QuestsPage extends StatelessWidget {
                       AppCard(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => QuestEditPage(
-                              store: store,
-                              quest: quest,
-                            ),
+                            builder: (_) =>
+                                QuestEditPage(store: store, quest: quest),
                           ),
                         ),
                         child: Column(

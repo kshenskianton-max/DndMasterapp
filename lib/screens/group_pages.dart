@@ -85,9 +85,7 @@ class _CharacterEditPageState extends State<CharacterEditPage> {
           TextField(
             controller: _name,
             autofocus: isNew,
-            decoration: InputDecoration(
-              labelText: tr(context, 'Имя', 'Name'),
-            ),
+            decoration: InputDecoration(labelText: tr(context, 'Имя', 'Name')),
           ),
           const SizedBox(height: appGap),
           DropdownButtonFormField<String>(
@@ -164,10 +162,8 @@ class CharacterPage extends StatelessWidget {
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => CharacterEditPage(
-                      store: store,
-                      character: character,
-                    ),
+                    builder: (_) =>
+                        CharacterEditPage(store: store, character: character),
                   ),
                 ),
               ),
@@ -178,11 +174,7 @@ class CharacterPage extends StatelessWidget {
               ),
             ],
           ),
-          body: _CharacterBody(
-            store: store,
-            character: character,
-            mode: mode,
-          ),
+          body: _CharacterBody(store: store, character: character, mode: mode),
         );
       },
     );
@@ -237,10 +229,7 @@ class _CharacterBody extends StatelessWidget {
                       style: textTheme.headlineSmall,
                     ),
                   ),
-                  Text(
-                    '${character.xp} XP',
-                    style: textTheme.titleMedium,
-                  ),
+                  Text('${character.xp} XP', style: textTheme.titleMedium),
                 ],
               ),
               if (mode == LevelMode.xp) ...[

@@ -148,7 +148,9 @@ class AppStore extends ChangeNotifier {
     _editActive(
       (c) => c.copyWith(
         levelMode: mode,
-        characters: [for (final ch in c.characters) engine.recalcLevel(ch, mode)],
+        characters: [
+          for (final ch in c.characters) engine.recalcLevel(ch, mode),
+        ],
       ),
     );
   }
@@ -156,17 +158,14 @@ class AppStore extends ChangeNotifier {
   // Персонажи
 
   void addCharacter(Character character) {
-    _editActive(
-      (c) => c.copyWith(characters: [...c.characters, character]),
-    );
+    _editActive((c) => c.copyWith(characters: [...c.characters, character]));
   }
 
   void updateCharacter(Character character) {
     _editActive(
       (c) => c.copyWith(
         characters: [
-          for (final ch in c.characters)
-            ch.id == character.id ? character : ch,
+          for (final ch in c.characters) ch.id == character.id ? character : ch,
         ],
       ),
     );
@@ -212,7 +211,9 @@ class AppStore extends ChangeNotifier {
       (c) => c.copyWith(
         characters: [
           for (final ch in c.characters)
-            ch.id == characterId ? engine.setLevel(ch, level, reason: reason) : ch,
+            ch.id == characterId
+                ? engine.setLevel(ch, level, reason: reason)
+                : ch,
         ],
       ),
     );

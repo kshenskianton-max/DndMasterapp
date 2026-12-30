@@ -22,9 +22,7 @@ class CampaignTab extends StatelessWidget {
         final campaign = store.activeCampaign;
         return Scaffold(
           appBar: AppBar(
-            title: Text(
-              campaign?.name ?? tr(context, 'Кампании', 'Campaigns'),
-            ),
+            title: Text(campaign?.name ?? tr(context, 'Кампании', 'Campaigns')),
             actions: [
               IconButton(
                 tooltip: tr(context, 'Тема', 'Theme'),
@@ -121,10 +119,7 @@ class _CampaignBody extends StatelessWidget {
                   children: [
                     Text(campaign.name, style: textTheme.titleMedium),
                     if (campaign.description.isNotEmpty)
-                      Text(
-                        campaign.description,
-                        style: textTheme.bodySmall,
-                      ),
+                      Text(campaign.description, style: textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -174,9 +169,7 @@ class _CampaignBody extends StatelessWidget {
           ],
         ),
         if (campaign.characters.isEmpty)
-          HintText(
-            tr(context, 'Персонажей пока нет', 'No characters yet'),
-          ),
+          HintText(tr(context, 'Персонажей пока нет', 'No characters yet')),
         for (final character in campaign.characters)
           _CharacterCard(
             store: store,
@@ -186,9 +179,7 @@ class _CampaignBody extends StatelessWidget {
         SectionTitle(title: tr(context, 'Квесты', 'Quests')),
         AppCard(
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => QuestsPage(store: store),
-            ),
+            MaterialPageRoute<void>(builder: (_) => QuestsPage(store: store)),
           ),
           child: Row(
             children: [
@@ -210,9 +201,7 @@ class _CampaignBody extends StatelessWidget {
         SectionTitle(title: tr(context, 'Заметки', 'Notes')),
         AppCard(
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => NotesPage(store: store),
-            ),
+            MaterialPageRoute<void>(builder: (_) => NotesPage(store: store)),
           ),
           child: Row(
             children: [
@@ -298,10 +287,8 @@ class _CharacterCard extends StatelessWidget {
     return AppCard(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => CharacterPage(
-            store: store,
-            characterId: character.id,
-          ),
+          builder: (_) =>
+              CharacterPage(store: store, characterId: character.id),
         ),
       ),
       child: Column(
@@ -323,10 +310,7 @@ class _CharacterCard extends StatelessWidget {
           if (mode == LevelMode.xp)
             LinearProgressIndicator(value: xpProgress(character)),
           const SizedBox(height: 4),
-          Text(
-            '${character.xp} XP · $details',
-            style: textTheme.bodySmall,
-          ),
+          Text('${character.xp} XP · $details', style: textTheme.bodySmall),
         ],
       ),
     );
@@ -346,9 +330,7 @@ class CampaignsPage extends StatelessWidget {
       builder: (context, _) {
         final campaigns = store.campaigns;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(tr(context, 'Кампании', 'Campaigns')),
-          ),
+          appBar: AppBar(title: Text(tr(context, 'Кампании', 'Campaigns'))),
           floatingActionButton: FloatingActionButton.extended(
             icon: const Icon(Icons.add),
             label: Text(tr(context, 'Новая', 'New')),
@@ -357,11 +339,7 @@ class CampaignsPage extends StatelessWidget {
           body: campaigns.isEmpty
               ? EmptyState(
                   icon: Icons.auto_stories_outlined,
-                  message: tr(
-                    context,
-                    'Кампаний пока нет',
-                    'No campaigns yet',
-                  ),
+                  message: tr(context, 'Кампаний пока нет', 'No campaigns yet'),
                 )
               : ListView(
                   padding: const EdgeInsets.all(appGap),

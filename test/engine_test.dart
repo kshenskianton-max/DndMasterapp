@@ -3,13 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dnd_master_assistant/engine.dart';
 import 'package:dnd_master_assistant/models.dart';
 
-Character _hero({int level = 1, int xp = 0}) => Character(
-  id: 'h',
-  name: 'Test',
-  classKey: 'fighter',
-  level: level,
-  xp: xp,
-);
+Character _hero({int level = 1, int xp = 0}) =>
+    Character(id: 'h', name: 'Test', classKey: 'fighter', level: level, xp: xp);
 
 void main() {
   group('таблица опыта PHB 2014', () {

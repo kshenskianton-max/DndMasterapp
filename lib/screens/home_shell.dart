@@ -25,26 +25,14 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           CampaignTab(store: widget.store),
-          PlaceholderTab(
-            titleRu: 'Карта',
-            titleEn: 'Map',
-            stage: 2,
-          ),
+          PlaceholderTab(titleRu: 'Карта', titleEn: 'Map', stage: 2),
           PlaceholderTab(
             titleRu: 'Энкаунтеры',
             titleEn: 'Encounters',
             stage: 3,
           ),
-          PlaceholderTab(
-            titleRu: 'Поле боя',
-            titleEn: 'Battlefield',
-            stage: 4,
-          ),
-          PlaceholderTab(
-            titleRu: 'Библиотека',
-            titleEn: 'Library',
-            stage: 2,
-          ),
+          PlaceholderTab(titleRu: 'Поле боя', titleEn: 'Battlefield', stage: 4),
+          PlaceholderTab(titleRu: 'Библиотека', titleEn: 'Library', stage: 2),
         ],
       ),
       bottomNavigationBar: NavigationBar(

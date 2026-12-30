@@ -124,11 +124,8 @@ class QuestStep {
   final String title;
   final bool done;
 
-  QuestStep copyWith({String? title, bool? done}) => QuestStep(
-    id: id,
-    title: title ?? this.title,
-    done: done ?? this.done,
-  );
+  QuestStep copyWith({String? title, bool? done}) =>
+      QuestStep(id: id, title: title ?? this.title, done: done ?? this.done);
 
   Map<String, dynamic> toJson() => {'id': id, 'title': title, 'done': done};
 }
@@ -144,10 +141,7 @@ class QuestEvent {
   final DateTime at;
   final String text;
 
-  Map<String, dynamic> toJson() => {
-    'at': at.toIso8601String(),
-    'text': text,
-  };
+  Map<String, dynamic> toJson() => {'at': at.toIso8601String(), 'text': text};
 }
 
 class Quest {
@@ -168,11 +162,7 @@ class Quest {
     description: json['description'] as String? ?? '',
     location: json['location'] as String? ?? '',
     kind: _enumByName(QuestKind.values, json['kind'], QuestKind.side),
-    status: _enumByName(
-      QuestStatus.values,
-      json['status'],
-      QuestStatus.active,
-    ),
+    status: _enumByName(QuestStatus.values, json['status'], QuestStatus.active),
     steps: _readList(json['steps'], QuestStep.fromJson),
     history: _readList(json['history'], QuestEvent.fromJson),
   );
@@ -356,11 +346,7 @@ class AppData {
   factory AppData.fromJson(Map<String, dynamic> json) => AppData(
     campaigns: _readList(json['campaigns'], Campaign.fromJson),
     activeCampaignId: json['activeCampaignId'] as String?,
-    theme: _enumByName(
-      AppThemeMode.values,
-      json['theme'],
-      AppThemeMode.dark,
-    ),
+    theme: _enumByName(AppThemeMode.values, json['theme'], AppThemeMode.dark),
     library: json['library'] as Map<String, dynamic>? ?? const {},
   );
 

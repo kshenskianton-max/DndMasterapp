@@ -81,9 +81,7 @@ void main() {
   });
 
   test('повреждённые данные не теряются', () async {
-    SharedPreferences.setMockInitialValues({
-      AppStore.storageKey: '{не json',
-    });
+    SharedPreferences.setMockInitialValues({AppStore.storageKey: '{не json'});
     final prefs = await SharedPreferences.getInstance();
 
     final store = await AppStore.open(prefs);

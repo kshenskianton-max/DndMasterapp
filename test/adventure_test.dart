@@ -11,7 +11,13 @@ void main() {
   test('сюжетная доска сохраняет блоки и стрелки', () {
     final board = PlotBoard(
       blocks: const [
-        PlotBlock(id: 'a', title: 'Знакомство', text: 'В таверне', x: 10, y: 20),
+        PlotBlock(
+          id: 'a',
+          title: 'Знакомство',
+          text: 'В таверне',
+          x: 10,
+          y: 20,
+        ),
         PlotBlock(id: 'b', title: 'Погоня', text: '', x: 300, y: 40),
       ],
       links: const [PlotLink(id: 'l1', fromId: 'a', toId: 'b')],
@@ -48,7 +54,7 @@ void main() {
   });
 
   test('язык по умолчанию русский, английский сохраняется', () {
-    expect(AppData.fromJson({'campaigns': []}).language, 'ru');
+    expect(AppData.fromJson({'campaigns': []}).language, 'system');
     final en = AppData.fromJson({'campaigns': [], 'language': 'en'});
     expect(en.language, 'en');
     expect(en.toJson()['language'], 'en');

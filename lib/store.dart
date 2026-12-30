@@ -100,7 +100,8 @@ class AppStore extends ChangeNotifier {
   }
 
   void setLanguage(String code) {
-    _commit(_data.copyWith(language: code == 'en' ? 'en' : 'ru'));
+    final value = code == 'en' || code == 'ru' ? code : 'system';
+    _commit(_data.copyWith(language: value));
   }
 
   // Кампании

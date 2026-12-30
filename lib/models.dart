@@ -485,10 +485,7 @@ class PlotBoard {
   final List<PlotLink> links;
 
   PlotBoard copyWith({List<PlotBlock>? blocks, List<PlotLink>? links}) =>
-      PlotBoard(
-        blocks: blocks ?? this.blocks,
-        links: links ?? this.links,
-      );
+      PlotBoard(blocks: blocks ?? this.blocks, links: links ?? this.links);
 
   Map<String, dynamic> toJson() => {
     'blocks': [for (final b in blocks) b.toJson()],
@@ -563,7 +560,7 @@ class AppData {
     required this.activeCampaignId,
     required this.theme,
     this.library = const {},
-    this.language = 'ru',
+    this.language = 'system',
   });
 
   factory AppData.empty() => const AppData(
@@ -606,7 +603,11 @@ class AppData {
         ? AppThemeMode.light
         : AppThemeMode.dark,
     library: json['library'] as Map<String, dynamic>? ?? const {},
-    language: json['language'] == 'en' ? 'en' : 'ru',
+    language: switch (json['language']) {
+      'en' => 'en',
+      'ru' => 'ru',
+      _ => 'system',
+    },
   );
 
   Map<String, dynamic> toJson() => {

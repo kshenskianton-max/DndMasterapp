@@ -25,7 +25,9 @@ class DndMasterApp extends StatelessWidget {
                   AppLocalizations.of(context).appTitle,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              locale: Locale(store.language),
+              locale: store.language == 'system'
+                  ? null
+                  : Locale(store.language),
               theme: buildAppTheme(mode),
               home: HomeShell(store: store),
             );

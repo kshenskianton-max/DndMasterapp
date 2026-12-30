@@ -48,17 +48,13 @@ const List<EncounterPreset> encounterPresets = [
     id: 'gnoll-pack',
     nameRu: 'Стая гноллов',
     nameEn: 'Gnoll pack',
-    entries: [
-      EncounterEntry(monsterId: 'gnoll', count: 4),
-    ],
+    entries: [EncounterEntry(monsterId: 'gnoll', count: 4)],
   ),
   EncounterPreset(
     id: 'giant-rats',
     nameRu: 'Рой гигантских крыс',
     nameEn: 'Giant rat swarm',
-    entries: [
-      EncounterEntry(monsterId: 'giant-rat', count: 6),
-    ],
+    entries: [EncounterEntry(monsterId: 'giant-rat', count: 6)],
   ),
   EncounterPreset(
     id: 'crypt-undead',

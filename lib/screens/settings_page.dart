@@ -23,7 +23,11 @@ class SettingsPage extends StatelessWidget {
             children: [
               SectionTitle(title: tr(context, 'Язык интерфейса', 'Language')),
               SegmentedButton<String>(
-                segments: const [
+                segments: [
+                  ButtonSegment<String>(
+                    value: 'system',
+                    label: Text(tr(context, 'Системный', 'System')),
+                  ),
                   ButtonSegment<String>(value: 'ru', label: Text('Русский')),
                   ButtonSegment<String>(value: 'en', label: Text('English')),
                 ],

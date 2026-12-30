@@ -55,7 +55,11 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
             ),
             body: EmptyState(
               icon: Icons.hub_outlined,
-              message: tr(context, 'Сначала создайте кампанию', 'Create a campaign first'),
+              message: tr(
+                context,
+                'Сначала создайте кампанию',
+                'Create a campaign first',
+              ),
             ),
           );
         }
@@ -182,9 +186,7 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
       plot.copyWith(
         blocks: [
           for (final b in plot.blocks)
-            b.id == block.id
-                ? b.copyWith(x: _dragPos.dx, y: _dragPos.dy)
-                : b,
+            b.id == block.id ? b.copyWith(x: _dragPos.dx, y: _dragPos.dy) : b,
         ],
       ),
     );
@@ -195,8 +197,7 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
     if (!_linkMode) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              PlotBlockPage(store: widget.store, blockId: block.id),
+          builder: (_) => PlotBlockPage(store: widget.store, blockId: block.id),
         ),
       );
       return;
@@ -218,10 +219,7 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
             for (final l in plot.links)
               if (!(l.fromId == from && l.toId == block.id)) l,
           ]
-        : [
-            ...plot.links,
-            PlotLink(id: newId(), fromId: from, toId: block.id),
-          ];
+        : [...plot.links, PlotLink(id: newId(), fromId: from, toId: block.id)];
     widget.store.savePlot(plot.copyWith(links: links));
   }
 

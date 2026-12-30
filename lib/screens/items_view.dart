@@ -120,7 +120,9 @@ class _ItemsViewState extends State<ItemsView> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(tr(context, entry.value.$1, entry.value.$2)),
+                        label: Text(
+                          tr(context, entry.value.$1, entry.value.$2),
+                        ),
                         selected: _filter == entry.key,
                         onSelected: (_) => setState(() {
                           _filter = _filter == entry.key ? null : entry.key;
@@ -134,7 +136,11 @@ class _ItemsViewState extends State<ItemsView> {
               child: visible.isEmpty
                   ? EmptyState(
                       icon: Icons.search_off,
-                      message: tr(context, 'Ничего не найдено', 'Nothing found'),
+                      message: tr(
+                        context,
+                        'Ничего не найдено',
+                        'Nothing found',
+                      ),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(
@@ -172,9 +178,8 @@ class _ItemTile extends StatelessWidget {
       if (item.cost != null) item.cost!,
     ];
     return AppCard(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ItemPage(item: item)),
-      ),
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => ItemPage(item: item))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -197,16 +202,24 @@ class ItemPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final rows = <(String, String)>[
-      (tr(context, 'Категория', 'Category'), _categoryLabel(context, item.category)),
+      (
+        tr(context, 'Категория', 'Category'),
+        _categoryLabel(context, item.category),
+      ),
       if (item.sub.isNotEmpty) (tr(context, 'Тип', 'Type'), item.sub),
       if (item.rarity != null)
-        (tr(context, 'Редкость', 'Rarity'), _rarityLabel(context, item.rarity!)),
+        (
+          tr(context, 'Редкость', 'Rarity'),
+          _rarityLabel(context, item.rarity!),
+        ),
       if (item.cost != null) (tr(context, 'Стоимость', 'Cost'), item.cost!),
       if (item.weight != null)
-        (tr(context, 'Вес', 'Weight'), '${_weightLabel(item.weight!)} ${tr(context, 'фунт', 'lb.')}'),
+        (
+          tr(context, 'Вес', 'Weight'),
+          '${_weightLabel(item.weight!)} ${tr(context, 'фунт', 'lb.')}',
+        ),
       if (item.damage != null) (tr(context, 'Урон', 'Damage'), item.damage!),
-      if (item.range != null)
-        (tr(context, 'Дистанция', 'Range'), item.range!),
+      if (item.range != null) (tr(context, 'Дистанция', 'Range'), item.range!),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(item.name)),
@@ -232,9 +245,7 @@ class ItemPage extends StatelessWidget {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [
-                for (final p in item.properties) Chip(label: Text(p)),
-              ],
+              children: [for (final p in item.properties) Chip(label: Text(p))],
             ),
           ],
           if (item.desc.isNotEmpty) ...[

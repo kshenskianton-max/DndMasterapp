@@ -87,32 +87,30 @@ class _MapTabState extends State<MapTab> {
                         ),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(appGap, 0, appGap, appGap),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _ScaleBadge(
+                    text: tr(
+                      context,
+                      'Масштаб: 1 клетка = ${_fmt(map.kmPerCell)} км',
+                      'Scale: 1 cell = ${_fmt(map.kmPerCell)} km',
+                    ),
+                  ),
+                ),
+              ),
               Expanded(
-                child: Stack(
-                  children: [
-                    InteractiveViewer(
-                      constrained: false,
-                      minScale: 0.5,
-                      maxScale: 4,
-                      boundaryMargin: const EdgeInsets.all(120),
-                      child: _MapCanvas(
-                        map: map,
-                        onTap: (cell) => _onCellTap(context, map, cell),
-                        onMarkerTap: (marker) => _editMarker(context, marker),
-                      ),
-                    ),
-                    Positioned(
-                      left: appGap,
-                      top: appGap,
-                      child: _ScaleBadge(
-                        text: tr(
-                          context,
-                          'Масштаб: 1 клетка = ${_fmt(map.kmPerCell)} км',
-                          'Scale: 1 cell = ${_fmt(map.kmPerCell)} km',
-                        ),
-                      ),
-                    ),
-                  ],
+                child: InteractiveViewer(
+                  constrained: false,
+                  minScale: 0.5,
+                  maxScale: 4,
+                  boundaryMargin: const EdgeInsets.all(120),
+                  child: _MapCanvas(
+                    map: map,
+                    onTap: (cell) => _onCellTap(context, map, cell),
+                    onMarkerTap: (marker) => _editMarker(context, marker),
+                  ),
                 ),
               ),
             ],

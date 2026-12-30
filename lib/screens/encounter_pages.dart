@@ -46,9 +46,7 @@ class TemplatesView extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(appGap),
             children: [
-              SectionTitle(
-                title: tr(context, 'Встроенные', 'Built-in'),
-              ),
+              SectionTitle(title: tr(context, 'Встроенные', 'Built-in')),
               for (final preset in encounterPresets)
                 AppCard(
                   onTap: () => Navigator.of(context).push(
@@ -76,9 +74,7 @@ class TemplatesView extends StatelessWidget {
                     ],
                   ),
                 ),
-              SectionTitle(
-                title: tr(context, 'Мои заготовки', 'My templates'),
-              ),
+              SectionTitle(title: tr(context, 'Мои заготовки', 'My templates')),
               if (campaign == null)
                 HintText(
                   tr(
@@ -88,9 +84,7 @@ class TemplatesView extends StatelessWidget {
                   ),
                 )
               else if (campaign.templates.isEmpty)
-                HintText(
-                  tr(context, 'Заготовок пока нет', 'No templates yet'),
-                )
+                HintText(tr(context, 'Заготовок пока нет', 'No templates yet'))
               else
                 for (final template in campaign.templates)
                   AppCard(
@@ -154,7 +148,9 @@ class EncounterPresetPage extends StatelessWidget {
             children: [
               for (final entry in preset.entries)
                 ListTile(
-                  title: Text(_monsterTitle(context, monsters, entry.monsterId)),
+                  title: Text(
+                    _monsterTitle(context, monsters, entry.monsterId),
+                  ),
                   trailing: Text('× ${entry.count}'),
                 ),
               const SizedBox(height: appGap),
@@ -255,7 +251,9 @@ class _EncounterTemplatePageState extends State<EncounterTemplatePage> {
       } else {
         _entries = [
           for (var i = 0; i < _entries.length; i++)
-            i == index ? _entries[i].copyWith(count: _entries[i].count + 1) : _entries[i],
+            i == index
+                ? _entries[i].copyWith(count: _entries[i].count + 1)
+                : _entries[i],
         ];
       }
     });
@@ -361,7 +359,9 @@ class _EncounterTemplatePageState extends State<EncounterTemplatePage> {
               for (var i = 0; i < _entries.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(_monsterTitle(context, monsters, _entries[i].monsterId)),
+                  title: Text(
+                    _monsterTitle(context, monsters, _entries[i].monsterId),
+                  ),
                   subtitle: snapshot.hasData
                       ? null
                       : Text(

@@ -34,15 +34,20 @@ class SrdItem {
         p as String,
     ],
     rarity: json['rarity'] as String?,
-    desc: [for (final d in json['desc'] as List<dynamic>? ?? const []) d as String],
+    desc: [
+      for (final d in json['desc'] as List<dynamic>? ?? const []) d as String,
+    ],
   );
 
   final String id;
   final String name;
+
   /// 'equipment' — снаряжение, 'magic' — магический предмет.
   final String kind;
+
   /// Категория из 5e-database (weapon, armor, potion, ...).
   final String category;
+
   /// Подкатегория: простое/воинское оружие, ближний/дальний бой.
   final String sub;
   final String? cost;

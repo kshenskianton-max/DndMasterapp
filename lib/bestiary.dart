@@ -55,7 +55,7 @@ class Monster {
       acType: json['acType'] as String,
       hp: json['hp'] as int,
       hitDice: json['hitDice'] as String,
-      speed: Map<String, String>.from(json['speed'] as Map<dynamic, dynamic>),
+      speed: _stringMap(json['speed']),
       abilities: [for (final v in json['abilities'] as List<dynamic>) v as int],
       proficiencies: [
         for (final v in json['proficiencies'] as List<dynamic>)
@@ -68,7 +68,7 @@ class Monster {
       immunities: strings('immunities'),
       vulnerabilities: strings('vulnerabilities'),
       conditionImmunities: strings('conditionImmunities'),
-      senses: Map<String, String>.from(json['senses'] as Map<dynamic, dynamic>),
+      senses: _stringMap(json['senses']),
       languages: json['languages'] as String,
       traits: entries('traits'),
       actions: entries('actions'),
@@ -122,6 +122,12 @@ class MonsterEntry {
 
   final String name;
   final String desc;
+}
+
+/// Словарь строк из JSON: числа в значениях приводятся к строке.
+Map<String, String> _stringMap(Object? raw) {
+  final map = raw as Map<dynamic, dynamic>? ?? const <dynamic, dynamic>{};
+  return {for (final e in map.entries) '${e.key}': '${e.value}'};
 }
 
 /// Разбор JSON бестиария. Вынесен отдельно, чтобы выполнять в изоляте.

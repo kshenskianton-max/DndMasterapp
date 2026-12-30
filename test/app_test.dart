@@ -18,7 +18,7 @@ void main() {
     final store = await tester.runAsync(_emptyStore);
 
     await tester.pumpWidget(DndMasterApp(store: store!));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Campaigns'), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(5));
@@ -31,7 +31,7 @@ void main() {
     final store = await tester.runAsync(_emptyStore);
 
     await tester.pumpWidget(DndMasterApp(store: store!));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Кампания'), findsOneWidget);
     expect(find.text('Библиотека'), findsOneWidget);

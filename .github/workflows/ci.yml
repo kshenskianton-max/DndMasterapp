@@ -23,12 +23,17 @@ jobs:
       - name: Format check
         run: |
           if ! dart format --output=none --set-exit-if-changed lib test; then
-            # Печатаем, что именно не отформатировано, в аннотации.
+            # Полный diff форматирования в base64, по частям в аннотациях.
             dart format lib test > /dev/null
-            echo "::error title=dart format::Файлы: $(git diff --name-only | tr '\n' ' ')"
-            # Весь diff одной аннотацией: переносы строк заменены на ' | '.
-            DIFF=$(git diff | head -c 6000 | tr '\n' '|')
-            echo "::error title=dart format diff::$DIFF"
+            git diff > fmt.diff
+            base64 -w0 fmt.diff > fmt.b64
+            split -b 3000 fmt.b64 fmtpart_
+            n=0
+            for part in fmtpart_*; do
+              n=$((n+1))
+              echo "::error title=fmtpart $(printf %03d $n)::$(cat "$part")"
+            done
+            echo "::error title=fmtparts::total=$n"
             exit 1
           fi
 

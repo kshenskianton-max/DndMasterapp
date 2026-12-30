@@ -1,0 +1,25 @@
+name: dnd_master_assistant
+description: "Помощник Мастера D&D 5e (редакция 2014), офлайн"
+publish_to: "none"
+
+# Версия: patch и build +1 при каждом пуше, который собирает APK.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

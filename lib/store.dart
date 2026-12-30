@@ -63,6 +63,9 @@ class AppStore extends ChangeNotifier {
   AppThemeMode get theme => _data.theme;
 
   String get language => _data.language;
+  String get textScale => _data.textScale;
+  List<String> get favorites => _data.favorites;
+  List<String> get recent => _data.recent;
 
   Campaign? get activeCampaign {
     final id = _data.activeCampaignId;
@@ -103,6 +106,48 @@ class AppStore extends ChangeNotifier {
   void setLanguage(String code) {
     final value = code == 'en' || code == 'ru' ? code : 'system';
     _commit(_data.copyWith(language: value));
+  }
+
+  void setTextScale(String code) {
+    final value = code == 'large' || code == 'xlarge' ? code : 'normal';
+    _commit(_data.copyWith(textScale: value));
+  }
+
+  // Избранное и недавние
+
+  bool isFavorite(String key) => _data.favorites.contains(key);
+
+  void toggleFavorite(String key) {
+    final list = [..._data.favorites];
+    if (!list.remove(key)) list.add(key);
+    _commit(_data.copyWith(favorites: list));
+  }
+
+  /// Ставит ключ в начало недавних; список не длиннее 20.
+  void addRecent(String key) {
+    final list = [
+      key,
+      for (final k in _data.recent)
+        if (k != key) k,
+    ];
+    _commit(_data.copyWith(recent: list.take(20).toList()));
+  }
+
+  // Резервная копия
+
+  /// Все данные приложения одной строкой JSON.
+  String exportBackup() => jsonEncode(_data.toJson());
+
+  /// Заменяет данные на резервную копию. Возвращает false, если копия не читается.
+  bool importBackup(String raw) {
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final next = AppData.fromJson(_migrate(json));
+      _commit(next);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // Кампании

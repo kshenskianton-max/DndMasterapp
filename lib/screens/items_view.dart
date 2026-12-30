@@ -2,7 +2,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../items.dart';
+import '../store.dart';
 import '../widgets.dart';
+import 'favorite_button.dart';
 
 /// Категории справочника для фильтров. Ключ — фильтр, значение — подпись.
 const Map<String, (String, String)> _filters = {
@@ -66,7 +68,9 @@ String _rarityLabel(BuildContext context, String rarity) {
 
 /// Справочник предметов: поиск, фильтры и карточка.
 class ItemsView extends StatefulWidget {
-  const ItemsView({super.key});
+  const ItemsView({super.key, required this.store});
+
+  final AppStore store;
 
   @override
   State<ItemsView> createState() => _ItemsViewState();
@@ -152,7 +156,11 @@ class _ItemsViewState extends State<ItemsView> {
                       itemCount: visible.length,
                       itemBuilder: (context, index) {
                         final item = visible[index];
-                        return _ItemTile(key: ValueKey(item.id), item: item);
+                        return _ItemTile(
+                          key: ValueKey(item.id),
+                          item: item,
+                          store: widget.store,
+                        );
                       },
                     ),
             ),
@@ -164,7 +172,9 @@ class _ItemsViewState extends State<ItemsView> {
 }
 
 class _ItemTile extends StatelessWidget {
-  const _ItemTile({super.key, required this.item});
+  const _ItemTile({super.key, required this.item, required this.store});
+
+  final AppStore store;
 
   final SrdItem item;
 
@@ -178,8 +188,14 @@ class _ItemTile extends StatelessWidget {
       if (item.cost != null) item.cost!,
     ];
     return AppCard(
-      onTap: () => Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => ItemPage(item: item))),
+      onTap: () {
+        store.addRecent(itemKey(item.id));
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ItemPage(item: item, store: store),
+          ),
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -194,9 +210,10 @@ class _ItemTile extends StatelessWidget {
 
 /// Карточка предмета: характеристики и описание.
 class ItemPage extends StatelessWidget {
-  const ItemPage({super.key, required this.item});
+  const ItemPage({super.key, required this.item, this.store});
 
   final SrdItem item;
+  final AppStore? store;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +239,13 @@ class ItemPage extends StatelessWidget {
       if (item.range != null) (tr(context, 'Дистанция', 'Range'), item.range!),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(item.name)),
+      appBar: AppBar(
+        title: Text(item.name),
+        actions: [
+          if (store != null)
+            FavoriteButton(store: store!, itemKey: itemKey(item.id)),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [

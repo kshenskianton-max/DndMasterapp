@@ -797,6 +797,9 @@ class AppData {
     required this.theme,
     this.library = const {},
     this.language = 'system',
+    this.favorites = const [],
+    this.recent = const [],
+    this.textScale = 'normal',
   });
 
   factory AppData.empty() => const AppData(
@@ -816,12 +819,22 @@ class AppData {
   /// Код языка интерфейса: 'ru' или 'en'.
   final String language;
 
+  /// Избранное и недавние справочника: ключи 'm:<id>' (существо), 'i:<id>' (предмет).
+  final List<String> favorites;
+  final List<String> recent;
+
+  /// Размер текста: 'normal', 'large' или 'xlarge'.
+  final String textScale;
+
   AppData copyWith({
     List<Campaign>? campaigns,
     String? activeCampaignId,
     bool clearActive = false,
     AppThemeMode? theme,
     String? language,
+    List<String>? favorites,
+    List<String>? recent,
+    String? textScale,
   }) => AppData(
     campaigns: campaigns ?? this.campaigns,
     activeCampaignId: clearActive
@@ -830,6 +843,9 @@ class AppData {
     theme: theme ?? this.theme,
     library: library,
     language: language ?? this.language,
+    favorites: favorites ?? this.favorites,
+    recent: recent ?? this.recent,
+    textScale: textScale ?? this.textScale,
   );
 
   factory AppData.fromJson(Map<String, dynamic> json) => AppData(
@@ -844,6 +860,18 @@ class AppData {
       'ru' => 'ru',
       _ => 'system',
     },
+    favorites: [
+      for (final v in json['favorites'] as List<dynamic>? ?? const [])
+        v as String,
+    ],
+    recent: [
+      for (final v in json['recent'] as List<dynamic>? ?? const []) v as String,
+    ],
+    textScale: switch (json['textScale']) {
+      'large' => 'large',
+      'xlarge' => 'xlarge',
+      _ => 'normal',
+    },
   );
 
   Map<String, dynamic> toJson() => {
@@ -853,5 +881,8 @@ class AppData {
     'theme': theme.name,
     'library': library,
     'language': language,
+    'favorites': favorites,
+    'recent': recent,
+    'textScale': textScale,
   };
 }

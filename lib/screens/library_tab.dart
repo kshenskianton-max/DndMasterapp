@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../bestiary.dart';
 import '../store.dart';
 import '../widgets.dart';
+import 'discover_pages.dart';
 import 'encounter_pages.dart';
+import 'favorite_button.dart';
 import 'items_view.dart';
 import 'monster_page.dart';
 
@@ -21,6 +23,26 @@ class LibraryTab extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(tr(context, 'Библиотека', 'Library')),
+          actions: [
+            IconButton(
+              tooltip: tr(context, 'Избранное и недавние', 'Favorites and recent'),
+              icon: const Icon(Icons.star_outline),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FavoritesPage(store: store),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: tr(context, 'Поиск', 'Search'),
+              icon: const Icon(Icons.search),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SearchPage(store: store),
+                ),
+              ),
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: tr(context, 'Бестиарий', 'Bestiary')),
@@ -31,8 +53,8 @@ class LibraryTab extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            const MonstersView(),
-            const ItemsView(),
+            MonstersView(store: store),
+            ItemsView(store: store),
             TemplatesView(store: store),
           ],
         ),
@@ -43,7 +65,9 @@ class LibraryTab extends StatelessWidget {
 
 /// Бестиарий SRD 2014: поиск, категории и список существ.
 class MonstersView extends StatefulWidget {
-  const MonstersView({super.key});
+  const MonstersView({super.key, required this.store});
+
+  final AppStore store;
 
   @override
   State<MonstersView> createState() => _MonstersViewState();
@@ -126,6 +150,7 @@ class _MonstersViewState extends State<MonstersView> {
                         return _MonsterTile(
                           key: ValueKey(monster.id),
                           monster: monster,
+                          store: widget.store,
                         );
                       },
                     ),
@@ -158,9 +183,14 @@ class _MonstersViewState extends State<MonstersView> {
 }
 
 class _MonsterTile extends StatelessWidget {
-  const _MonsterTile({super.key, required this.monster});
+  const _MonsterTile({
+    super.key,
+    required this.monster,
+    required this.store,
+  });
 
   final Monster monster;
+  final AppStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -171,9 +201,14 @@ class _MonsterTile extends StatelessWidget {
               .map((e) => '${e.key == 'walk' ? '' : '${e.key} '}${e.value}')
               .join(', ');
     return AppCard(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => MonsterPage(monster: monster)),
-      ),
+      onTap: () {
+        store.addRecent(monsterKey(monster.id));
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MonsterPage(monster: monster, store: store),
+          ),
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

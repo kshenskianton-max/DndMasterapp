@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show TextScaler;
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
@@ -29,6 +30,20 @@ class DndMasterApp extends StatelessWidget {
                   ? null
                   : Locale(store.language),
               theme: buildAppTheme(mode),
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                final factor = switch (store.textScale) {
+                  'large' => 1.15,
+                  'xlarge' => 1.3,
+                  _ => 1.0,
+                };
+                return MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(factor),
+                  ),
+                  child: child!,
+                );
+              },
               home: HomeShell(store: store),
             );
           },

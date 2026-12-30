@@ -7,6 +7,7 @@ import '../widgets.dart';
 import 'group_pages.dart';
 import 'note_pages.dart';
 import 'automation_pages.dart';
+import 'discover_pages.dart';
 import 'quest_pages.dart';
 import 'settings_page.dart';
 import 'plot_pages.dart';
@@ -27,6 +28,15 @@ class CampaignTab extends StatelessWidget {
           appBar: AppBar(
             title: Text(campaign?.name ?? tr(context, 'Кампании', 'Campaigns')),
             actions: [
+              IconButton(
+                tooltip: tr(context, 'Поиск', 'Search'),
+                icon: const Icon(Icons.search),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SearchPage(store: store),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: tr(context, 'Настройки', 'Settings'),
                 icon: const Icon(Icons.settings_outlined),

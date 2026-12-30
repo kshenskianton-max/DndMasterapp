@@ -2,21 +2,32 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bestiary.dart';
 import '../widgets.dart';
+import 'favorite_button.dart';
+import '../store.dart';
 
 const List<String> _abilityNames = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 
 /// Карточка существа: компактные данные сверху, способности — по нажатию.
 class MonsterPage extends StatelessWidget {
-  const MonsterPage({super.key, required this.monster});
+  const MonsterPage({super.key, required this.monster, this.store});
 
   final Monster monster;
+
+  /// Если передан, на странице есть избранное.
+  final AppStore? store;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(title: Text(monsterName(context, monster))),
+      appBar: AppBar(
+        title: Text(monsterName(context, monster)),
+        actions: [
+          if (store != null)
+            FavoriteButton(store: store!, itemKey: monsterKey(monster.id)),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [

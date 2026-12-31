@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -70,12 +71,13 @@ jobs:
           fi
           exit $code
 
-  # Тестовая сборка и релиз. Запускаются при пуше с «[apk]» (файлы — во вкладке
-  # Artifacts) или «[release]» (то же, плюс GitHub Release с APK: скачивается
-  # без входа в аккаунт на странице Releases).
+  # Тестовая сборка APK и веб-версии (файлы — во вкладке Artifacts). При «[release]»
+  # в сообщении коммита дополнительно создаётся GitHub Release с APK.
   test-build:
     needs: check
-    if: contains(github.event.head_commit.message, '[apk]') || contains(github.event.head_commit.message, '[release]')
+    # Тестовая сборка идёт на каждый пуш и по кнопке «Run workflow».
+    # Релиз (GitHub Release) создаётся только при «[release]» в сообщении коммита.
+    if: needs.check.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

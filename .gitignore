@@ -32,3 +32,6 @@ key.properties
 *.apk
 *.aab
 *.ipa
+
+# Python-кэш инструментов
+__pycache__/

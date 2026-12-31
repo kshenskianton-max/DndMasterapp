@@ -47,6 +47,29 @@ def block_list(lines):
     return out
 
 
+# Размер и тип в английских данных -> корни русских слов в строке типа блока.
+SIZE_RU = {
+    "Tiny": ("крошечн",), "Small": ("маленьк",), "Medium": ("средн",),
+    "Large": ("больш", "крупн"), "Huge": ("огромн",), "Gargantuan": ("гигантск",),
+}
+TYPE_RU = {
+    "aberration": ("аберрац",), "beast": ("зверь", "звер"), "celestial": ("небесн",),
+    "construct": ("конструкц",), "dragon": ("дракон",), "elemental": ("элемент", "стихи", "стихий"),
+    "fey": ("фейри", "фей"), "fiend": ("дьявол", "демон", "исчадие"), "giant": ("гигант", "великан"),
+    "humanoid": ("гуманоид",), "monstrosity": ("чудовищ",), "ooze": ("жижа", "слиз", "ил"),
+    "plant": ("растени",), "undead": ("нежит",), "swarm of Tiny beasts": ("рой",),
+}
+
+
+def type_matches(en_m, type_line):
+    """Размер и тип из английских данных должны встречаться в русской строке типа."""
+    # Сравниваем начало слов: «ил» не должно находиться внутри «вилы».
+    words = re.findall(r"[а-яё]+", type_line.lower())
+    size_ok = any(w.startswith(stem) for w in words for stem in SIZE_RU.get(en_m["size"], ()))
+    type_ok = any(w.startswith(stem) for w in words for stem in TYPE_RU.get(en_m["type"], ()))
+    return size_ok and type_ok
+
+
 def cr_text(cr):
     v = float(cr)
     return {0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}.get(v, str(int(v)))
@@ -67,42 +90,70 @@ def main():
             done |= {m["id"] for m in json.load(fh)["monsters"]}
 
     en = json.load(open(os.path.join(ROOT, "assets/data/srd_monsters.json"), encoding="utf-8"))
+    # Все английские существа с одинаковыми статами: если блоков с такими статами
+    # несколько, похожесть названия решает; если один — принимаем по статам.
+    stat_key = lambda a, h, c, x: (a, h, cr_text(c), x)  # noqa: E731
+    by_stats = {}
+    for name, p in parsed:
+        by_stats.setdefault((p.get("ac"), p.get("hp"), p.get("cr"), p.get("xp")), []).append((name, p))
+    en_count = {}
+    for m in en:
+        k = (m["ac"], m["hp"], cr_text(m["cr"]), m["xp"])
+        en_count[k] = en_count.get(k, 0) + 1
+
     result, review = [], []
     for m in en:
         if m["id"] in done:
             continue
         ru_name = m.get("nameRu", "")
-        best = None
-        for name, p in parsed:
-            if p.get("ac") != m["ac"] or p.get("hp") != m["hp"]:
-                continue
-            if p.get("cr") != cr_text(m["cr"]) or p.get("xp") != m["xp"]:
-                continue
-            score = difflib.SequenceMatcher(None, ru_name.lower(), name.lower()).ratio()
-            if best is None or score > best[0]:
-                best = (score, name, p)
-        if best is None:
+        k = (m["ac"], m["hp"], cr_text(m["cr"]), m["xp"])
+        cands = by_stats.get(k, [])
+        if not cands:
             review.append((m["id"], ru_name, "нет блока с совпадающими AC/HP/CR/XP"))
             continue
-        score, name, p = best
-        if score < 0.5:
-            review.append((m["id"], ru_name, f"совпали статы, но имя «{name}» (похожесть {score:.2f})"))
+        scored = sorted(
+            ((difflib.SequenceMatcher(None, ru_name.lower(), name.lower()).ratio(), name, p)
+             for name, p in cands),
+            key=lambda t: -t[0],
+        )
+        score, name, p = scored[0]
+        distinct = {n for n, _ in cands}
+        if len(distinct) > 1 and score < 0.5:
+            review.append((m["id"], ru_name, f"статы совпали у нескольких блоков, имя не совпало («{name}»)"))
             continue
+        if len(distinct) == 1 and score < 0.5:
+            # Статы совпадают, а имя отличается: принимаем, только если английских
+            # существ с такими статами ровно одно (иначе перепутать легко).
+            if en_count.get(k, 0) != 1:
+                review.append((m["id"], ru_name, f"статы общие для {en_count.get(k)} существ, имя «{name}»"))
+                continue
         p = dict(p)
         p["id"] = m["id"]
         p["nameRu"] = name
         p["_matchScore"] = round(score, 2)
         result.append(p)
 
-    # Один заголовок у нескольких существ — почти всегда общий блок (например, «Рой насекомых»).
-    from collections import Counter
-    uses = Counter(p["nameRu"] for p in result)
+    # Ручные исключения и проверка размера/типа — до подсчёта дубликатов.
+    en_by_id = {m["id"]: m for m in en}
     kept = []
     for p in result:
         if p["id"] in MANUAL_REJECT:
             review.append((p["id"], p["nameRu"], MANUAL_REJECT[p["id"]]))
-        elif uses[p["nameRu"]] > 1:
-            review.append((p["id"], p["nameRu"], f"заголовок «{p['nameRu']}» привязан к нескольким существам"))
+        elif not type_matches(en_by_id[p["id"]], p["typeLine"]):
+            review.append((p["id"], p["nameRu"], f"размер/тип не совпадают: «{p['typeLine'][:40]}»"))
+        else:
+            kept.append(p)
+    result = kept
+
+    # Одинаковые заголовок и статы у разных существ — общий блок (например, «Рой насекомых»).
+    # Разные статы под одним заголовком — разные формы (например, «Оборотень-тигр»): это нормально.
+    from collections import Counter
+    uses = Counter((p["nameRu"], p["ac"], p["hp"], p["cr"], p["xp"]) for p in result)
+    kept = []
+    for p in result:
+        key = (p["nameRu"], p["ac"], p["hp"], p["cr"], p["xp"])
+        if uses[key] > 1:
+            review.append((p["id"], p["nameRu"], f"один блок у {uses[key]} существ с одинаковыми статами"))
         else:
             kept.append(p)
     result = kept

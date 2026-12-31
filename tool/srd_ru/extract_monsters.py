@@ -73,8 +73,8 @@ def split_inline(lines):
     """Отделяет «Опасность ...», которая в NPC-блоках стоит в одной строке с языками."""
     out = []
     for line in lines:
-        m = re.search(r"\s(Опасность \S+ \(\d+ опыта\))", line)
-        if m and not line.startswith("Опасность"):
+        m = re.search(r"\s((?:Опасность|Вызов) \S+ \([\d\s]+опыта\))", line)
+        if m and not re.match(r"(Опасность|Вызов) ", line):
             out.append(line[: m.start()].strip())
             out.append(m.group(1))
         else:
@@ -125,10 +125,11 @@ def parse_block(block):
                 out[key] = line[len(label) + 1:]
                 break
         else:
-            m = re.match(r"^Опасность (\S+) \((\d+) опыта\)", line, re.I)
+            # «Опасность» или «Вызов» (NPC-блоки); XP может содержать пробел-разделитель тысяч.
+            m = re.match(r"^(?:Опасность|Вызов) (\S+) \(([\d\s]+) опыта\)", line, re.I)
             if m:
                 out["cr"] = m.group(1)
-                out["xp"] = int(m.group(2))
+                out["xp"] = int(m.group(2).replace(" ", ""))
                 continue
             m = re.match(r"^([^.]+)\. (.*)$", line)
             # Новая запись — только если до точки короткое название с заглавной буквы.

@@ -18,6 +18,7 @@ String crText(num cr) {
 void main() {
   final ru = readJson('assets/data/srd_monsters_ru_part1.json') as Map;
   final ru2 = readJson('assets/data/srd_monsters_ru_part2.json') as Map;
+  final ru3 = readJson('assets/data/srd_monsters_ru_part3.json') as Map;
   final list = readJson('assets/data/srd_monsters.json') as List;
   final en = <String, Map>{};
   for (final m in list) {
@@ -26,6 +27,7 @@ void main() {
   final monsters = [
     ...(ru['monsters'] as List).cast<Map>(),
     ...(ru2['monsters'] as List).cast<Map>(),
+    ...(ru3['monsters'] as List).cast<Map>(),
   ];
 
   test('каждое существо есть в srd_monsters.json', () {
@@ -52,12 +54,12 @@ void main() {
     }
   });
 
-  test('все 18 стартовых существ есть в русских файлах', () {
+  test('стартовые 18 существ есть в русских файлах', () {
     final present = monsters.map((m) => m['id']).toSet();
-    expect(present.length, monsters.length);
-    expect(present.length, 18);
-    final missing = (ru['_meta']['missing'] as List).cast<String>();
-    for (final id in missing) {
+    expect(present.length, monsters.length, reason: 'дубликаты id');
+    final starters = (ru['_meta']['missing'] as List).cast<String>();
+    expect(starters, isNotEmpty);
+    for (final id in starters) {
       expect(present.contains(id), isTrue, reason: id);
     }
   });

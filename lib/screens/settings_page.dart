@@ -166,7 +166,8 @@ class SettingsPage extends StatelessWidget {
                     'Monsters and items: System Reference Document 5.1 '
                         '(© Wizards of the Coast, CC-BY 4.0). Data structure: '
                         '5e-database project (MIT). Russian monster names: '
-                        'dnd.su/bestiary. See NOTICE.md in assets/data.',
+                        'dnd.su/bestiary. Equipment descriptions: palikhov/srd-dnd-5e-ru (CC-BY-SA 4.0). '
+                        'See NOTICE.md in assets/data.',
                   ),
                   style: textTheme.bodySmall,
                 ),

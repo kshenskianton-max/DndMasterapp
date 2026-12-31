@@ -85,6 +85,7 @@ void main() {
     expect(club.title(true), 'Дубина');
     expect(club.title(false), 'Club');
     expect(items.every((i) => (i.nameRu ?? '').isNotEmpty), isTrue);
+    expect(items.every((i) => (i.descRu ?? []).isNotEmpty), isTrue);
     final flask = items.firstWhere((i) => i.id == 'holy-water-flask');
     expect(flask.descSource, 'palihov');
     expect(flask.body(true).first, startsWith('Святая вода.'));

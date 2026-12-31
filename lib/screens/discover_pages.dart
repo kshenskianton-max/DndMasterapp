@@ -178,11 +178,11 @@ class _SearchPageState extends State<SearchPage> {
                       onTap: () => openMonster(context, widget.store, m),
                     ),
                 for (final item in itemsSnap.data ?? const <SrdItem>[])
-                  if (matchesQuery(item.name, q))
+                  if (matchesQuery('${item.name} ${item.nameRu}', q))
                     _Hit(
                       category: tr(context, 'Предмет', 'Item'),
-                      title: item.name,
-                      subtitle: item.sub,
+                      title: item.title(isRu(context)),
+                      subtitle: itemSubLabel(context, item.sub),
                       onTap: () => openItem(context, widget.store, item),
                     ),
                 ..._campaignHits(context, q),
@@ -267,7 +267,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
             rows.add(
               AppCard(
                 onTap: () => openItem(context, widget.store, item),
-                child: Text(item.name),
+                child: Text(item.title(isRu(context))),
               ),
             );
           }

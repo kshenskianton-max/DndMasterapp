@@ -160,8 +160,9 @@ class SettingsPage extends StatelessWidget {
                     'Существа и предметы: System Reference Document 5.1 '
                         '(© Wizards of the Coast, CC-BY 4.0). Структура '
                         'данных: проект 5e-database (MIT). Русские названия '
-                        'существ: dnd.su/bestiary. Подробнее: NOTICE.md в '
-                        'папке assets/data.',
+                        'существ: dnd.su/bestiary. Русские описания снаряжения: '
+                        'палиховский SRD RU (CC-BY-SA 4.0). Подробнее: '
+                        'NOTICE.md в папке assets/data.',
                     'Monsters and items: System Reference Document 5.1 '
                         '(© Wizards of the Coast, CC-BY 4.0). Data structure: '
                         '5e-database project (MIT). Russian monster names: '

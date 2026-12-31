@@ -66,6 +66,61 @@ String _rarityLabel(BuildContext context, String rarity) {
   };
 }
 
+const Map<String, String> _subRu = {
+  'Simple Melee': 'Простое ближнее',
+  'Simple Ranged': 'Простое дальнобойное',
+  'Martial Melee': 'Воинское ближнее',
+  'Martial Ranged': 'Воинское дальнобойное',
+};
+
+const Map<String, String> _damageTypeRu = {
+  'Bludgeoning': 'дробящий',
+  'Piercing': 'колющий',
+  'Slashing': 'рубящий',
+};
+
+/// Подкатегория оружия по-русски (для неизвестных значений — как есть).
+String itemSubLabel(BuildContext context, String sub) {
+  if (!isRu(context)) return sub;
+  return _subRu[sub] ?? sub;
+}
+
+/// Стоимость: «2 gp» → «2 зм». Монеты: cp/sp/gp/ep/pp.
+String _costLabel(BuildContext context, String cost) {
+  if (!isRu(context)) return cost;
+  final m = RegExp(r'^([\d,]+)\s*(cp|sp|gp|ep|pp)$').firstMatch(cost);
+  if (m == null) return cost;
+  const coins = {
+    'cp': 'мм',
+    'sp': 'см',
+    'gp': 'зм',
+    'ep': 'эм',
+    'pp': 'пм',
+  };
+  return '${m.group(1)} ${coins[m.group(2)]}';
+}
+
+/// Урон: «1d4 Bludgeoning» → «1к4 дробящий».
+String _damageLabel(BuildContext context, String damage) {
+  if (!isRu(context)) return damage;
+  final m = RegExp(r'^(\d*)d(\d+)\s+(\w+)$').firstMatch(damage);
+  if (m != null) {
+    final dice = '${m.group(1)}к${m.group(2)}';
+    return '$dice ${_damageTypeRu[m.group(3)] ?? m.group(3)}';
+  }
+  final flat = RegExp(r'^(\d+)\s+(\w+)$').firstMatch(damage);
+  if (flat != null) {
+    return '${flat.group(1)} ${_damageTypeRu[flat.group(2)] ?? flat.group(2)}';
+  }
+  return damage;
+}
+
+/// Дистанция: «80/320 ft» → «80/320 фт.».
+String _rangeLabel(BuildContext context, String range) {
+  if (!isRu(context)) return range;
+  return range.replaceAll(' ft', ' фт.');
+}
+
 /// Справочник предметов: поиск, фильтры и карточка.
 class ItemsView extends StatefulWidget {
   const ItemsView({super.key, required this.store});
@@ -100,7 +155,9 @@ class _ItemsViewState extends State<ItemsView> {
         final visible = [
           for (final item in all)
             if ((_filter == null || _filterOf(item) == _filter) &&
-                (q.isEmpty || item.name.toLowerCase().contains(q)))
+                (q.isEmpty ||
+                    item.name.toLowerCase().contains(q) ||
+                    (item.nameRu ?? '').toLowerCase().contains(q)))
               item,
         ];
         return Column(
@@ -185,7 +242,7 @@ class _ItemTile extends StatelessWidget {
       _categoryLabel(context, item.category),
       if (item.isMagic && item.rarity != null)
         _rarityLabel(context, item.rarity!),
-      if (item.cost != null) item.cost!,
+      if (item.cost != null) _costLabel(context, item.cost!),
     ];
     return AppCard(
       onTap: () {
@@ -199,7 +256,7 @@ class _ItemTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(item.name, style: textTheme.titleSmall),
+          Text(item.title(isRu(context)), style: textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(details.join(' · '), style: textTheme.bodySmall),
         ],
@@ -223,24 +280,28 @@ class ItemPage extends StatelessWidget {
         tr(context, 'Категория', 'Category'),
         _categoryLabel(context, item.category),
       ),
-      if (item.sub.isNotEmpty) (tr(context, 'Тип', 'Type'), item.sub),
+      if (item.sub.isNotEmpty)
+        (tr(context, 'Тип', 'Type'), itemSubLabel(context, item.sub)),
       if (item.rarity != null)
         (
           tr(context, 'Редкость', 'Rarity'),
           _rarityLabel(context, item.rarity!),
         ),
-      if (item.cost != null) (tr(context, 'Стоимость', 'Cost'), item.cost!),
+      if (item.cost != null)
+        (tr(context, 'Стоимость', 'Cost'), _costLabel(context, item.cost!)),
       if (item.weight != null)
         (
           tr(context, 'Вес', 'Weight'),
           '${_weightLabel(item.weight!)} ${tr(context, 'фунт', 'lb.')}',
         ),
-      if (item.damage != null) (tr(context, 'Урон', 'Damage'), item.damage!),
-      if (item.range != null) (tr(context, 'Дистанция', 'Range'), item.range!),
+      if (item.damage != null)
+        (tr(context, 'Урон', 'Damage'), _damageLabel(context, item.damage!)),
+      if (item.range != null)
+        (tr(context, 'Дистанция', 'Range'), _rangeLabel(context, item.range!)),
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(item.name),
+        title: Text(item.title(isRu(context))),
         actions: [
           if (store != null)
             FavoriteButton(store: store!, itemKey: itemKey(item.id)),
@@ -271,9 +332,9 @@ class ItemPage extends StatelessWidget {
               children: [for (final p in item.properties) Chip(label: Text(p))],
             ),
           ],
-          if (item.desc.isNotEmpty) ...[
+          if (item.body(isRu(context)).isNotEmpty) ...[
             SectionTitle(title: tr(context, 'Описание', 'Description')),
-            for (final paragraph in item.desc)
+            for (final paragraph in item.body(isRu(context)))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(paragraph, style: textTheme.bodyMedium),
@@ -283,8 +344,10 @@ class ItemPage extends StatelessWidget {
           HintText(
             tr(
               context,
-              'Текст правил: SRD 5.1 (CC-BY 4.0), см. настройки.',
-              'Rules text: SRD 5.1 (CC-BY 4.0), see settings.',
+              'Текст правил: SRD 5.1 (CC-BY 4.0). Русские описания снаряжения: '
+                  'палиховский SRD RU (CC-BY-SA 4.0). См. настройки.',
+              'Rules text: SRD 5.1 (CC-BY 4.0). Russian gear descriptions: '
+                  'palikhov SRD RU (CC-BY-SA 4.0). See settings.',
             ),
           ),
         ],

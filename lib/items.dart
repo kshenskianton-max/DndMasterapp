@@ -17,6 +17,9 @@ class SrdItem {
     this.properties = const [],
     this.rarity,
     this.desc = const [],
+    this.nameRu,
+    this.descRu,
+    this.descSource,
   });
 
   factory SrdItem.fromJson(Map<String, dynamic> json) => SrdItem(
@@ -37,6 +40,11 @@ class SrdItem {
     desc: [
       for (final d in json['desc'] as List<dynamic>? ?? const []) d as String,
     ],
+    nameRu: json['nameRu'] as String?,
+    descRu: (json['descRu'] as List<dynamic>?)
+        ?.map((d) => d as String)
+        .toList(),
+    descSource: json['descSource'] as String?,
   );
 
   final String id;
@@ -58,7 +66,22 @@ class SrdItem {
   final String? rarity;
   final List<String> desc;
 
+  /// Русское название; null, если перевод ещё не добавлен.
+  final String? nameRu;
+
+  /// Русский текст описания (абзацы); null, если описание ещё не переведено.
+  final List<String>? descRu;
+
+  /// Источник русского описания: 'palihov' (CC-BY-SA-4.0) или 'own'.
+  final String? descSource;
+
   bool get isMagic => kind == 'magic';
+
+  /// Название для показа: русское, если [ru] и перевод есть.
+  String title(bool ru) => ru && nameRu != null ? nameRu! : name;
+
+  /// Абзацы описания: русские, если [ru] и перевод есть, иначе английские.
+  List<String> body(bool ru) => ru && descRu != null ? descRu! : desc;
 }
 
 List<SrdItem> parseItems(String raw) {

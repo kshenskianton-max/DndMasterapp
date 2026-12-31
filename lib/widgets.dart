@@ -7,8 +7,12 @@ import 'models.dart';
 const double appGap = 12;
 
 /// Выбор текста по языку интерфейса: русский или английский.
+/// Русский ли сейчас язык интерфейса.
+bool isRu(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ru';
+
 String tr(BuildContext context, String ru, String en) {
-  return Localizations.localeOf(context).languageCode == 'ru' ? ru : en;
+  return isRu(context) ? ru : en;
 }
 
 String levelModeLabel(BuildContext context, LevelMode mode) {

@@ -81,5 +81,16 @@ void main() {
     expect(club.damage, '1d4 Bludgeoning');
     expect(club.properties, contains('Лёгкое'));
     expect(items.where((i) => i.isMagic).isNotEmpty, isTrue);
+    expect(club.nameRu, 'Дубина');
+    expect(club.title(true), 'Дубина');
+    expect(club.title(false), 'Club');
+    expect(
+      items.every((i) => (i.nameRu ?? '').isNotEmpty),
+      isTrue,
+    );
+    final flask = items.firstWhere((i) => i.id == 'holy-water-flask');
+    expect(flask.descSource, 'palihov');
+    expect(flask.body(true).first, startsWith('Святая вода.'));
+    expect(flask.body(false).first, isNot(startsWith('Святая вода.')));
   });
 }

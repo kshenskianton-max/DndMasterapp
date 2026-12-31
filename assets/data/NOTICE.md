@@ -8,6 +8,11 @@
 
 `srd_items.json` — снаряжение и магические предметы SRD 5.1 (CC-BY-4.0), структура и данные из 5e-database (MIT). Русские названия свойств оружия — из перевода 5e-database (`src/2014/ru`).
 
+Русские поля предметов (`nameRu`, `descRu`, `descSource`) добавлены скриптом `tool/items_ru/merge.py`:
+- `nameRu` — русские названия предметов (подготовлены вручную по терминам SRD RU и dnd.su; сверка не для всех позиций).
+- `descRu` у снаряжения с `descSource: palihov` — русские тексты из палиховского перевода SRD 5.1 (github.com/palikhov/srd-dnd-5e-ru), лицензия CC-BY-SA-4.0, исходный текст SRD 5.1 — CC-BY-4.0 (Wizards of the Coast LLC). Извлечение: `tool/items_ru/extract_palihov.py`.
+- `descRu` с `descSource: own` — описания, написанные самостоятельно (черновик; не копировались из других источников). Их нужно вычитать.
+
 Русские названия существ (`nameRu` в `srd_monsters.json`) подготовлены по справочнику https://dnd.su/bestiary/ (сверка выполнена не для всех существ). Тексты описаний на dnd.su не копировались; описания способностей остаются на английском (SRD 5.1).
 
 `srd_monsters_ru_part1.json` — русские блоки статистики существ (часть 1) из перевода SRD 5.1 проекта palikhov/srd-dnd-5e-ru (github.com/palikhov/srd-dnd-5e-ru). Лицензия перевода — CC-BY-SA-4.0; исходный текст SRD 5.1 — CC-BY-4.0 (Wizards of the Coast LLC). Файл производный от перевода, поэтому распространяется под CC-BY-SA-4.0. Извлечение: `tool/srd_ru/extract_monsters.py`.

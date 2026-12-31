@@ -73,7 +73,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "lizardfolk",
@@ -145,7 +149,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "brass-dragon-wyrmling",
@@ -200,7 +208,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "огонь",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "specter",
@@ -260,7 +272,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "кислота; холод; огонь; молния; гром; дробящий, колющий и рубящий урон от немагического оружия",
+   "immunities": "некротический; яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; истощение; схвачен; парализован; окаменел; отравлен; сбит с ног; опутан; без сознания"
   },
   {
    "id": "werewolf-human",
@@ -324,7 +340,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "werewolf-hybrid",
@@ -392,7 +412,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "werewolf-wolf",
@@ -452,7 +476,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "wererat-human",
@@ -520,7 +548,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "wererat-hybrid",
@@ -592,7 +624,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "wererat-rat",
@@ -652,7 +688,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "basilisk",
@@ -708,7 +748,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "ettin",
@@ -776,7 +820,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "wereboar-boar",
@@ -840,7 +888,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "wereboar-hybrid",
@@ -912,7 +964,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "otyugh",
@@ -980,7 +1036,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "werebear-bear",
@@ -1048,7 +1108,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "werebear-hybrid",
@@ -1120,7 +1184,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "medusa",
@@ -1188,7 +1256,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "horned-devil",
@@ -1260,7 +1332,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "холод; дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "immunities": "огонь; яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "vampire-bat",
@@ -1357,7 +1433,11 @@
      "name": "Укус (стоит 2 действия)",
      "text": "Вампир совершает одну атаку укусом."
     }
-   ]
+   ],
+   "resistances": "некротический; дробящий, колющий и рубящий урон от немагического оружия",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "vampire-mist",
@@ -1441,7 +1521,11 @@
      "name": "Укус (стоит 2 действия)",
      "text": "Вампир совершает одну атаку укусом."
     }
-   ]
+   ],
+   "resistances": "некротический; дробящий, колющий и рубящий урон от немагического оружия",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "vampire-vampire",
@@ -1538,7 +1622,11 @@
      "name": "Укус (стоит 2 действия)",
      "text": "Вампир совершает одну атаку укусом."
     }
-   ]
+   ],
+   "resistances": "некротический; дробящий, колющий и рубящий урон от немагического оружия",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "ancient-green-dragon",
@@ -1631,7 +1719,11 @@
      "name": "Взмах крыльями (стоит 2 действия)",
      "text": "Дракон взмахивает крыльями. Каждое существо в пределах 15 футов от него должно преуспеть в спасброске Ловкости Сл 23, иначе получит 15 (2к6 + 8) дробящего урона и будет сбито с ног. Затем дракон может пролететь половину своей скорости полёта."
     }
-   ]
+   ],
+   "resistances": "",
+   "immunities": "яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "giant-rat-diseased",
@@ -1691,7 +1783,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "flying-sword",
@@ -1751,7 +1847,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "яд; психический",
+   "vulnerabilities": "",
+   "conditionImmunities": "ослеплён; очарован; ослеплён; испуган; парализован; окаменел; отравлен"
   },
   {
    "id": "violet-fungus",
@@ -1811,7 +1911,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "ослеплён; ослеплён; испуган"
   },
   {
    "id": "night-hag",
@@ -1887,7 +1991,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "холод; огонь; дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован"
   },
   {
    "id": "weretiger-human",
@@ -1955,7 +2063,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "weretiger-hybrid",
@@ -2035,7 +2147,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "weretiger-tiger",
@@ -2103,7 +2219,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "дробящий, колющий и рубящий урон от немагического оружия, не посеребрённого",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "cult-fanatic",
@@ -2167,7 +2287,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   }
  ]
 }

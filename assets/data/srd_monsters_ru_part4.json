@@ -56,7 +56,11 @@
    "actions": [],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "ослеплён; ослеплён; испуган"
   },
   {
    "id": "awakened-shrub",
@@ -112,7 +116,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "колющий",
+   "immunities": "",
+   "vulnerabilities": "огонь",
+   "conditionImmunities": ""
   },
   {
    "id": "riding-horse",
@@ -163,7 +171,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "giant-owl",
@@ -223,7 +235,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "giant-octopus",
@@ -291,7 +307,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "dust-mephit",
@@ -355,7 +375,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "яд",
+   "vulnerabilities": "огонь",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "ice-mephit",
@@ -423,7 +447,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "холод; яд",
+   "vulnerabilities": "дробящий; огонь",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "magma-mephit",
@@ -491,7 +519,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "огонь; яд",
+   "vulnerabilities": "холод",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "steam-mephit",
@@ -555,7 +587,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "",
+   "immunities": "огонь; яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "magmin",
@@ -615,7 +651,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "дробящий, колющий и рубящий урон от немагического оружия",
+   "immunities": "огонь",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "dretch",
@@ -678,7 +718,11 @@
    ],
    "reactions": [],
    "legendary": [],
-   "saves": ""
+   "saves": "",
+   "resistances": "холод; огонь; молния",
+   "immunities": "яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен"
   },
   {
    "id": "azer",
@@ -742,7 +786,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "огонь; яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен"
   }
  ]
 }

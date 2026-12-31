@@ -142,11 +142,17 @@ class MonsterEntry {
 class MonsterRu {
   const MonsterRu({
     required this.typeRu,
+    required this.acNote,
+    required this.hpFormula,
     required this.speed,
     required this.senses,
     required this.languages,
     required this.saves,
     required this.skills,
+    required this.resistances,
+    required this.immunities,
+    required this.vulnerabilities,
+    required this.conditionImmunities,
     required this.traits,
     required this.actions,
     required this.reactions,
@@ -161,11 +167,17 @@ class MonsterRu {
     String text(String key) => json[key] as String? ?? '';
     return MonsterRu(
       typeRu: text('typeRu'),
+      acNote: text('acNote'),
+      hpFormula: text('hpFormula'),
       speed: text('speed'),
       senses: text('senses'),
       languages: text('languages'),
       saves: text('saves'),
       skills: text('skills'),
+      resistances: text('resistances'),
+      immunities: text('immunities'),
+      vulnerabilities: text('vulnerabilities'),
+      conditionImmunities: text('conditionImmunities'),
       traits: entries('traits'),
       actions: entries('actions'),
       reactions: entries('reactions'),
@@ -174,15 +186,28 @@ class MonsterRu {
   }
 
   final String typeRu;
+  final String acNote;
+  final String hpFormula;
   final String speed;
   final String senses;
   final String languages;
   final String saves;
   final String skills;
+  final String resistances;
+  final String immunities;
+  final String vulnerabilities;
+  final String conditionImmunities;
   final List<MonsterEntry> traits;
   final List<MonsterEntry> actions;
   final List<MonsterEntry> reactions;
   final List<MonsterEntry> legendary;
+}
+
+/// Перевод карточки для текущего языка интерфейса; при английском — null.
+MonsterRu? monsterRuFor(BuildContext context, Monster monster) {
+  return Localizations.localeOf(context).languageCode == 'ru'
+      ? monster.ru
+      : null;
 }
 
 /// Части русского перевода бестиария (порядок не важен; id не повторяются).

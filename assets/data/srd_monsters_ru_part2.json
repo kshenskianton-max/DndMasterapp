@@ -68,7 +68,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "ogre",
@@ -122,7 +126,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "giant-wolf-spider",
@@ -185,7 +193,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   }
  ]
 }

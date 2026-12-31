@@ -6,6 +6,7 @@ import 'favorite_button.dart';
 import '../store.dart';
 
 const List<String> _abilityNames = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+const List<String> _abilityNamesRu = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МДР', 'ХАР'];
 
 /// Карточка существа: компактные данные сверху, способности — по нажатию.
 class MonsterPage extends StatelessWidget {
@@ -21,9 +22,28 @@ class MonsterPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     // Русский перевод показываем только при русском интерфейсе.
-    final ru = Localizations.localeOf(context).languageCode == 'ru'
-        ? monster.ru
-        : null;
+    final ru = monsterRuFor(context, monster);
+    final abilityLabels = ru != null ? _abilityNamesRu : _abilityNames;
+    final acText = ru == null
+        ? '${monster.ac} (${monster.acType})'
+        : ru.acNote.isEmpty
+        ? '${monster.ac}'
+        : '${monster.ac} (${ru.acNote})';
+    final hpText = ru == null
+        ? '${monster.hp} (${monster.hitDice})'
+        : '${monster.hp} (${ru.hpFormula})';
+    final resistanceText = ru != null
+        ? ru.resistances
+        : monster.resistances.join(', ');
+    final immunityText = ru != null
+        ? ru.immunities
+        : monster.immunities.join(', ');
+    final vulnerabilityText = ru != null
+        ? ru.vulnerabilities
+        : monster.vulnerabilities.join(', ');
+    final conditionText = ru != null
+        ? ru.conditionImmunities
+        : monster.conditionImmunities.join(', ');
     return Scaffold(
       appBar: AppBar(
         title: Text(monsterName(context, monster)),
@@ -59,7 +79,10 @@ class MonsterPage extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 8,
                   children: [
-                    _Stat(label: 'CR', value: crLabel(monster.cr)),
+                    _Stat(
+                      label: tr(context, 'ПО', 'CR'),
+                      value: crLabel(monster.cr),
+                    ),
                     _Stat(
                       label: tr(context, 'XP', 'XP'),
                       value: '${monster.xp}',
@@ -70,18 +93,18 @@ class MonsterPage extends StatelessWidget {
                     ),
                     _Stat(
                       label: tr(context, 'КД', 'AC'),
-                      value: '${monster.ac} (${monster.acType})',
+                      value: acText,
                     ),
                     _Stat(
                       label: tr(context, 'ХП', 'HP'),
-                      value: '${monster.hp} (${monster.hitDice})',
+                      value: hpText,
                     ),
                   ],
                 ),
                 const SizedBox(height: appGap),
                 Text(
                   '${tr(context, 'Скорость', 'Speed')}: '
-                  '${ru != null && ru.speed.isNotEmpty ? ru.speed : monster.speed.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
+                  '${ru != null ? ru.speed : monster.speed.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
                 ),
               ],
             ),
@@ -94,7 +117,7 @@ class MonsterPage extends StatelessWidget {
                 for (var i = 0; i < 6; i++)
                   Column(
                     children: [
-                      Text(_abilityNames[i], style: textTheme.labelMedium),
+                      Text(abilityLabels[i], style: textTheme.labelMedium),
                       Text(
                         '${monster.abilities[i]}',
                         style: textTheme.titleSmall,
@@ -113,7 +136,7 @@ class MonsterPage extends StatelessWidget {
               title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
               text: [ru.saves, ru.skills].where((t) => t.isNotEmpty).join('; '),
             )
-          else if (monster.proficiencies.isNotEmpty)
+          else if (ru == null && monster.proficiencies.isNotEmpty)
             _Block(
               title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
               text: monster.proficiencies
@@ -123,33 +146,33 @@ class MonsterPage extends StatelessWidget {
                   )
                   .join(', '),
             ),
-          if (monster.resistances.isNotEmpty)
+          if (resistanceText.isNotEmpty)
             _Block(
               title: tr(context, 'Сопротивления', 'Resistances'),
-              text: monster.resistances.join(', '),
+              text: resistanceText,
             ),
-          if (monster.immunities.isNotEmpty)
+          if (immunityText.isNotEmpty)
             _Block(
               title: tr(context, 'Иммунитеты', 'Immunities'),
-              text: monster.immunities.join(', '),
+              text: immunityText,
             ),
-          if (monster.vulnerabilities.isNotEmpty)
+          if (vulnerabilityText.isNotEmpty)
             _Block(
               title: tr(context, 'Уязвимости', 'Vulnerabilities'),
-              text: monster.vulnerabilities.join(', '),
+              text: vulnerabilityText,
             ),
-          if (monster.conditionImmunities.isNotEmpty)
+          if (conditionText.isNotEmpty)
             _Block(
               title: tr(
                 context,
                 'Иммунитет к состояниям',
                 'Condition immunities',
               ),
-              text: monster.conditionImmunities.join(', '),
+              text: conditionText,
             ),
           _Block(
             title: tr(context, 'Чувства', 'Senses'),
-            text: ru != null && ru.senses.isNotEmpty
+            text: ru != null
                 ? ru.senses
                 : monster.senses.entries
                       .map((e) => '${e.key.replaceAll('_', ' ')} ${e.value}')
@@ -157,8 +180,8 @@ class MonsterPage extends StatelessWidget {
           ),
           _Block(
             title: tr(context, 'Языки', 'Languages'),
-            text: ru != null && ru.languages.isNotEmpty
-                ? ru.languages
+            text: ru != null
+                ? (ru.languages.isEmpty ? '—' : ru.languages)
                 : (monster.languages.isEmpty ? '—' : monster.languages),
           ),
           _EntrySection(

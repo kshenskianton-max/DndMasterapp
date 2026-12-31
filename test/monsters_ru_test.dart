@@ -67,6 +67,29 @@ void main() {
     expect(present, en.keys.toSet());
   });
 
+  test('в русском переводе нет латинских букв', () {
+    final latin = RegExp('[A-Za-z]');
+    final textFields = [
+      'typeRu', 'acNote', 'hpFormula', 'speed', 'senses', 'languages',
+      'saves', 'skills', 'resistances', 'immunities', 'vulnerabilities',
+      'conditionImmunities',
+    ];
+    for (final m in monsters) {
+      for (final field in textFields) {
+        expect(latin.hasMatch(m[field] as String? ?? ''), isFalse,
+            reason: '${m['id']} $field: ${m[field]}');
+      }
+      for (final list in ['traits', 'actions', 'reactions', 'legendary']) {
+        for (final e in (m[list] as List? ?? []).cast<Map>()) {
+          expect(latin.hasMatch(e['name'] as String), isFalse,
+              reason: '${m['id']} $list name: ${e['name']}');
+          expect(latin.hasMatch(e['text'] as String), isFalse,
+              reason: '${m['id']} $list: ${e['name']}');
+        }
+      }
+    }
+  });
+
   test('стартовые 18 существ есть в русских файлах', () {
     final present = monsters.map((m) => m['id']).toSet();
     expect(present.length, monsters.length, reason: 'дубликаты id');

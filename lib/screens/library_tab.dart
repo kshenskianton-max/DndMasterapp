@@ -195,7 +195,10 @@ class _MonsterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final speed = monster.speed.values.isEmpty
+    final ru = monsterRuFor(context, monster);
+    final speed = ru != null && ru.speed.isNotEmpty
+        ? ru.speed
+        : monster.speed.values.isEmpty
         ? '—'
         : monster.speed.entries
               .map((e) => '${e.key == 'walk' ? '' : '${e.key} '}${e.value}')
@@ -214,15 +217,24 @@ class _MonsterTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(monster.name, style: textTheme.titleSmall)),
-              Text('CR ${crLabel(monster.cr)}', style: textTheme.labelLarge),
+              Expanded(
+                child: Text(
+                  monsterName(context, monster),
+                  style: textTheme.titleSmall,
+                ),
+              ),
+              Text(
+                '${tr(context, 'ПО', 'CR')} ${crLabel(monster.cr)}',
+                style: textTheme.labelLarge,
+              ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             '${sizeLabel(context, monster.size)} '
             '${typeLabel(context, monster.type)} · '
-            'AC ${monster.ac} · HP ${monster.hp} · $speed',
+            '${tr(context, 'КД', 'AC')} ${monster.ac} · '
+            '${tr(context, 'ХП', 'HP')} ${monster.hp} · $speed',
             style: textTheme.bodySmall,
           ),
         ],

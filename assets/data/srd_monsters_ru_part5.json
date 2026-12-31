@@ -60,7 +60,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "дробящий; колющий; рубящий",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; испуган; схвачен; парализован; окаменел; сбит с ног; опутан; оглушён"
   },
   {
    "id": "swarm-of-centipedes",
@@ -115,7 +119,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "дробящий; колющий; рубящий",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; испуган; схвачен; парализован; окаменел; сбит с ног; опутан; оглушён"
   },
   {
    "id": "swarm-of-insects",
@@ -170,7 +178,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "дробящий; колющий; рубящий",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; испуган; схвачен; парализован; окаменел; сбит с ног; опутан; оглушён"
   },
   {
    "id": "swarm-of-spiders",
@@ -237,7 +249,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "дробящий; колющий; рубящий",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; испуган; парализован; окаменел; сбит с ног; опутан; оглушён"
   },
   {
    "id": "swarm-of-wasps",
@@ -292,7 +308,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "дробящий; колющий; рубящий",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": "очарован; испуган; схвачен; парализован; окаменел; сбит с ног; опутан; оглушён"
   },
   {
    "id": "commoner",
@@ -342,7 +362,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "ape",
@@ -400,7 +424,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "berserker",
@@ -455,7 +483,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   },
   {
    "id": "ghoul",
@@ -509,7 +541,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "яд",
+   "vulnerabilities": "",
+   "conditionImmunities": "отравлен; очарован; истощение"
   },
   {
    "id": "animated-armor",
@@ -572,7 +608,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "яд; психический",
+   "vulnerabilities": "",
+   "conditionImmunities": "ослеплён; очарован; оглохший; истощение; испуган; парализован; окаменел; отравлен"
   },
   {
    "id": "constrictor-snake",
@@ -626,7 +666,11 @@
     }
    ],
    "reactions": [],
-   "legendary": []
+   "legendary": [],
+   "resistances": "",
+   "immunities": "",
+   "vulnerabilities": "",
+   "conditionImmunities": ""
   }
  ]
 }

@@ -91,14 +91,8 @@ class MonsterPage extends StatelessWidget {
                       label: tr(context, 'БМ', 'PB'),
                       value: signed(monster.pb),
                     ),
-                    _Stat(
-                      label: tr(context, 'КД', 'AC'),
-                      value: acText,
-                    ),
-                    _Stat(
-                      label: tr(context, 'ХП', 'HP'),
-                      value: hpText,
-                    ),
+                    _Stat(label: tr(context, 'КД', 'AC'), value: acText),
+                    _Stat(label: tr(context, 'ХП', 'HP'), value: hpText),
                   ],
                 ),
                 const SizedBox(height: appGap),

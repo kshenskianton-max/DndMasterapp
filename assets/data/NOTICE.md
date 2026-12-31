@@ -19,3 +19,4 @@
 
 `srd_monsters_ru_part4.json` — 12 существ, переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
 `srd_monsters_ru_part5.json` — 11 существ, переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
+`srd_monsters_ru_part6.json` — 30 существ (оборотни, вампиры, драконы, дьяволы и др.), переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).

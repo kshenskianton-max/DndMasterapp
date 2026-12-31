@@ -90,13 +90,7 @@ String _costLabel(BuildContext context, String cost) {
   if (!isRu(context)) return cost;
   final m = RegExp(r'^([\d,]+)\s*(cp|sp|gp|ep|pp)$').firstMatch(cost);
   if (m == null) return cost;
-  const coins = {
-    'cp': 'мм',
-    'sp': 'см',
-    'gp': 'зм',
-    'ep': 'эм',
-    'pp': 'пм',
-  };
+  const coins = {'cp': 'мм', 'sp': 'см', 'gp': 'зм', 'ep': 'эм', 'pp': 'пм'};
   return '${m.group(1)} ${coins[m.group(2)]}';
 }
 

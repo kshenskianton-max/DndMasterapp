@@ -16,8 +16,9 @@ void main() {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('en')];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     final store = await tester.runAsync(_emptyStore);
+    store!.setLanguage('en');
 
-    await tester.pumpWidget(DndMasterApp(store: store!));
+    await tester.pumpWidget(DndMasterApp(store: store));
     await tester.pump();
 
     expect(find.text('Campaigns'), findsOneWidget);

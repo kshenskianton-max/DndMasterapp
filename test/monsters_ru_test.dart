@@ -20,6 +20,7 @@ void main() {
   final ru2 = readJson('assets/data/srd_monsters_ru_part2.json') as Map;
   final ru3 = readJson('assets/data/srd_monsters_ru_part3.json') as Map;
   final ru4 = readJson('assets/data/srd_monsters_ru_part4.json') as Map;
+  final ru5 = readJson('assets/data/srd_monsters_ru_part5.json') as Map;
   final list = readJson('assets/data/srd_monsters.json') as List;
   final en = <String, Map>{};
   for (final m in list) {
@@ -30,6 +31,7 @@ void main() {
     ...(ru2['monsters'] as List).cast<Map>(),
     ...(ru3['monsters'] as List).cast<Map>(),
     ...(ru4['monsters'] as List).cast<Map>(),
+    ...(ru5['monsters'] as List).cast<Map>(),
   ];
 
   test('каждое существо есть в srd_monsters.json', () {

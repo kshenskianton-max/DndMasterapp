@@ -15,3 +15,6 @@
 `srd_monsters_ru_part2.json` — русские блоки статистики трёх существ (Бугбир, Огр, Гигантский волчий паук), переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
 
 `srd_monsters_ru_part3.json` — русские блоки существ, сопоставленные с `srd_monsters.json` по AC, HP, CR и XP из того же перевода SRD 5.1 (palikhov/srd-dnd-5e-ru, CC-BY-SA-4.0). Сопоставление: `tool/srd_ru/extract_all.py`.
+
+
+`srd_monsters_ru_part4.json` — 12 существ, переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).

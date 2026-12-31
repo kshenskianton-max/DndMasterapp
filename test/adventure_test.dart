@@ -91,6 +91,6 @@ void main() {
     final flask = items.firstWhere((i) => i.id == 'holy-water-flask');
     expect(flask.descSource, 'palihov');
     expect(flask.body(true).first, startsWith('Святая вода.'));
-    expect(flask.body(false).first, isNot(startsWith('Святая вода.')));
+    expect(flask.body(false), isEmpty);
   });
 }

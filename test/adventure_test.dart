@@ -54,7 +54,7 @@ void main() {
   });
 
   test('язык по умолчанию русский, английский сохраняется', () {
-    expect(AppData.fromJson({'campaigns': []}).language, 'system');
+    expect(AppData.fromJson({'campaigns': []}).language, 'ru');
     final en = AppData.fromJson({'campaigns': [], 'language': 'en'});
     expect(en.language, 'en');
     expect(en.toJson()['language'], 'en');

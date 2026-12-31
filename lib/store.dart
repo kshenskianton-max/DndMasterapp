@@ -105,7 +105,7 @@ class AppStore extends ChangeNotifier {
   }
 
   void setLanguage(String code) {
-    final value = code == 'en' || code == 'ru' ? code : 'system';
+    final value = code == 'en' ? 'en' : 'ru';
     _commit(_data.copyWith(language: value));
   }
 

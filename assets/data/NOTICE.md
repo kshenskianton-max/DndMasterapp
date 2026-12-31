@@ -11,3 +11,5 @@
 Русские названия существ (`nameRu` в `srd_monsters.json`) подготовлены по справочнику https://dnd.su/bestiary/ (сверка выполнена не для всех существ). Тексты описаний на dnd.su не копировались; описания способностей остаются на английском (SRD 5.1).
 
 `srd_monsters_ru_part1.json` — русские блоки статистики существ (часть 1) из перевода SRD 5.1 проекта palikhov/srd-dnd-5e-ru (github.com/palikhov/srd-dnd-5e-ru). Лицензия перевода — CC-BY-SA-4.0; исходный текст SRD 5.1 — CC-BY-4.0 (Wizards of the Coast LLC). Файл производный от перевода, поэтому распространяется под CC-BY-SA-4.0. Извлечение: `tool/srd_ru/extract_monsters.py`.
+
+`srd_monsters_ru_part2.json` — русские блоки статистики трёх существ (Бугбир, Огр, Гигантский волчий паук), переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).

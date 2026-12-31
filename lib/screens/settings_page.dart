@@ -5,7 +5,7 @@ import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
 
-/// Настройки: язык интерфейса, тема и сведения об источниках данных.
+/// Настройки: язык, тема, размер текста, копия данных и источники.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.store});
 
@@ -58,13 +58,9 @@ class SettingsPage extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(appGap),
             children: [
-              SectionTitle(title: tr(context, 'Язык интерфейса', 'Language')),
+              SectionTitle(title: tr(context, 'Язык', 'Language')),
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment<String>(
-                    value: 'system',
-                    label: Text(tr(context, 'Системный', 'System')),
-                  ),
                   ButtonSegment<String>(value: 'ru', label: Text('Русский')),
                   ButtonSegment<String>(value: 'en', label: Text('English')),
                 ],
@@ -172,6 +168,16 @@ class SettingsPage extends StatelessWidget {
                         'dnd.su/bestiary. See NOTICE.md in assets/data.',
                   ),
                   style: textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: appGap),
+              HintText(
+                tr(
+                  context,
+                  'Правила D&D 5e редакции 2014 года, уровни 1–20. '
+                      'Приложение работает без интернета.',
+                  'D&D 5e rules, 2014 edition, levels 1–20. '
+                      'The app works offline.',
                 ),
               ),
             ],

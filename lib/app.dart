@@ -25,9 +25,7 @@ class DndMasterApp extends StatelessWidget {
                   AppLocalizations.of(context).appTitle,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              locale: store.language == 'system'
-                  ? null
-                  : Locale(store.language),
+              locale: Locale(store.language),
               theme: buildAppTheme(mode),
               builder: (context, child) {
                 final media = MediaQuery.of(context);

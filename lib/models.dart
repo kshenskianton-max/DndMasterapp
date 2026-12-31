@@ -814,7 +814,7 @@ class AppData {
     required this.activeCampaignId,
     required this.theme,
     this.library = const {},
-    this.language = 'system',
+    this.language = 'ru',
     this.favorites = const [],
     this.recent = const [],
     this.textScale = 'normal',
@@ -875,8 +875,7 @@ class AppData {
     library: json['library'] as Map<String, dynamic>? ?? const {},
     language: switch (json['language']) {
       'en' => 'en',
-      'ru' => 'ru',
-      _ => 'system',
+      _ => 'ru',
     },
     favorites: [
       for (final v in json['favorites'] as List<dynamic>? ?? const [])

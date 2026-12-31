@@ -11,6 +11,7 @@ class Monster {
     required this.id,
     required this.name,
     required this.nameRu,
+    this.ru,
     required this.size,
     required this.type,
     required this.category,
@@ -36,7 +37,7 @@ class Monster {
     required this.legendary,
   });
 
-  factory Monster.fromJson(Map<String, dynamic> json) {
+  factory Monster.fromJson(Map<String, dynamic> json, {MonsterRu? ru}) {
     List<String> strings(String key) => [
       for (final v in json[key] as List<dynamic>) v as String,
     ];
@@ -48,6 +49,7 @@ class Monster {
       id: json['id'] as String,
       name: json['name'] as String,
       nameRu: json['nameRu'] as String? ?? json['name'] as String,
+      ru: ru,
       size: json['size'] as String,
       type: json['type'] as String,
       category: json['category'] as String,
@@ -83,6 +85,9 @@ class Monster {
   final String id;
   final String name;
   final String nameRu;
+
+  /// Русский перевод карточки (части srd_monsters_ru_part*.json), если есть.
+  final MonsterRu? ru;
   final String size;
   final String type;
 
@@ -125,9 +130,70 @@ class MonsterEntry {
   factory MonsterEntry.fromJson(Map<String, dynamic> json) =>
       MonsterEntry(name: json['name'] as String, desc: json['desc'] as String);
 
+  /// Запись из русского файла: текст лежит в поле `text`.
+  factory MonsterEntry.fromRuJson(Map<String, dynamic> json) =>
+      MonsterEntry(name: json['name'] as String, desc: json['text'] as String);
+
   final String name;
   final String desc;
 }
+
+/// Русский перевод существа. Переведён вручную, не вычитан.
+class MonsterRu {
+  const MonsterRu({
+    required this.typeRu,
+    required this.speed,
+    required this.senses,
+    required this.languages,
+    required this.saves,
+    required this.skills,
+    required this.traits,
+    required this.actions,
+    required this.reactions,
+    required this.legendary,
+  });
+
+  factory MonsterRu.fromJson(Map<String, dynamic> json) {
+    List<MonsterEntry> entries(String key) => [
+      for (final v in json[key] as List<dynamic>? ?? const <dynamic>[])
+        MonsterEntry.fromRuJson(v as Map<String, dynamic>),
+    ];
+    String text(String key) => json[key] as String? ?? '';
+    return MonsterRu(
+      typeRu: text('typeRu'),
+      speed: text('speed'),
+      senses: text('senses'),
+      languages: text('languages'),
+      saves: text('saves'),
+      skills: text('skills'),
+      traits: entries('traits'),
+      actions: entries('actions'),
+      reactions: entries('reactions'),
+      legendary: entries('legendary'),
+    );
+  }
+
+  final String typeRu;
+  final String speed;
+  final String senses;
+  final String languages;
+  final String saves;
+  final String skills;
+  final List<MonsterEntry> traits;
+  final List<MonsterEntry> actions;
+  final List<MonsterEntry> reactions;
+  final List<MonsterEntry> legendary;
+}
+
+/// Части русского перевода бестиария (порядок не важен; id не повторяются).
+const List<String> monsterRuParts = [
+  'assets/data/srd_monsters_ru_part1.json',
+  'assets/data/srd_monsters_ru_part2.json',
+  'assets/data/srd_monsters_ru_part3.json',
+  'assets/data/srd_monsters_ru_part4.json',
+  'assets/data/srd_monsters_ru_part5.json',
+  'assets/data/srd_monsters_ru_part6.json',
+];
 
 /// Словарь строк из JSON: числа в значениях приводятся к строке.
 Map<String, String> _stringMap(Object? raw) {
@@ -136,17 +202,44 @@ Map<String, String> _stringMap(Object? raw) {
 }
 
 /// Разбор JSON бестиария. Вынесен отдельно, чтобы выполнять в изоляте.
-List<Monster> parseMonsters(String raw) {
+List<Monster> parseMonsters(
+  String raw, [
+  Map<String, MonsterRu> ru = const <String, MonsterRu>{},
+]) {
   final list = jsonDecode(raw) as List<dynamic>;
-  return [
-    for (final item in list) Monster.fromJson(item as Map<String, dynamic>),
-  ];
+  final monsters = <Monster>[];
+  for (final item in list) {
+    final json = item as Map<String, dynamic>;
+    monsters.add(Monster.fromJson(json, ru: ru[json['id'] as String]));
+  }
+  return monsters;
 }
 
-/// Загрузка бестиария из ассетов (разбор — в отдельном изоляте).
+/// Разбор русских частей: id → перевод.
+Map<String, MonsterRu> parseMonstersRu(List<String> rawParts) {
+  final result = <String, MonsterRu>{};
+  for (final raw in rawParts) {
+    final doc = jsonDecode(raw) as Map<String, dynamic>;
+    for (final item in doc['monsters'] as List<dynamic>) {
+      final m = item as Map<String, dynamic>;
+      result[m['id'] as String] = MonsterRu.fromJson(m);
+    }
+  }
+  return result;
+}
+
+/// Полный разбор в изоляте: первый элемент — srd_monsters.json, далее — части перевода.
+List<Monster> parseBestiary(List<String> raws) {
+  return parseMonsters(raws.first, parseMonstersRu(raws.sublist(1)));
+}
+
+/// Загрузка бестиария из ассетов с русским переводом (разбор — в отдельном изоляте).
 Future<List<Monster>> loadBestiary(AssetBundle bundle) async {
-  final raw = await bundle.loadString('assets/data/srd_monsters.json');
-  return compute(parseMonsters, raw);
+  final raws = [
+    await bundle.loadString('assets/data/srd_monsters.json'),
+    for (final path in monsterRuParts) await bundle.loadString(path),
+  ];
+  return compute(parseBestiary, raws);
 }
 
 /// Показатель опасности в виде дроби для 1/8, 1/4 и 1/2.

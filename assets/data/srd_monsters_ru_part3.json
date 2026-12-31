@@ -5,14 +5,8 @@
   "license": "Перевод: CC-BY-SA-4.0. Исходный текст SRD 5.1: CC-BY-4.0 (Wizards of the Coast LLC).",
   "status": "автоматическое сопоставление и извлечение; AC/HP/CR/XP и размер/тип совпадают с SRD; тексты способностей не вычитаны; review — существа без перевода",
   "generator": "tool/srd_ru/extract_all.py",
-  "review": [
-   {
-    "id": "cult-fanatic",
-    "nameRu": "Фанатик культа",
-    "reason": "нет блока с совпадающими AC/HP/CR/XP"
-   }
-  ],
-  "missingNote": "review: 1 существо без перевода (cult-fanatic — сверка данных HP; остальные переведены вручную в частях 4–6)."
+  "review": [],
+  "missingNote": "review: пусто — все существа переведены вручную в частях 4–6."
  },
  "monsters": [
   {

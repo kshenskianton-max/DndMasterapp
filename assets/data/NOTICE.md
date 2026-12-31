@@ -19,4 +19,6 @@
 
 `srd_monsters_ru_part4.json` — 12 существ, переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
 `srd_monsters_ru_part5.json` — 11 существ, переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
-`srd_monsters_ru_part6.json` — 30 существ (оборотни, вампиры, драконы, дьяволы и др.), переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
+`srd_monsters_ru_part6.json` — 31 существо (оборотни, вампиры, драконы, дьяволы, фанатик культа и др.), переведённых вручную по SRD 5.1 (CC-BY-4.0, Wizards of the Coast LLC).
+
+`srd_monsters.json`: у фанатика культа HP исправлен с 22 на 33 по формуле 6d8 + 6 и SRD 5.1 (в Open5e указано 22).

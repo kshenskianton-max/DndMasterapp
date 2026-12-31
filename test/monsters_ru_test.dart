@@ -60,6 +60,13 @@ void main() {
     }
   });
 
+  test('каждое из 334 существ SRD есть в русских файлах', () {
+    final present = monsters.map((m) => m['id']).toSet();
+    expect(present.length, monsters.length, reason: 'дубликаты id');
+    expect(present.length, 334);
+    expect(present, en.keys.toSet());
+  });
+
   test('стартовые 18 существ есть в русских файлах', () {
     final present = monsters.map((m) => m['id']).toSet();
     expect(present.length, monsters.length, reason: 'дубликаты id');

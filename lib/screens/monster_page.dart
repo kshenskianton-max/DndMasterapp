@@ -20,6 +20,10 @@ class MonsterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    // Русский перевод показываем только при русском интерфейсе.
+    final ru = Localizations.localeOf(context).languageCode == 'ru'
+        ? monster.ru
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(monsterName(context, monster)),
@@ -31,14 +35,23 @@ class MonsterPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [
+          if (ru != null) ...[
+            Text(
+              'Перевод не вычитан: сверяйте с английским текстом SRD 5.1.',
+              style: textTheme.bodySmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: appGap),
+          ],
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${sizeLabel(context, monster.size)} '
-                  '${typeLabel(context, monster.type)}, '
-                  '${alignmentLabel(context, monster.alignment)}',
+                  ru != null
+                      ? ru.typeRu
+                      : '${sizeLabel(context, monster.size)} '
+                            '${typeLabel(context, monster.type)}, '
+                            '${alignmentLabel(context, monster.alignment)}',
                   style: textTheme.bodyMedium?.copyWith(color: muted),
                 ),
                 const SizedBox(height: appGap),
@@ -68,7 +81,7 @@ class MonsterPage extends StatelessWidget {
                 const SizedBox(height: appGap),
                 Text(
                   '${tr(context, 'Скорость', 'Speed')}: '
-                  '${monster.speed.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
+                  '${ru != null && ru.speed.isNotEmpty ? ru.speed : monster.speed.entries.map((e) => '${e.key} ${e.value}').join(', ')}',
                 ),
               ],
             ),
@@ -95,7 +108,12 @@ class MonsterPage extends StatelessWidget {
               ],
             ),
           ),
-          if (monster.proficiencies.isNotEmpty)
+          if (ru != null && (ru.saves.isNotEmpty || ru.skills.isNotEmpty))
+            _Block(
+              title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
+              text: [ru.saves, ru.skills].where((t) => t.isNotEmpty).join('; '),
+            )
+          else if (monster.proficiencies.isNotEmpty)
             _Block(
               title: tr(context, 'Спасброски и навыки', 'Saves and skills'),
               text: monster.proficiencies
@@ -131,25 +149,34 @@ class MonsterPage extends StatelessWidget {
             ),
           _Block(
             title: tr(context, 'Чувства', 'Senses'),
-            text: monster.senses.entries
-                .map((e) => '${e.key.replaceAll('_', ' ')} ${e.value}')
-                .join(', '),
+            text: ru != null && ru.senses.isNotEmpty
+                ? ru.senses
+                : monster.senses.entries
+                      .map((e) => '${e.key.replaceAll('_', ' ')} ${e.value}')
+                      .join(', '),
           ),
           _Block(
             title: tr(context, 'Языки', 'Languages'),
-            text: monster.languages.isEmpty ? '—' : monster.languages,
+            text: ru != null && ru.languages.isNotEmpty
+                ? ru.languages
+                : (monster.languages.isEmpty ? '—' : monster.languages),
           ),
           _EntrySection(
             title: tr(context, 'Особенности', 'Traits'),
-            entries: monster.traits,
+            entries: ru != null ? ru.traits : monster.traits,
           ),
           _EntrySection(
             title: tr(context, 'Действия', 'Actions'),
-            entries: monster.actions,
+            entries: ru != null ? ru.actions : monster.actions,
           ),
+          if (ru != null)
+            _EntrySection(
+              title: tr(context, 'Реакции', 'Reactions'),
+              entries: ru.reactions,
+            ),
           _EntrySection(
             title: tr(context, 'Легендарные действия', 'Legendary actions'),
-            entries: monster.legendary,
+            entries: ru != null ? ru.legendary : monster.legendary,
           ),
         ],
       ),

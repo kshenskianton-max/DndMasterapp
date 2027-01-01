@@ -301,9 +301,7 @@ class _QuestEditPageState extends State<QuestEditPage> {
             contentPadding: EdgeInsets.zero,
             value: _splitEqual,
             onChanged: (v) => setState(() => _splitEqual = v),
-            title: Text(
-              tr(context, 'Делить опыт поровну', 'Split XP equally'),
-            ),
+            title: Text(tr(context, 'Делить опыт поровну', 'Split XP equally')),
             subtitle: Text(
               tr(
                 context,

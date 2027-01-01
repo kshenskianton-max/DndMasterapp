@@ -6,9 +6,7 @@ import 'package:dnd_master_assistant/models.dart';
 void main() {
   group('награды квеста', () {
     test('опыт делится поровну, остаток по одной единице', () {
-      final shares = [
-        for (var i = 0; i < 4; i++) partyXpShare(50, 4, i),
-      ];
+      final shares = [for (var i = 0; i < 4; i++) partyXpShare(50, 4, i)];
       expect(shares, [13, 13, 12, 12]);
       expect(shares.reduce((a, b) => a + b), 50);
     });

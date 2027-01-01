@@ -148,9 +148,7 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
     if (_dragId != block.id) return;
     final plot = _plotOf(widget.store);
     final moved = block.copyWith(x: _dragPos.dx, y: _dragPos.dy);
-    final blocks = [
-      for (final b in plot.blocks) b.id == block.id ? moved : b,
-    ];
+    final blocks = [for (final b in plot.blocks) b.id == block.id ? moved : b];
     widget.store.savePlot(
       plot.copyWith(
         blocks: blocks,

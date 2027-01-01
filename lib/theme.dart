@@ -62,27 +62,25 @@ ThemeData buildAppTheme(AppThemeMode mode) {
   final brightness = isDark ? Brightness.dark : Brightness.light;
   final p = isDark ? _darkPalette : _lightPalette;
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: p.ink,
-    brightness: brightness,
-  ).copyWith(
-    primary: p.ink,
-    onPrimary: p.fabInk,
-    secondary: p.ink,
-    onSecondary: p.fabInk,
-    surface: p.bg,
-    onSurface: p.ink,
-    onSurfaceVariant: p.t2,
-    surfaceContainerLow: p.s1,
-    surfaceContainer: p.s1,
-    surfaceContainerHigh: p.s2,
-    surfaceContainerHighest: p.s3,
-    outline: p.mu,
-    outlineVariant: p.line,
-    secondaryContainer: p.pill,
-    onSecondaryContainer: p.ink,
-    error: EsColors.red,
-  );
+  final scheme = ColorScheme.fromSeed(seedColor: p.ink, brightness: brightness)
+      .copyWith(
+        primary: p.ink,
+        onPrimary: p.fabInk,
+        secondary: p.ink,
+        onSecondary: p.fabInk,
+        surface: p.bg,
+        onSurface: p.ink,
+        onSurfaceVariant: p.t2,
+        surfaceContainerLow: p.s1,
+        surfaceContainer: p.s1,
+        surfaceContainerHigh: p.s2,
+        surfaceContainerHighest: p.s3,
+        outline: p.mu,
+        outlineVariant: p.line,
+        secondaryContainer: p.pill,
+        onSecondaryContainer: p.ink,
+        error: EsColors.red,
+      );
 
   return ThemeData(
     useMaterial3: true,

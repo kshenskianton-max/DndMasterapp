@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Токены дизайна EasySheet Master (тёмная тема). Без фиолетового.
 /// Значения из EasySheet-Master-design.md, раздел 2.
@@ -69,18 +69,19 @@ class EsSpace {
   static const touch = 44.0;
 }
 
-/// Типографика (Inter, локально). Веса 650/720/760 ложатся на
-/// ближайшие статические начертания 700/800 (см. pubspec.yaml).
+/// Типографика (Inter, локально). Flutter знает только веса 100–900, поэтому
+/// веса из ТЗ сведены к ближайшим: 650→600, 720→700, 750/760→800.
+/// Начертания объявлены в pubspec.yaml.
 class EsType {
   const EsType._();
 
   static const fontFamily = 'Inter';
-  static const tabular = [FontFeature.tabularFigures()];
+  static final tabular = [FontFeature.tabularFigures()];
 
   /// Заголовок экрана: 19 / 760 / трекинг −0.03em.
   static const screenTitle = TextStyle(
     fontSize: 19,
-    fontWeight: FontWeight.w760,
+    fontWeight: FontWeight.w800,
     letterSpacing: -0.57,
     color: EsColors.ink,
   );
@@ -88,14 +89,14 @@ class EsType {
   /// Заголовок блока: 16 / 720.
   static const blockTitle = TextStyle(
     fontSize: 16,
-    fontWeight: FontWeight.w720,
+    fontWeight: FontWeight.w700,
     color: EsColors.ink,
   );
 
   /// Название в карточке: 13 / 650.
   static const cardName = TextStyle(
     fontSize: 13,
-    fontWeight: FontWeight.w650,
+    fontWeight: FontWeight.w600,
     color: EsColors.ink,
   );
 
@@ -117,7 +118,7 @@ class EsType {
   /// Подпись секции: 9.5 / 760 / верхний регистр / трекинг 0.12em.
   static const sectionLabel = TextStyle(
     fontSize: 9.5,
-    fontWeight: FontWeight.w760,
+    fontWeight: FontWeight.w800,
     letterSpacing: 1.14,
     color: EsColors.mu,
   );
@@ -125,7 +126,7 @@ class EsType {
   /// Бейдж-тег: 8.5 / 750 / верхний регистр.
   static const badge = TextStyle(
     fontSize: 8.5,
-    fontWeight: FontWeight.w760,
+    fontWeight: FontWeight.w800,
     color: EsColors.t2,
   );
 }

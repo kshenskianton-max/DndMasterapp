@@ -32,6 +32,8 @@ def paragraphs(body: str) -> list:
             continue
         if line.startswith('|'):
             line = table_row(line)
+        elif line.startswith('* '):
+            line = '• ' + line[2:]
         out.append(line)
     return out
 

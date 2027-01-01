@@ -4,9 +4,9 @@
 NAMES = {
     # --- Оружие ---
     'club': 'Дубина', 'dagger': 'Кинжал', 'greatclub': 'Большая дубина',
-    'handaxe': 'Ручной топор', 'javelin': 'Дротик', 'light-hammer': 'Лёгкий молот',
+    'handaxe': 'Ручной топор', 'javelin': 'Метательное копьё', 'light-hammer': 'Лёгкий молот',
     'mace': 'Булава', 'quarterstaff': 'Боевой посох', 'sickle': 'Серп',
-    'spear': 'Копьё', 'crossbow-light': 'Арбалет, лёгкий', 'dart': 'Метательный дротик',
+    'spear': 'Копьё', 'crossbow-light': 'Арбалет, лёгкий', 'dart': 'Дротик',
     'shortbow': 'Короткий лук', 'sling': 'Праща', 'battleaxe': 'Боевой топор',
     'flail': 'Цеп', 'glaive': 'Глефа', 'greataxe': 'Большой топор',
     'greatsword': 'Двуручный меч', 'halberd': 'Алебарда', 'lance': 'Кавалерийское копьё',
@@ -28,7 +28,7 @@ NAMES = {
     'alms-box': 'Ящик для пожертвований', 'arrow': 'Стрела', 'block-of-incense': 'Брусок благовоний',
     'blowgun-needle': 'Игла для духовой трубки', 'censer': 'Кадило', 'crossbow-bolt': 'Арбалетный болт',
     'sling-bullet': 'Пращевой снаряд', 'amulet': 'Амулет', 'antitoxin-vial': 'Противоядие (флакон)',
-    'crystal': 'Кристалл', 'orb': 'Сфера', 'rod': 'Стержень', 'staff': 'Посох', 'wand': 'Жезл',
+    'crystal': 'Кристалл', 'orb': 'Сфера', 'rod': 'Жезл', 'staff': 'Посох', 'wand': 'Палочка',
     'backpack': 'Рюкзак', 'ball-bearings-bag-of-1000': 'Металлические шарики (мешок, 1000 шт.)',
     'barrel': 'Бочка', 'basket': 'Корзина', 'bedroll': 'Спальный мешок', 'bell': 'Колокольчик',
     'blanket': 'Одеяло', 'block-and-tackle': 'Блок и лебёдка', 'book': 'Книга',

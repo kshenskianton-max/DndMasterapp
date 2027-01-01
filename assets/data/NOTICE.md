@@ -30,3 +30,7 @@
 `srd_monsters.json`: у фанатика культа HP исправлен с 22 на 33 по формуле 6d8 + 6 и SRD 5.1 (в Open5e указано 22).
 
 Части 1–3 извлечены из палиховского документа. Тексты способностей и заклинаний всех 280 существ этих частей переписаны заново (собственный перевод по SRD 5.1, CC-BY-4.0) и проверены скриптом `tool/srd_ru/apply_rewrites.py`.
+
+## Шрифт Inter (`assets/fonts/`)
+
+Шрифт Inter © The Inter Project Authors, лицензия SIL Open Font License 1.1 (текст лицензии: `assets/fonts/LICENSE-Inter-OFL.txt`). Файлы TTF сконвертированы из пакета `inter-ui` 4.1.1 (npm) без изменения начертаний.

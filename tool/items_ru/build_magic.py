@@ -34,6 +34,8 @@ def paragraphs(body: str) -> list:
             line = table_row(line)
         elif line.startswith('* '):
             line = '• ' + line[2:]
+        line = re.sub(r'(?<![А-Яа-яЁёA-Za-z])(\d*)д(\d+)', r'\1к\2', line)
+        line = line.replace('Вальхалл', 'Валгалл').replace('дворф', 'дварф')
         out.append(line)
     return out
 

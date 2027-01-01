@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 
 from names import NAMES  # noqa: E402
 from names_magic import NAMES_MAGIC  # noqa: E402
+from names_dndsu import NAMES_DNDSU  # noqa: E402
 from own_gear import OWN  # noqa: E402
 
 PATH = os.path.join(HERE, '..', '..', 'assets', 'data', 'srd_items.json')
@@ -26,7 +27,7 @@ def main() -> None:
         items = json.load(f)
     with open(PALIHOV, encoding='utf-8') as f:
         palihov = json.load(f)
-    names = {**NAMES, **NAMES_MAGIC}
+    names = {**NAMES, **NAMES_MAGIC, **NAMES_DNDSU}
     # Магические описания добавляются отдельными партиями: magic_desc_ru.json.
     magic_path = os.path.join(HERE, 'magic_desc_ru.json')
     magic = {}

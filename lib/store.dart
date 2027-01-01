@@ -353,12 +353,20 @@ class AppStore extends ChangeNotifier {
   void grantQuestRewards(Quest quest, {required String questTitle}) {
     if (quest.rewardsGranted) return;
     _editActive((c) {
-      final characters = [
-        for (final ch in c.characters)
-          quest.rewardXp > 0
-              ? engine.applyXp(ch, quest.rewardXp, questTitle, c.levelMode)
-              : ch,
-      ];
+      final granted = <String, int>{};
+      final characters = <Character>[];
+      for (var i = 0; i < c.characters.length; i++) {
+        final ch = c.characters[i];
+        final share = quest.splitEqual
+            ? engine.partyXpShare(quest.rewardXp, c.characters.length, i)
+            : quest.rewardXp;
+        if (share > 0) {
+          granted[ch.id] = share;
+          characters.add(engine.applyXp(ch, share, questTitle, c.levelMode));
+        } else {
+          characters.add(ch);
+        }
+      }
       final reward = [
         if (quest.rewardXp > 0) '${quest.rewardXp} XP',
         if (quest.rewardGold > 0) '${quest.rewardGold} зм',
@@ -370,7 +378,9 @@ class AppStore extends ChangeNotifier {
         loot: [...c.loot, ...quest.rewardItems],
         quests: [
           for (final q in c.quests)
-            q.id == quest.id ? q.copyWith(rewardsGranted: true) : q,
+            q.id == quest.id
+                ? q.copyWith(rewardsGranted: true, grantedXp: granted)
+                : q,
         ],
         log: [
           ...c.log,
@@ -379,6 +389,54 @@ class AppStore extends ChangeNotifier {
             at: DateTime.now(),
             kind: LogKind.quest,
             text: 'Награды за «$questTitle»: ${reward.isEmpty ? '—' : reward}',
+          ),
+        ],
+      );
+    });
+  }
+
+  /// Откат наград квеста: снимает начисленный опыт, золото и предметы
+  /// именно этой выдачи. Записи журнала персонажей остаются.
+  void revertQuestRewards(Quest quest) {
+    _editActive((c) {
+      final current = c.quests.firstWhere(
+        (q) => q.id == quest.id,
+        orElse: () => quest,
+      );
+      if (!current.rewardsGranted) return c;
+      final characters = [
+        for (final ch in c.characters)
+          if ((current.grantedXp[ch.id] ?? 0) > 0)
+            engine.applyXp(
+              ch,
+              -current.grantedXp[ch.id]!,
+              'Отмена наград: ${current.title}',
+              c.levelMode,
+            )
+          else
+            ch,
+      ];
+      final loot = [...c.loot];
+      for (final item in current.rewardItems) {
+        loot.remove(item);
+      }
+      return c.copyWith(
+        characters: characters,
+        gold: math.max(0, c.gold - current.rewardGold),
+        loot: loot,
+        quests: [
+          for (final q in c.quests)
+            q.id == current.id
+                ? q.copyWith(rewardsGranted: false, grantedXp: const {})
+                : q,
+        ],
+        log: [
+          ...c.log,
+          CampaignLogEntry(
+            id: newId(),
+            at: DateTime.now(),
+            kind: LogKind.quest,
+            text: 'Отмена наград за «${current.title}»',
           ),
         ],
       );

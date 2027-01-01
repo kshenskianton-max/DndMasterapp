@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
 import '../store.dart';
 import '../widgets.dart';
-import 'battle_pages.dart';
+import 'battle_hub.dart';
 import 'campaign_tab.dart';
 import 'library_tab.dart';
 import 'map_tab.dart';
+import 'note_pages.dart';
 
 /// Нижняя навигация из пяти разделов. Состояние разделов сохраняется
 /// при переключении (IndexedStack).
@@ -28,9 +30,9 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           CampaignTab(store: widget.store),
+          NotesPage(store: widget.store),
+          BattleHubTab(store: widget.store),
           MapTab(store: widget.store),
-          EncountersTab(store: widget.store),
-          BattlefieldTab(store: widget.store),
           LibraryTab(store: widget.store),
         ],
       ),
@@ -40,23 +42,23 @@ class _HomeShellState extends State<HomeShell> {
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.auto_stories_outlined),
-            label: tr(context, 'Кампания', 'Campaign'),
+            label: tr(context, EsLabels.navCampaign, 'Campaign'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.map_outlined),
-            label: tr(context, 'Карта', 'Map'),
+            icon: const Icon(Icons.edit_note_outlined),
+            label: tr(context, EsLabels.navNotes, 'Notes'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.casino_outlined),
-            label: tr(context, 'Энкаунтеры', 'Encounters'),
+            label: tr(context, EsLabels.navBattle, 'Battle'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.grid_on),
-            label: tr(context, 'Поле боя', 'Battle'),
+            icon: const Icon(Icons.map_outlined),
+            label: tr(context, EsLabels.navMap, 'Map'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.local_library_outlined),
-            label: tr(context, 'Библиотека', 'Library'),
+            label: tr(context, EsLabels.navLibrary, 'Library'),
           ),
         ],
       ),

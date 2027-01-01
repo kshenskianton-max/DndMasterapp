@@ -104,6 +104,7 @@ class _QuestEditPageState extends State<QuestEditPage> {
   );
   late QuestKind _kind = widget.quest?.kind ?? QuestKind.main;
   late QuestStatus _status = widget.quest?.status ?? QuestStatus.active;
+  late bool _splitEqual = widget.quest?.splitEqual ?? true;
   late List<QuestStep> _steps = [...?widget.quest?.steps];
   late final TextEditingController _rewardXp = TextEditingController(
     text: '${widget.quest?.rewardXp ?? 0}',
@@ -173,12 +174,21 @@ class _QuestEditPageState extends State<QuestEditPage> {
           if (line.trim().isNotEmpty) line.trim(),
       ],
       rewardsGranted: old?.rewardsGranted ?? false,
+      splitEqual: _splitEqual,
+      grantedXp: old?.grantedXp ?? const {},
     );
     widget.store.saveQuest(saved);
     if (grant) {
       widget.store.grantQuestRewards(saved, questTitle: saved.title);
     }
     Navigator.of(context).pop();
+  }
+
+  void _revert() {
+    final old = widget.quest;
+    if (old == null) return;
+    widget.store.revertQuestRewards(old);
+    setState(() {});
   }
 
   Future<void> _delete() async {
@@ -287,6 +297,21 @@ class _QuestEditPageState extends State<QuestEditPage> {
               ),
             ),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _splitEqual,
+            onChanged: (v) => setState(() => _splitEqual = v),
+            title: Text(
+              tr(context, 'Делить опыт поровну', 'Split XP equally'),
+            ),
+            subtitle: Text(
+              tr(
+                context,
+                'Выключено: каждый получает полную сумму',
+                'Off: each character gets the full amount',
+              ),
+            ),
+          ),
           if (widget.quest != null) ...[
             const SizedBox(height: appGap),
             OutlinedButton.icon(
@@ -300,6 +325,14 @@ class _QuestEditPageState extends State<QuestEditPage> {
                     : tr(context, 'Выдать награды', 'Grant rewards'),
               ),
             ),
+            if (widget.quest!.rewardsGranted) ...[
+              const SizedBox(height: appGap),
+              TextButton.icon(
+                onPressed: _revert,
+                icon: const Icon(Icons.undo),
+                label: Text(tr(context, 'Отменить награды', 'Undo rewards')),
+              ),
+            ],
           ],
           SectionTitle(title: tr(context, 'Тип', 'Type')),
           SegmentedButton<QuestKind>(

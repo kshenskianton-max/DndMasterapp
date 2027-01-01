@@ -158,6 +158,8 @@ class Quest {
     this.rewardGold = 0,
     this.rewardItems = const [],
     this.rewardsGranted = false,
+    this.splitEqual = true,
+    this.grantedXp = const {},
   });
 
   factory Quest.fromJson(Map<String, dynamic> json) => Quest(
@@ -176,6 +178,12 @@ class Quest {
         item as String,
     ],
     rewardsGranted: json['rewardsGranted'] as bool? ?? false,
+    splitEqual: json['splitEqual'] as bool? ?? true,
+    grantedXp: {
+      for (final entry
+          in (json['grantedXp'] as Map<String, dynamic>? ?? const {}).entries)
+        entry.key: entry.value as int,
+    },
   );
 
   final String id;
@@ -193,6 +201,12 @@ class Quest {
   final List<String> rewardItems;
   final bool rewardsGranted;
 
+  /// Делить опыт награды поровну между персонажами (по умолчанию да).
+  final bool splitEqual;
+
+  /// Сколько опыта получил каждый персонаж при выдаче (для отката).
+  final Map<String, int> grantedXp;
+
   Quest copyWith({
     String? title,
     String? description,
@@ -205,6 +219,8 @@ class Quest {
     int? rewardGold,
     List<String>? rewardItems,
     bool? rewardsGranted,
+    bool? splitEqual,
+    Map<String, int>? grantedXp,
   }) => Quest(
     id: id,
     title: title ?? this.title,
@@ -218,6 +234,8 @@ class Quest {
     rewardGold: rewardGold ?? this.rewardGold,
     rewardItems: rewardItems ?? this.rewardItems,
     rewardsGranted: rewardsGranted ?? this.rewardsGranted,
+    splitEqual: splitEqual ?? this.splitEqual,
+    grantedXp: grantedXp ?? this.grantedXp,
   );
 
   Map<String, dynamic> toJson() => {
@@ -233,6 +251,8 @@ class Quest {
     'rewardGold': rewardGold,
     'rewardItems': rewardItems,
     'rewardsGranted': rewardsGranted,
+    'splitEqual': splitEqual,
+    'grantedXp': grantedXp,
   };
 }
 

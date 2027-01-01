@@ -78,6 +78,15 @@ XpEntry _entry(int amount, String reason) {
 
 /// Начисление (или списание, если amount < 0) опыта. В режиме XP уровень
 /// пересчитывается автоматически, в режиме этапов — не меняется.
+/// Доля опыта одного персонажа при делении поровну. Остаток делится
+/// по одной единице между первыми персонажами (50 на 4 → 13, 13, 12, 12).
+int partyXpShare(int total, int members, int index) {
+  if (members <= 0 || total <= 0) return 0;
+  final base = total ~/ members;
+  final rest = total % members;
+  return base + (index < rest ? 1 : 0);
+}
+
 Character applyXp(
   Character character,
   int amount,

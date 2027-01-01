@@ -44,9 +44,12 @@ Future<int?> _promptInt(
 
 /// Вкладка «Энкаунтеры»: активный набор существ и инициатива.
 class EncountersTab extends StatelessWidget {
-  const EncountersTab({super.key, required this.store});
+  const EncountersTab({super.key, required this.store, this.embedded = false});
 
   final AppStore store;
+
+  /// Внутри вкладки «Бой»: без своей строки заголовка.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +62,9 @@ class EncountersTab extends StatelessWidget {
   Widget _build(BuildContext context) {
     final campaign = store.activeCampaign;
     return Scaffold(
-      appBar: AppBar(title: Text(tr(context, 'Энкаунтеры', 'Encounters'))),
+      appBar: embedded
+          ? null
+          : AppBar(title: Text(tr(context, 'Энкаунтеры', 'Encounters'))),
       body: campaign == null
           ? EmptyState(
               icon: Icons.casino_outlined,
@@ -358,9 +363,12 @@ class _EncounterBody extends StatelessWidget {
 
 /// Вкладка «Поле боя»: сетка, фишки участников и расстояния.
 class BattlefieldTab extends StatefulWidget {
-  const BattlefieldTab({super.key, required this.store});
+  const BattlefieldTab({super.key, required this.store, this.embedded = false});
 
   final AppStore store;
+
+  /// Внутри вкладки «Бой»: инструменты выводятся строкой над полем.
+  final bool embedded;
 
   @override
   State<BattlefieldTab> createState() => _BattlefieldTabState();
@@ -433,12 +441,33 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
     );
   }
 
+  List<Widget> _toolbar(BuildContext context, BattleState battle) {
+    return [
+      IconButton(
+        tooltip: tr(context, 'Размер поля', 'Grid size'),
+        icon: const Icon(Icons.aspect_ratio),
+        onPressed: () => _editGrid(context, battle),
+      ),
+      IconButton(
+        tooltip: tr(context, 'Фон поля', 'Field background'),
+        icon: const Icon(Icons.image_outlined),
+        onPressed: () => editImage(
+          context,
+          current: battle.backgroundRef,
+          apply: widget.store.setBattleBackground,
+        ),
+      ),
+    ];
+  }
+
   Widget _build(BuildContext context) {
     final campaign = widget.store.activeCampaign;
     final scheme = Theme.of(context).colorScheme;
     if (campaign == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'Поле боя', 'Battlefield'))),
+        appBar: widget.embedded
+            ? null
+            : AppBar(title: Text(tr(context, 'Поле боя', 'Battlefield'))),
         body: EmptyState(
           icon: Icons.grid_on,
           message: tr(
@@ -462,27 +491,15 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
     final selectedNow = selected;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr(context, 'Поле боя', 'Battlefield')),
-        actions: [
-          IconButton(
-            tooltip: tr(context, 'Размер поля', 'Grid size'),
-            icon: const Icon(Icons.aspect_ratio),
-            onPressed: () => _editGrid(context, battle),
-          ),
-          IconButton(
-            tooltip: tr(context, 'Фон поля', 'Field background'),
-            icon: const Icon(Icons.image_outlined),
-            onPressed: () => editImage(
-              context,
-              current: battle.backgroundRef,
-              apply: widget.store.setBattleBackground,
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(tr(context, 'Поле боя', 'Battlefield')),
+              actions: _toolbar(context, battle),
             ),
-          ),
-        ],
-      ),
       body: Column(
         children: [
+          if (widget.embedded) Row(children: _toolbar(context, battle)),
           Padding(
             padding: const EdgeInsets.fromLTRB(appGap, appGap, appGap, 0),
             child: Wrap(

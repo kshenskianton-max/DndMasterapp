@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
@@ -11,6 +9,9 @@ const double _blockH = 110;
 const double _canvasW = 2400;
 const double _canvasH = 1800;
 
+/// Порог прилипания краёв блоков, px.
+const double _snapPx = 8;
+
 PlotBoard _plotOf(AppStore store) =>
     store.activeCampaign?.plot ?? const PlotBoard();
 
@@ -19,7 +20,7 @@ double _clampD(double value, double max) {
   return value > max ? max : value;
 }
 
-/// Сюжетная доска: блоки на холсте, стрелки между ними.
+/// Сюжетная доска: блоки на холсте. Связь — прилипание краями (без линий).
 class PlotBoardPage extends StatefulWidget {
   const PlotBoardPage({super.key, required this.store});
 
@@ -31,8 +32,6 @@ class PlotBoardPage extends StatefulWidget {
 
 class _PlotBoardPageState extends State<PlotBoardPage> {
   final TransformationController _zoom = TransformationController();
-  bool _linkMode = false;
-  String? _linkFrom;
   String? _dragId;
   Offset _dragPos = Offset.zero;
 
@@ -68,40 +67,14 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
           for (final b in plot.blocks) b.id: Offset(b.x, b.y),
         };
         if (_dragId != null) positions[_dragId!] = _dragPos;
-        final scheme = Theme.of(context).colorScheme;
-        final String hint;
-        if (_linkMode) {
-          hint = _linkFrom == null
-              ? tr(
-                  context,
-                  'Связь: нажмите блок, из которого идёт стрелка',
-                  'Link: tap the block the arrow starts from',
-                )
-              : tr(
-                  context,
-                  'Теперь нажмите блок, куда ведёт стрелка',
-                  'Now tap the block the arrow points to',
-                );
-        } else {
-          hint = tr(
-            context,
-            'Перетаскивайте блоки. Нажмите блок, чтобы открыть его.',
-            'Drag blocks. Tap a block to open it.',
-          );
-        }
+        final hint = tr(
+          context,
+          'Перетаскивайте блоки: соседние края прилипают. Нажмите блок, чтобы открыть его.',
+          'Drag blocks: neighbouring edges snap together. Tap a block to open it.',
+        );
         return Scaffold(
           appBar: AppBar(
             title: Text(tr(context, 'Сюжетная доска', 'Plot board')),
-            actions: [
-              IconButton(
-                tooltip: tr(context, 'Режим связей', 'Link mode'),
-                icon: Icon(_linkMode ? Icons.link_off : Icons.link),
-                onPressed: () => setState(() {
-                  _linkMode = !_linkMode;
-                  _linkFrom = null;
-                }),
-              ),
-            ],
           ),
           floatingActionButton: FloatingActionButton.extended(
             icon: const Icon(Icons.add),
@@ -126,26 +99,18 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
                     height: _canvasH,
                     child: Stack(
                       children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _LinksPainter(
-                              links: plot.links,
-                              positions: positions,
-                              color: scheme.primary,
-                            ),
-                          ),
-                        ),
-                        for (final block in plot.blocks)
+                        for (var i = 0; i < plot.blocks.length; i++)
                           Positioned(
-                            left: positions[block.id]!.dx,
-                            top: positions[block.id]!.dy,
+                            left: positions[plot.blocks[i].id]!.dx,
+                            top: positions[plot.blocks[i].id]!.dy,
                             child: _BlockCard(
-                              block: block,
-                              selected: _linkFrom == block.id,
-                              onTap: () => _onBlockTap(block),
-                              onPanStart: () => _startDrag(block),
-                              onPanUpdate: (delta) => _moveDrag(block, delta),
-                              onPanEnd: () => _endDrag(block),
+                              number: i + 1,
+                              block: plot.blocks[i],
+                              onTap: () => _onBlockTap(plot.blocks[i]),
+                              onPanStart: () => _startDrag(plot.blocks[i]),
+                              onPanUpdate: (delta) =>
+                                  _moveDrag(plot.blocks[i], delta),
+                              onPanEnd: () => _endDrag(plot.blocks[i]),
                             ),
                           ),
                       ],
@@ -161,7 +126,6 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
   }
 
   void _startDrag(PlotBlock block) {
-    if (_linkMode) return;
     setState(() {
       _dragId = block.id;
       _dragPos = Offset(block.x, block.y);
@@ -171,56 +135,37 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
   void _moveDrag(PlotBlock block, Offset delta) {
     if (_dragId != block.id) return;
     final scale = _zoom.value.getMaxScaleOnAxis();
+    final raw = Offset(
+      _clampD(_dragPos.dx + delta.dx / scale, _canvasW - _blockW),
+      _clampD(_dragPos.dy + delta.dy / scale, _canvasH - _blockH),
+    );
     setState(() {
-      _dragPos = Offset(
-        _clampD(_dragPos.dx + delta.dx / scale, _canvasW - _blockW),
-        _clampD(_dragPos.dy + delta.dy / scale, _canvasH - _blockH),
-      );
+      _dragPos = _snapped(block.id, raw, _plotOf(widget.store).blocks);
     });
   }
 
   void _endDrag(PlotBlock block) {
     if (_dragId != block.id) return;
     final plot = _plotOf(widget.store);
+    final moved = block.copyWith(x: _dragPos.dx, y: _dragPos.dy);
+    final blocks = [
+      for (final b in plot.blocks) b.id == block.id ? moved : b,
+    ];
     widget.store.savePlot(
       plot.copyWith(
-        blocks: [
-          for (final b in plot.blocks)
-            b.id == block.id ? b.copyWith(x: _dragPos.dx, y: _dragPos.dy) : b,
-        ],
+        blocks: blocks,
+        links: _linksAfterMove(plot, moved, blocks),
       ),
     );
     setState(() => _dragId = null);
   }
 
   void _onBlockTap(PlotBlock block) {
-    if (!_linkMode) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PlotBlockPage(store: widget.store, blockId: block.id),
-        ),
-      );
-      return;
-    }
-    final from = _linkFrom;
-    if (from == null) {
-      setState(() => _linkFrom = block.id);
-      return;
-    }
-    setState(() => _linkFrom = null);
-    if (from == block.id) return;
-    final plot = _plotOf(widget.store);
-    final exists = plot.links.any(
-      (l) => l.fromId == from && l.toId == block.id,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlotBlockPage(store: widget.store, blockId: block.id),
+      ),
     );
-    // Повторный выбор той же пары удаляет стрелку.
-    final links = exists
-        ? [
-            for (final l in plot.links)
-              if (!(l.fromId == from && l.toId == block.id)) l,
-          ]
-        : [...plot.links, PlotLink(id: newId(), fromId: from, toId: block.id)];
-    widget.store.savePlot(plot.copyWith(links: links));
   }
 
   void _addBlock(BuildContext context) {
@@ -242,18 +187,97 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
   }
 }
 
+/// Прилипание: блок встаёт вплотную к соседу, если зазор не больше [_snapPx].
+Offset _snapped(String id, Offset pos, List<PlotBlock> blocks) {
+  var x = pos.dx;
+  var y = pos.dy;
+  double? snapX;
+  double? snapY;
+  var bestX = _snapPx + 1;
+  var bestY = _snapPx + 1;
+  for (final o in blocks) {
+    if (o.id == id) continue;
+    final overlapY = y < o.y + _blockH && y + _blockH > o.y;
+    final overlapX = x < o.x + _blockW && x + _blockW > o.x;
+    if (overlapY) {
+      for (final cand in [o.x - _blockW, o.x + _blockW]) {
+        final d = (x - cand).abs();
+        if (d <= _snapPx && d < bestX) {
+          bestX = d;
+          snapX = cand;
+        }
+      }
+    }
+    if (overlapX) {
+      for (final cand in [o.y - _blockH, o.y + _blockH]) {
+        final d = (y - cand).abs();
+        if (d <= _snapPx && d < bestY) {
+          bestY = d;
+          snapY = cand;
+        }
+      }
+    }
+  }
+  x = snapX ?? x;
+  y = snapY ?? y;
+  return Offset(_clampD(x, _canvasW - _blockW), _clampD(y, _canvasH - _blockH));
+}
+
+/// Касание краями без зазора (с допуском 0.5 px).
+bool _touches(PlotBlock a, PlotBlock b) {
+  final overlapY = a.y < b.y + _blockH && a.y + _blockH > b.y;
+  final overlapX = a.x < b.x + _blockW && a.x + _blockW > b.x;
+  final sideBySide =
+      overlapY &&
+      ((a.x - (b.x + _blockW)).abs() < 0.5 ||
+          (a.x + _blockW - b.x).abs() < 0.5);
+  final stacked =
+      overlapX &&
+      ((a.y - (b.y + _blockH)).abs() < 0.5 ||
+          (a.y + _blockH - b.y).abs() < 0.5);
+  return sideBySide || stacked;
+}
+
+/// Связи переходят к блоку по факту касания: пары, которые больше не
+/// касаются, убираются; новые касания получают связь.
+List<PlotLink> _linksAfterMove(
+  PlotBoard plot,
+  PlotBlock moved,
+  List<PlotBlock> blocks,
+) {
+  final result = [
+    for (final l in plot.links)
+      if (l.fromId != moved.id && l.toId != moved.id) l,
+  ];
+  for (final o in blocks) {
+    if (o.id == moved.id || !_touches(moved, o)) continue;
+    final existing = [
+      for (final l in plot.links)
+        if ((l.fromId == moved.id && l.toId == o.id) ||
+            (l.toId == moved.id && l.fromId == o.id))
+          l,
+    ];
+    result.add(
+      existing.isNotEmpty
+          ? existing.first
+          : PlotLink(id: newId(), fromId: moved.id, toId: o.id),
+    );
+  }
+  return result;
+}
+
 class _BlockCard extends StatelessWidget {
   const _BlockCard({
+    required this.number,
     required this.block,
-    required this.selected,
     required this.onTap,
     required this.onPanStart,
     required this.onPanUpdate,
     required this.onPanEnd,
   });
 
+  final int number;
   final PlotBlock block;
-  final bool selected;
   final VoidCallback onTap;
   final VoidCallback onPanStart;
   final void Function(Offset delta) onPanUpdate;
@@ -275,19 +299,33 @@ class _BlockCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-            width: selected ? 2 : 1,
-          ),
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              block.title.isEmpty ? '—' : block.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.titleSmall,
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 11,
+                  backgroundColor: scheme.primary,
+                  child: Text(
+                    '$number',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: scheme.onPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    block.title.isEmpty ? '—' : block.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 4),
             Expanded(
@@ -305,71 +343,6 @@ class _BlockCard extends StatelessWidget {
   }
 }
 
-/// Стрелки между блоками: от края одного блока к краю другого.
-class _LinksPainter extends CustomPainter {
-  _LinksPainter({
-    required this.links,
-    required this.positions,
-    required this.color,
-  });
-
-  final List<PlotLink> links;
-  final Map<String, Offset> positions;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = color
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-    final fill = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    const center = Offset(_blockW / 2, _blockH / 2);
-    for (final link in links) {
-      final a = positions[link.fromId];
-      final b = positions[link.toId];
-      if (a == null || b == null) continue;
-      final ca = a + center;
-      final cb = b + center;
-      final delta = cb - ca;
-      final length = delta.distance;
-      if (length == 0) continue;
-      final unit = delta / length;
-      final edge = _edgeDistance(unit);
-      final start = ca + unit * edge;
-      final end = cb - unit * edge;
-      canvas.drawLine(start, end, line);
-      final perp = Offset(-unit.dy, unit.dx);
-      final base = end - unit * 12;
-      final head = Path()
-        ..moveTo(end.dx, end.dy)
-        ..lineTo(base.dx + perp.dx * 6, base.dy + perp.dy * 6)
-        ..lineTo(base.dx - perp.dx * 6, base.dy - perp.dy * 6)
-        ..close();
-      canvas.drawPath(head, fill);
-    }
-  }
-
-  double _edgeDistance(Offset unit) {
-    const hw = _blockW / 2;
-    const hh = _blockH / 2;
-    final ux = unit.dx.abs();
-    final uy = unit.dy.abs();
-    final tx = ux < 1e-9 ? double.infinity : hw / ux;
-    final ty = uy < 1e-9 ? double.infinity : hh / uy;
-    return math.min(tx, ty) + 4;
-  }
-
-  @override
-  bool shouldRepaint(covariant _LinksPainter oldDelegate) =>
-      oldDelegate.links != links ||
-      oldDelegate.positions != positions ||
-      oldDelegate.color != color;
-}
-
-/// Редактирование блока сюжетной доски.
 class PlotBlockPage extends StatefulWidget {
   const PlotBlockPage({super.key, required this.store, required this.blockId});
 

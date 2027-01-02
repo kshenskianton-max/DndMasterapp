@@ -41,7 +41,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Опыт делится поровну между персонажами'), findsOneWidget);
+    expect(find.text('XP is split evenly between characters'), findsOneWidget);
 
     // Золото 0: «−1» и «−10» неактивны.
     final minus1 = find.widgetWithText(OutlinedButton, '-1');
@@ -55,11 +55,11 @@ void main() {
     expect(tester.widget<OutlinedButton>(minus1).onPressed, isNull);
 
     await tester.tap(
-      find.widgetWithText(SwitchListTile, 'Делить опыт поровну'),
+      find.widgetWithText(SwitchListTile, 'Split XP equally'),
     );
     await tester.pump();
     expect(
-      find.text('Выключено: каждый получает полную сумму'),
+      find.text('Off: each character gets the full amount'),
       findsOneWidget,
     );
   });

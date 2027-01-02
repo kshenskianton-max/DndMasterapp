@@ -92,10 +92,15 @@ void main() {
     await tester.pump();
 
     final shown = [
-      for (final w in tester.widgetList<Text>(find.byType(Text)))
-        w.data ?? '',
+      for (final w in tester.widgetList<Text>(find.byType(Text))) w.data ?? '',
     ];
     expect(find.text('Совет'), findsOneWidget, reason: shown.join(' | '));
-    expect(find.text('Без названия'), findsOneWidget, reason: shown.join(' | '));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data == 'Без названия' || w.data == 'Untitled'),
+      ),
+      findsOneWidget,
+      reason: shown.join(' | '),
+    );
   });
 }

@@ -589,16 +589,6 @@ class _BoardPreview extends StatelessWidget {
                                 width: 180 * scale,
                                 height: 110 * scale,
                                 padding: const EdgeInsets.fromLTRB(6, 4, 4, 2),
-                                child: Text(
-                                  b.title.isEmpty
-                                      ? tr(context, 'Без названия', 'Untitled')
-                                      : b.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
                                 decoration: BoxDecoration(
                                   color: scheme.surfaceContainerHigh,
                                   borderRadius: BorderRadius.circular(4),
@@ -608,6 +598,16 @@ class _BoardPreview extends StatelessWidget {
                                           .labelPalette[b.color.clamp(0, 5)],
                                       width: 3,
                                     ),
+                                  ),
+                                ),
+                                child: Text(
+                                  b.title.isEmpty
+                                      ? tr(context, 'Без названия', 'Untitled')
+                                      : b.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurface,
                                   ),
                                 ),
                               ),

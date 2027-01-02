@@ -54,7 +54,9 @@ void main() {
     await tester.pump();
     expect(tester.widget<OutlinedButton>(minus1).onPressed, isNull);
 
-    await tester.tap(find.widgetWithText(SwitchListTile, 'Делить опыт поровну'));
+    await tester.tap(
+      find.widgetWithText(SwitchListTile, 'Делить опыт поровну'),
+    );
     await tester.pump();
     expect(
       find.text('Выключено: каждый получает полную сумму'),

@@ -483,6 +483,50 @@ class MapLocation {
   };
 }
 
+/// Позиция казны: ссылка на каталог (английское название SRD как ключ)
+/// и количество. Общая для группы, без привязки к персонажам.
+class TreasuryItem {
+  const TreasuryItem({required this.ref, this.quantity = 1});
+
+  factory TreasuryItem.fromJson(Map<String, dynamic> json) => TreasuryItem(
+    ref: json['ref'] as String,
+    quantity: json['quantity'] as int? ?? 1,
+  );
+
+  final String ref;
+  final int quantity;
+
+  TreasuryItem copyWith({int? quantity}) =>
+      TreasuryItem(ref: ref, quantity: quantity ?? this.quantity);
+
+  Map<String, dynamic> toJson() => {'ref': ref, 'quantity': quantity};
+}
+
+/// Слияние позиций по ссылке. Порядок первого появления сохраняется,
+/// нулевые и отрицательные количества отбрасываются.
+List<TreasuryItem> mergeTreasury(Iterable<TreasuryItem> items) {
+  final totals = <String, int>{};
+  for (final t in items) {
+    totals[t.ref] = (totals[t.ref] ?? 0) + t.quantity;
+  }
+  return [
+    for (final e in totals.entries)
+      if (e.value > 0) TreasuryItem(ref: e.key, quantity: e.value),
+  ];
+}
+
+/// Казна из JSON. Старый формат (`loot` — список строк) мигрирует
+/// слиянием одинаковых названий.
+List<TreasuryItem> _readTreasury(Map<String, dynamic> json) {
+  if (json['treasury'] != null) {
+    return _readList(json['treasury'], TreasuryItem.fromJson);
+  }
+  return mergeTreasury([
+    for (final name in json['loot'] as List<dynamic>? ?? const [])
+      TreasuryItem(ref: name as String),
+  ]);
+}
+
 class Campaign {
   const Campaign({
     required this.id,
@@ -497,7 +541,7 @@ class Campaign {
     this.plot = const PlotBoard(),
     this.templates = const [],
     this.gold = 0,
-    this.loot = const [],
+    this.treasury = const [],
     this.log = const [],
     this.battle = const BattleState(),
     this.locations = const [],
@@ -520,10 +564,7 @@ class Campaign {
         : PlotBoard.fromJson(json['plot'] as Map<String, dynamic>),
     templates: _readList(json['templates'], EncounterTemplate.fromJson),
     gold: json['gold'] as int? ?? 0,
-    loot: [
-      for (final item in json['loot'] as List<dynamic>? ?? const [])
-        item as String,
-    ],
+    treasury: _readTreasury(json),
     log: _readList(json['log'], CampaignLogEntry.fromJson),
     battle: json['battle'] == null
         ? const BattleState()
@@ -545,7 +586,7 @@ class Campaign {
 
   /// Казна группы: золото и предметы, которые можно выдать персонажам.
   final int gold;
-  final List<String> loot;
+  final List<TreasuryItem> treasury;
 
   /// История кампании: события, бои, добыча, квесты, опыт.
   final List<CampaignLogEntry> log;
@@ -567,7 +608,7 @@ class Campaign {
     PlotBoard? plot,
     List<EncounterTemplate>? templates,
     int? gold,
-    List<String>? loot,
+    List<TreasuryItem>? treasury,
     List<CampaignLogEntry>? log,
     BattleState? battle,
     List<MapLocation>? locations,
@@ -584,7 +625,7 @@ class Campaign {
     plot: plot ?? this.plot,
     templates: templates ?? this.templates,
     gold: gold ?? this.gold,
-    loot: loot ?? this.loot,
+    treasury: treasury ?? this.treasury,
     log: log ?? this.log,
     battle: battle ?? this.battle,
     locations: locations ?? this.locations,
@@ -603,7 +644,7 @@ class Campaign {
     'plot': plot.toJson(),
     'templates': [for (final t in templates) t.toJson()],
     'gold': gold,
-    'loot': loot,
+    'treasury': [for (final t in treasury) t.toJson()],
     'log': [for (final entry in log) entry.toJson()],
     'battle': battle.toJson(),
     'locations': [for (final l in locations) l.toJson()],

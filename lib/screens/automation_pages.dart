@@ -9,6 +9,7 @@ import '../items.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
+import 'treasury_section.dart';
 
 /// Таблица случайных событий: пары русского и английского текста.
 const List<(String, String)> randomEvents = [
@@ -404,7 +405,7 @@ class CampaignLogPage extends StatelessWidget {
     final entries = campaign.log.reversed.toList();
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(context, 'Журнал и казна', 'Log and treasury')),
+        title: Text(tr(context, 'Казна', 'Treasury')),
         actions: [
           IconButton(
             tooltip: tr(context, 'Добавить запись', 'Add entry'),
@@ -425,62 +426,7 @@ class CampaignLogPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [
-          SectionTitle(title: tr(context, 'Казна', 'Treasury')),
-          AppCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tr(
-                      context,
-                      'Золото: ${campaign.gold} зм',
-                      'Gold: ${campaign.gold} gp',
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: campaign.gold <= 0
-                      ? null
-                      : () async {
-                          final text = await promptText(
-                            context,
-                            title: tr(
-                              context,
-                              'Потратить золото',
-                              'Spend gold',
-                            ),
-                            label: tr(context, 'Сумма', 'Amount'),
-                          );
-                          final amount = int.tryParse(text ?? '');
-                          if (amount == null || amount <= 0) return;
-                          store.spendGold(amount);
-                        },
-                  child: Text(tr(context, 'Потратить', 'Spend')),
-                ),
-              ],
-            ),
-          ),
-          if (campaign.loot.isEmpty)
-            HintText(
-              tr(context, 'Предметов в казне нет', 'No items in treasury'),
-            ),
-          for (var i = 0; i < campaign.loot.length; i++)
-            AppCard(
-              child: Row(
-                children: [
-                  Expanded(child: Text(campaign.loot[i])),
-                  IconButton(
-                    tooltip: tr(
-                      context,
-                      'Убрать из казны',
-                      'Remove from treasury',
-                    ),
-                    icon: const Icon(Icons.close),
-                    onPressed: () => store.removeLoot(i),
-                  ),
-                ],
-              ),
-            ),
+          TreasurySection(store: store),
           SectionTitle(title: tr(context, 'История', 'History')),
           if (entries.isEmpty)
             HintText(tr(context, 'Записей пока нет', 'No entries yet')),

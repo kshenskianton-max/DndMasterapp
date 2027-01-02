@@ -1,0 +1,355 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+
+import '../items.dart';
+import '../models.dart';
+import '../store.dart';
+import '../widgets.dart';
+
+/// Группы казны: фиксированная таксономия, отображение по категории каталога.
+enum TreasuryGroup { potions, scrolls, magic, weapons, armor, other }
+
+TreasuryGroup treasuryGroupOf(SrdItem? item) {
+  if (item == null) return TreasuryGroup.other;
+  return switch (item.category) {
+    'potion' => TreasuryGroup.potions,
+    'scroll' => TreasuryGroup.scrolls,
+    'wondrous-items' || 'ring' || 'rod' || 'staff' || 'wand' =>
+      TreasuryGroup.magic,
+    'weapon' || 'ammunition' => TreasuryGroup.weapons,
+    'armor' => TreasuryGroup.armor,
+    _ => TreasuryGroup.other,
+  };
+}
+
+String _groupLabel(BuildContext context, TreasuryGroup group) =>
+    switch (group) {
+      TreasuryGroup.potions => tr(context, 'Зелья', 'Potions'),
+      TreasuryGroup.scrolls => tr(context, 'Свитки', 'Scrolls'),
+      TreasuryGroup.magic => tr(
+        context,
+        'Магические предметы',
+        'Magic items',
+      ),
+      TreasuryGroup.weapons => tr(context, 'Оружие', 'Weapons'),
+      TreasuryGroup.armor => tr(context, 'Доспехи и щиты', 'Armor and shields'),
+      TreasuryGroup.other => tr(context, 'Прочее', 'Other'),
+    };
+
+/// Казна группы: золото с шагами ±1/±10 и точным вводом, предметы по группам
+/// с количествами и удалением (с отменой).
+class TreasurySection extends StatefulWidget {
+  const TreasurySection({super.key, required this.store});
+
+  final AppStore store;
+
+  @override
+  State<TreasurySection> createState() => _TreasurySectionState();
+}
+
+class _TreasurySectionState extends State<TreasurySection> {
+  late final Future<List<SrdItem>> _catalog = loadItems(rootBundle);
+  String _segment = 'all';
+  final Set<TreasuryGroup> _collapsed = {};
+
+  void _snack(String text, {String? undoLabel, VoidCallback? onUndo}) {
+    final messenger = ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 5),
+        content: Text(text),
+        action: undoLabel == null || onUndo == null
+            ? null
+            : SnackBarAction(label: undoLabel, onPressed: onUndo),
+      ),
+    );
+  }
+
+  void _adjustGold(int delta) {
+    if (widget.store.adjustGold(delta)) return;
+    final gold = widget.store.activeCampaign?.gold ?? 0;
+    _snack(
+      tr(context, 'Недостаточно золота: доступно $gold зм', 'Not enough gold: $gold gp available'),
+    );
+  }
+
+  Future<void> _typeGoldChange() async {
+    final text = await promptText(
+      context,
+      title: tr(context, 'Изменить золото', 'Change gold'),
+      label: tr(
+        context,
+        'Сумма: + получить, − потратить',
+        'Amount: + receive, − spend',
+      ),
+    );
+    final amount = int.tryParse((text ?? '').trim());
+    if (amount == null || amount == 0) return;
+    _adjustGold(amount);
+  }
+
+  void _removeAll(TreasuryItem item, String name) {
+    widget.store.setTreasuryQuantity(item.ref, 0);
+    _snack(
+      tr(context, '$name убран из казны', '$name removed from treasury'),
+      undoLabel: tr(context, 'Отменить', 'Undo'),
+      onUndo: () => widget.store.setTreasuryQuantity(item.ref, item.quantity),
+    );
+  }
+
+  void _stepDown(TreasuryItem item, String name) {
+    final next = item.quantity - 1;
+    widget.store.setTreasuryQuantity(item.ref, next);
+    if (next > 0) return;
+    _snack(
+      tr(context, '$name убран из казны', '$name removed from treasury'),
+      undoLabel: tr(context, 'Отменить', 'Undo'),
+      onUndo: () => widget.store.setTreasuryQuantity(item.ref, 1),
+    );
+  }
+
+  Future<void> _showDetails(SrdItem? item, TreasuryItem entry) async {
+    final name = item?.nameRu ?? entry.ref;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(name),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HintText(entry.ref),
+              const SizedBox(height: 8),
+              Text(_groupLabel(context, treasuryGroupOf(item))),
+              const SizedBox(height: 8),
+              if (item == null)
+                Text(tr(context, 'Нет в каталоге', 'Not in catalog'))
+              else if ((item.descRu ?? const []).isEmpty)
+                Text(
+                  tr(context, 'Описание уточняется', 'Description pending'),
+                )
+              else
+                for (final line in item.descRu!) Text(line),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(tr(context, 'Закрыть', 'Close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final campaign = widget.store.activeCampaign;
+        if (campaign == null) return const SizedBox.shrink();
+        return FutureBuilder<List<SrdItem>>(
+          future: _catalog,
+          builder: (context, snapshot) {
+            final byName = {
+              for (final item in snapshot.data ?? const <SrdItem>[])
+                item.name: item,
+            };
+            return _body(context, campaign, byName);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    Campaign campaign,
+    Map<String, SrdItem> byName,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
+    final all = campaign.treasury;
+    final totalPieces = all.fold<int>(0, (sum, t) => sum + t.quantity);
+    final potions = all
+        .where((t) => treasuryGroupOf(byName[t.ref]) == TreasuryGroup.potions)
+        .length;
+    final scrolls = all
+        .where((t) => treasuryGroupOf(byName[t.ref]) == TreasuryGroup.scrolls)
+        .length;
+    final visible = [
+      for (final t in all)
+        if (_segment == 'all' ||
+            (_segment == 'potions' &&
+                treasuryGroupOf(byName[t.ref]) == TreasuryGroup.potions) ||
+            (_segment == 'scrolls' &&
+                treasuryGroupOf(byName[t.ref]) == TreasuryGroup.scrolls))
+          t,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(title: tr(context, 'Золото', 'Gold')),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: _typeGoldChange,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    tr(
+                      context,
+                      'Золото: ${campaign.gold} зм',
+                      'Gold: ${campaign.gold} gp',
+                    ),
+                    style: textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final step in const [-10, -1, 1, 10])
+                    Expanded(
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () => _adjustGold(step),
+                        child: Text(step > 0 ? '+$step' : '$step'),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        SectionTitle(
+          title: tr(context, 'Предметы', 'Items'),
+          actions: [
+            HintText(
+              tr(context, 'Всего: $totalPieces шт.', 'Total: $totalPieces pcs'),
+            ),
+          ],
+        ),
+        SegmentedButton<String>(
+          segments: [
+            ButtonSegment(
+              value: 'all',
+              label: Text(tr(context, 'Все · ${all.length}', 'All · ${all.length}')),
+            ),
+            ButtonSegment(
+              value: 'potions',
+              label: Text(tr(context, 'Зелья · $potions', 'Potions · $potions')),
+            ),
+            ButtonSegment(
+              value: 'scrolls',
+              label: Text(tr(context, 'Свитки · $scrolls', 'Scrolls · $scrolls')),
+            ),
+          ],
+          selected: {_segment},
+          onSelectionChanged: (s) => setState(() => _segment = s.first),
+        ),
+        const SizedBox(height: appGap),
+        if (visible.isEmpty)
+          HintText(tr(context, 'Предметов нет', 'No items')),
+        for (final group in TreasuryGroup.values)
+          ..._groupRows(context, group, visible, byName),
+      ],
+    );
+  }
+
+  List<Widget> _groupRows(
+    BuildContext context,
+    TreasuryGroup group,
+    List<TreasuryItem> visible,
+    Map<String, SrdItem> byName,
+  ) {
+    final items = [
+      for (final t in visible)
+        if (treasuryGroupOf(byName[t.ref]) == group) t,
+    ]..sort((a, b) => _displayName(a, byName).compareTo(_displayName(b, byName)));
+    if (items.isEmpty) return const [];
+    final collapsed = _collapsed.contains(group);
+    final count = items.fold<int>(0, (sum, t) => sum + t.quantity);
+    return [
+      InkWell(
+        onTap: () => setState(() {
+          if (collapsed) {
+            _collapsed.remove(group);
+          } else {
+            _collapsed.add(group);
+          }
+        }),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            '${_groupLabel(context, group)} · $count',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+      ),
+      if (!collapsed)
+        for (final item in items) _itemRow(context, item, byName),
+    ];
+  }
+
+  String _displayName(TreasuryItem t, Map<String, SrdItem> byName) =>
+      byName[t.ref]?.nameRu ?? t.ref;
+
+  Widget _itemRow(
+    BuildContext context,
+    TreasuryItem item,
+    Map<String, SrdItem> byName,
+  ) {
+    final catalog = byName[item.ref];
+    final name = _displayName(item, byName);
+    final textTheme = Theme.of(context).textTheme;
+    return AppCard(
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: () => _showDetails(catalog, item),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: textTheme.titleSmall),
+                  HintText(
+                    catalog == null
+                        ? tr(context, 'Нет в каталоге', 'Not in catalog')
+                        : _groupLabel(context, treasuryGroupOf(catalog)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: tr(context, 'Уменьшить', 'Decrease'),
+            icon: const Icon(Icons.remove),
+            onPressed: () => _stepDown(item, name),
+          ),
+          Text('${item.quantity}'),
+          IconButton(
+            tooltip: tr(context, 'Увеличить', 'Increase'),
+            icon: const Icon(Icons.add),
+            onPressed: () => widget.store.setTreasuryQuantity(
+              item.ref,
+              item.quantity + 1,
+            ),
+          ),
+          IconButton(
+            tooltip: tr(context, 'Удалить весь запас', 'Remove all'),
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => _removeAll(item, name),
+          ),
+        ],
+      ),
+    );
+  }
+}

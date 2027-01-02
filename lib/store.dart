@@ -326,27 +326,52 @@ class AppStore extends ChangeNotifier {
     );
   }
 
+  /// Пополнение казны: золото и предметы (по английскому ключу каталога)
+  /// сливаются с уже лежащими позициями.
   void addToTreasury({int gold = 0, List<String> items = const []}) {
     _editActive(
-      (c) => c.copyWith(gold: c.gold + gold, loot: [...c.loot, ...items]),
-    );
-  }
-
-  void spendGold(int amount) {
-    _editActive(
-      (c) => c.copyWith(gold: (c.gold - amount).clamp(0, 1 << 31).toInt()),
-    );
-  }
-
-  void removeLoot(int index) {
-    _editActive(
       (c) => c.copyWith(
-        loot: [
-          for (var i = 0; i < c.loot.length; i++)
-            if (i != index) c.loot[i],
-        ],
+        gold: c.gold + gold,
+        treasury: mergeTreasury([
+          ...c.treasury,
+          for (final item in items) TreasuryItem(ref: item),
+        ]),
       ),
     );
+  }
+
+  /// Меняет золото на [delta]. Баланс не уходит в минус: при нехватке
+  /// ничего не меняется и возвращается false.
+  bool adjustGold(int delta) {
+    final campaign = activeCampaign;
+    if (campaign == null) return false;
+    if (campaign.gold + delta < 0) return false;
+    _editActive((c) => c.copyWith(gold: c.gold + delta));
+    return true;
+  }
+
+  /// Задаёт количество позиции казны; 0 убирает её целиком.
+  void setTreasuryQuantity(String ref, int quantity) {
+    _editActive(
+      (c) => c.copyWith(
+        treasury: mergeTreasury([
+          for (final t in c.treasury)
+            if (t.ref != ref) t,
+          if (quantity > 0) TreasuryItem(ref: ref, quantity: quantity),
+        ]),
+      ),
+    );
+  }
+
+  /// Количество позиции в казне (0, если её нет).
+  int treasuryQuantity(String ref) {
+    final campaign = activeCampaign;
+    if (campaign == null) return 0;
+    return campaign.treasury
+            .where((t) => t.ref == ref)
+            .firstOrNull
+            ?.quantity ??
+        0;
   }
 
   /// Отметка этапа: «выполнить» начисляет опыт этапа и пишет журнал,
@@ -452,7 +477,10 @@ class AppStore extends ChangeNotifier {
       return c.copyWith(
         characters: characters,
         gold: c.gold + quest.rewardGold,
-        loot: [...c.loot, ...quest.rewardItems],
+        treasury: mergeTreasury([
+          ...c.treasury,
+          for (final item in quest.rewardItems) TreasuryItem(ref: item),
+        ]),
         quests: [
           for (final q in c.quests)
             q.id == quest.id
@@ -493,14 +521,21 @@ class AppStore extends ChangeNotifier {
           else
             ch,
       ];
-      final loot = [...c.loot];
+      final treasury = [...c.treasury];
       for (final item in current.rewardItems) {
-        loot.remove(item);
+        final index = treasury.indexWhere((t) => t.ref == item);
+        if (index < 0) continue;
+        final t = treasury[index];
+        if (t.quantity > 1) {
+          treasury[index] = t.copyWith(quantity: t.quantity - 1);
+        } else {
+          treasury.removeAt(index);
+        }
       }
       return c.copyWith(
         characters: characters,
         gold: math.max(0, c.gold - current.rewardGold),
-        loot: loot,
+        treasury: treasury,
         quests: [
           for (final q in c.quests)
             q.id == current.id

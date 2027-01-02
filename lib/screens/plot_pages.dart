@@ -214,7 +214,14 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
   void _endDrag(PlotBlock block) {
     if (_dragId != block.id) return;
     final plot = _plotOf(widget.store);
-    final moved = block.copyWith(x: _dragPos.dx, y: _dragPos.dy);
+    // Берём актуальную копию из хранилища: снимок из сборки экрана мог устареть
+    // и затереть название и описание, изменённые в меню блока.
+    final current = plot.blocks.where((b) => b.id == block.id).firstOrNull;
+    if (current == null) {
+      setState(() => _dragId = null);
+      return;
+    }
+    final moved = current.copyWith(x: _dragPos.dx, y: _dragPos.dy);
     final blocks = [for (final b in plot.blocks) b.id == block.id ? moved : b];
     widget.store.savePlot(
       plot.copyWith(

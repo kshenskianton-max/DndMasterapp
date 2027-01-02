@@ -562,8 +562,8 @@ class _BoardPreview extends StatelessWidget {
                       style: textTheme.bodySmall,
                     ),
                   )
-                : LayoutBuilder(
-                    builder: (context, box) {
+                : Builder(
+                    builder: (context) {
                       var minX = double.infinity;
                       var minY = double.infinity;
                       var maxX = -double.infinity;
@@ -575,7 +575,8 @@ class _BoardPreview extends StatelessWidget {
                         maxY = b.y + 110 > maxY ? b.y + 110 : maxY;
                       }
                       final scale = [
-                        box.maxWidth / (maxX - minX),
+                        // Ширина превью: экран 360 минус поля карточек.
+                        300 / (maxX - minX),
                         120 / (maxY - minY),
                       ].reduce((a, b) => a < b ? a : b);
                       return Stack(

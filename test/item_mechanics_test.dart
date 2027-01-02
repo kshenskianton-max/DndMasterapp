@@ -19,18 +19,15 @@ void main() {
     expect(thunder.effectRu, 'Сопротивление урону громом на 1 час.');
 
     // Записи без механики остаются без полей.
-    expect(byId['philter-of-love']!.effectRu, isNull);
+    expect(byId['club']!.effectRu, isNull);
   });
 
-  test(
-    'все зелья и свитки каталога имеют эффект (SRD 5.1)',
-    () async {
-      final items = await loadItems(rootBundle);
-      for (final item in items.where(
-        (i) => i.category == 'potion' || i.category == 'scroll',
-      )) {
-        expect(item.effectRu, isNotNull, reason: item.id);
-      }
-    },
-  );
+  test('все зелья и свитки каталога имеют эффект (SRD 5.1)', () async {
+    final items = await loadItems(rootBundle);
+    for (final item in items.where(
+      (i) => i.category == 'potion' || i.category == 'scroll',
+    )) {
+      expect(item.effectRu, isNotNull, reason: item.id);
+    }
+  });
 }

@@ -5,6 +5,7 @@ import '../items.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
+import 'item_picker.dart';
 
 /// Группы казны: фиксированная таксономия, отображение по категории каталога.
 enum TreasuryGroup { potions, scrolls, magic, weapons, armor, other }
@@ -25,7 +26,7 @@ TreasuryGroup treasuryGroupOf(SrdItem? item) {
   };
 }
 
-String _groupLabel(BuildContext context, TreasuryGroup group) =>
+String treasuryGroupLabel(BuildContext context, TreasuryGroup group) =>
     switch (group) {
       TreasuryGroup.potions => tr(context, 'Зелья', 'Potions'),
       TreasuryGroup.scrolls => tr(context, 'Свитки', 'Scrolls'),
@@ -50,6 +51,43 @@ class _TreasurySectionState extends State<TreasurySection> {
   late final Future<List<SrdItem>> _catalog = loadItems(rootBundle);
   String _segment = 'all';
   final Set<TreasuryGroup> _collapsed = {};
+
+  /// Добавляет выбранные в каталоге предметы. Существующая позиция
+  /// (по id каталога или по старому английскому названию) получает
+  /// прибавку количества, дубль строки не создаётся.
+  Future<void> _addFromCatalog(
+    Campaign campaign,
+    Map<String, SrdItem> byName,
+  ) async {
+    final picked = await showCatalogPicker(
+      context,
+      items: byName.values.toSet().toList(),
+      confirmLabel: tr(context, 'Добавить в казну', 'Add to treasury'),
+    );
+    if (picked == null || picked.isEmpty || !mounted) return;
+    for (final entry in picked.entries) {
+      final item = entry.key;
+      TreasuryItem? existing;
+      for (final t in campaign.treasury) {
+        if (t.ref == item.id || t.ref == item.name) {
+          existing = t;
+          break;
+        }
+      }
+      final ref = existing?.ref ?? item.id;
+      widget.store.setTreasuryQuantity(
+        ref,
+        (existing?.quantity ?? 0) + entry.value,
+      );
+    }
+    _snack(
+      tr(
+        context,
+        'В казну добавлено: ${picked.values.fold<int>(0, (s, v) => s + v)} шт.',
+        'Added to treasury: ${picked.values.fold<int>(0, (s, v) => s + v)} pcs',
+      ),
+    );
+  }
 
   void _snack(String text, {String? undoLabel, VoidCallback? onUndo}) {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
@@ -186,7 +224,7 @@ class _TreasurySectionState extends State<TreasurySection> {
             children: [
               HintText(entry.ref),
               const SizedBox(height: 8),
-              Text(_groupLabel(context, treasuryGroupOf(item))),
+              Text(treasuryGroupLabel(context, treasuryGroupOf(item))),
               const SizedBox(height: 8),
               if (item == null)
                 Text(tr(context, 'Нет в каталоге', 'Not in catalog'))
@@ -217,9 +255,13 @@ class _TreasurySectionState extends State<TreasurySection> {
         return FutureBuilder<List<SrdItem>>(
           future: _catalog,
           builder: (context, snapshot) {
-            final byName = {
-              for (final item in snapshot.data ?? const <SrdItem>[])
+            // Ключи: id каталога (новые записи) и английское название
+            // (записи старого формата), чтобы оба находились.
+            final byName = <String, SrdItem>{
+              for (final item in snapshot.data ?? const <SrdItem>[]) ...{
+                item.id: item,
                 item.name: item,
+              },
             };
             return _body(context, campaign, byName);
           },
@@ -324,6 +366,18 @@ class _TreasurySectionState extends State<TreasurySection> {
           onSelectionChanged: (s) => setState(() => _segment = s.first),
         ),
         const SizedBox(height: appGap),
+        OutlinedButton.icon(
+          onPressed: () => _addFromCatalog(campaign, byName),
+          icon: const Icon(Icons.add),
+          label: Text(
+            tr(
+              context,
+              'Добавить предмет из каталога',
+              'Add item from catalog',
+            ),
+          ),
+        ),
+        const SizedBox(height: appGap),
         if (visible.isEmpty) HintText(tr(context, 'Предметов нет', 'No items')),
         for (final group in TreasuryGroup.values)
           ..._groupRows(context, group, visible, byName),
@@ -361,7 +415,7 @@ class _TreasurySectionState extends State<TreasurySection> {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(
-            '${_groupLabel(context, group)} · $count',
+            '${treasuryGroupLabel(context, group)} · $count',
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
@@ -395,7 +449,7 @@ class _TreasurySectionState extends State<TreasurySection> {
                   HintText(
                     catalog == null
                         ? tr(context, 'Нет в каталоге', 'Not in catalog')
-                        : _groupLabel(context, treasuryGroupOf(catalog)),
+                        : treasuryGroupLabel(context, treasuryGroupOf(catalog)),
                   ),
                 ],
               ),

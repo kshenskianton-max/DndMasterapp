@@ -1,11 +1,14 @@
 import 'dart:math' show max;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../engine.dart';
+import '../items.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
+import 'item_picker.dart';
 
 /// Квесты: группы по статусу, карточка с этапами и наградами.
 class QuestsPage extends StatelessWidget {
@@ -366,9 +369,35 @@ class _QuestEditPageState extends State<QuestEditPage> {
   late final TextEditingController _rewardGold = TextEditingController(
     text: '${widget.quest?.rewardGold ?? 0}',
   );
-  late final TextEditingController _rewardItems = TextEditingController(
-    text: (widget.quest?.rewardItems ?? const []).join('\n'),
+  // Предметы награды: ключ — id каталога (или старое название), значение — количество.
+  late final Map<String, int> _items = _countRefs(
+    widget.quest?.rewardItems ?? const <String>[],
   );
+  late final Future<List<SrdItem>> _catalog = loadItems(rootBundle);
+  List<SrdItem> _catalogList = const [];
+  Map<String, SrdItem> _byKey = const {};
+
+  static Map<String, int> _countRefs(List<String> refs) {
+    final counts = <String, int>{};
+    for (final ref in refs) {
+      counts[ref] = (counts[ref] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _catalog.then((items) {
+      if (!mounted) return;
+      setState(() {
+        _catalogList = items;
+        _byKey = {
+          for (final item in items) ...{item.id: item, item.name: item},
+        };
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -377,7 +406,6 @@ class _QuestEditPageState extends State<QuestEditPage> {
     _location.dispose();
     _rewardXp.dispose();
     _rewardGold.dispose();
-    _rewardItems.dispose();
     super.dispose();
   }
 
@@ -415,16 +443,78 @@ class _QuestEditPageState extends State<QuestEditPage> {
 
   int get _xpValue => max(0, int.tryParse(_rewardXp.text.trim()) ?? 0);
 
-  bool get _canGrant =>
-      _goldValue > 0 ||
-      _xpValue > 0 ||
-      _rewardItems.text.split('\n').any((l) => l.trim().isNotEmpty);
+  bool get _canGrant => _goldValue > 0 || _xpValue > 0 || _items.isNotEmpty;
 
   List<String> _rewardPreview(BuildContext context) => [
     if (_goldValue > 0) tr(context, '$_goldValue зм', '$_goldValue gp'),
-    for (final line in _rewardItems.text.split('\n'))
-      if (line.trim().isNotEmpty) line.trim(),
+    for (final e in _items.entries)
+      '${_byKey[e.key]?.title(isRu(context)) ?? e.key} ×${e.value}',
   ];
+
+  void _stepItem(String ref, int delta) {
+    setState(() {
+      final next = (_items[ref] ?? 0) + delta;
+      if (next <= 0) {
+        _items.remove(ref);
+      } else {
+        _items[ref] = next;
+      }
+    });
+  }
+
+  Future<void> _pickItems() async {
+    final initial = <SrdItem, int>{
+      for (final item in _catalogList)
+        if (_items[item.id] != null || _items[item.name] != null)
+          item: _items[item.id] ?? _items[item.name]!,
+    };
+    final picked = await showCatalogPicker(
+      context,
+      items: _catalogList,
+      initial: initial,
+      confirmLabel: tr(context, 'Добавить в награду', 'Add to reward'),
+    );
+    if (picked == null || !mounted) return;
+    // Предметы вне каталога (старый текст) сохраняются без изменений.
+    final known = {for (final i in _catalogList) ...[i.id, i.name]};
+    setState(() {
+      final next = {
+        for (final e in _items.entries)
+          if (!known.contains(e.key)) e.key: e.value,
+      };
+      for (final e in picked.entries) {
+        next[e.key.id] = e.value;
+      }
+      _items
+        ..clear()
+        ..addAll(next);
+    });
+  }
+
+  Widget _rewardItemRow(BuildContext context, String ref, int qty) {
+    final item = _byKey[ref];
+    return Row(
+      children: [
+        Expanded(child: Text(item?.title(isRu(context)) ?? ref)),
+        IconButton(
+          tooltip: tr(context, 'Меньше', 'Less'),
+          icon: const Icon(Icons.remove),
+          onPressed: _locked ? null : () => _stepItem(ref, -1),
+        ),
+        Text('$qty'),
+        IconButton(
+          tooltip: tr(context, 'Больше', 'More'),
+          icon: const Icon(Icons.add),
+          onPressed: _locked ? null : () => _stepItem(ref, 1),
+        ),
+        IconButton(
+          tooltip: tr(context, 'Убрать', 'Remove'),
+          icon: const Icon(Icons.delete_outline),
+          onPressed: _locked ? null : () => setState(() => _items.remove(ref)),
+        ),
+      ],
+    );
+  }
 
   void _stepGold(int delta) {
     setState(() => _rewardGold.text = '${max(0, _goldValue + delta)}');
@@ -461,8 +551,8 @@ class _QuestEditPageState extends State<QuestEditPage> {
       rewardXp: max(0, int.tryParse(_rewardXp.text.trim()) ?? 0),
       rewardGold: max(0, int.tryParse(_rewardGold.text.trim()) ?? 0),
       rewardItems: [
-        for (final line in _rewardItems.text.split('\n'))
-          if (line.trim().isNotEmpty) line.trim(),
+        for (final e in _items.entries)
+          for (var i = 0; i < e.value; i++) e.key,
       ],
       rewardsGranted: old?.rewardsGranted ?? false,
       splitEqual: _splitEqual,
@@ -592,17 +682,21 @@ class _QuestEditPageState extends State<QuestEditPage> {
             ],
           ),
           const SizedBox(height: appGap),
-          TextField(
-            controller: _rewardItems,
-            enabled: !_locked,
-            minLines: 1,
-            maxLines: 4,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: tr(
+          SectionTitle(
+            title: tr(context, 'Предметы в казну', 'Items to treasury'),
+          ),
+          for (final e in _items.entries)
+            _rewardItemRow(context, e.key, e.value),
+          if (_items.isEmpty)
+            HintText(tr(context, 'Предметов нет', 'No items')),
+          OutlinedButton.icon(
+            onPressed: _locked ? null : _pickItems,
+            icon: const Icon(Icons.add),
+            label: Text(
+              tr(
                 context,
-                'Предметы в казну (по одному в строке)',
-                'Items to treasury (one per line)',
+                'Добавить предмет из каталога',
+                'Add item from catalog',
               ),
             ),
           ),

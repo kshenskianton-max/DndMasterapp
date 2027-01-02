@@ -7,8 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dnd_master_assistant/store.dart';
 
 /// Синтетическая legacy-копия: prompts/data/user_backup.json (см. README там).
-String _legacyRaw() =>
-    File('prompts/data/user_backup.json').readAsStringSync();
+String _legacyRaw() => File('prompts/data/user_backup.json').readAsStringSync();
 
 void main() {
   test('legacy-копия мигрирует: золото, казна слиянием, квест', () async {

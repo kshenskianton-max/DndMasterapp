@@ -77,6 +77,19 @@ class SrdItem {
 
   bool get isMagic => kind == 'magic';
 
+  /// Цена в зм по полю [cost] каталога; null, если цена не указана.
+  /// Медь, серебро, электрум и платина переводятся по курсу 5e.
+  double? get priceGp {
+    final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$').firstMatch(
+      (cost ?? '').trim(),
+    );
+    if (match == null) return null;
+    final amount = double.tryParse(match.group(1)!);
+    if (amount == null) return null;
+    const perGp = {'cp': 0.01, 'sp': 0.1, 'ep': 0.5, 'gp': 1.0, 'pp': 10.0};
+    return amount * perGp[match.group(2)!]!;
+  }
+
   /// Название для показа: русское, если [ru] и перевод есть.
   String title(bool ru) => ru && nameRu != null ? nameRu! : name;
 

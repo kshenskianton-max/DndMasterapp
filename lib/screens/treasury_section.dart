@@ -45,14 +45,10 @@ bool isConsumable(SrdItem item) =>
 /// Цена продажи в зм: половина цены каталога (правило 5e), целыми зм.
 /// null, если цена неизвестна или выручка меньше 1 зм.
 int? sellPriceGp(SrdItem item) {
-  final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$')
-      .firstMatch((item.cost ?? '').trim());
-  if (match == null) return null;
-  final amount = double.tryParse(match.group(1)!);
-  if (amount == null) return null;
-  const perGp = {'cp': 0.01, 'sp': 0.1, 'ep': 0.5, 'gp': 1.0, 'pp': 10.0};
-  final gp = amount * perGp[match.group(2)!]! / 2;
-  return gp >= 1 ? gp.floor() : null;
+  final price = item.priceGp;
+  if (price == null) return null;
+  final half = price / 2;
+  return half >= 1 ? half.floor() : null;
 }
 
 class TreasurySection extends StatefulWidget {
@@ -246,6 +242,18 @@ class _TreasurySectionState extends State<TreasurySection> {
               HintText(entry.ref),
               const SizedBox(height: 8),
               Text(treasuryGroupLabel(context, treasuryGroupOf(item))),
+              if (item?.cost != null)
+                HintText(
+                  tr(context, 'Цена: ${item!.cost}', 'Price: ${item.cost}'),
+                ),
+              if (item?.damage != null)
+                HintText(
+                  tr(
+                    context,
+                    'Урон: ${item!.damage}',
+                    'Damage: ${item.damage}',
+                  ),
+                ),
               const SizedBox(height: 8),
               if (item == null)
                 Text(tr(context, 'Нет в каталоге', 'Not in catalog'))

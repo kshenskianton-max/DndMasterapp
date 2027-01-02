@@ -143,7 +143,5 @@ Future<Map<String, Map<String, dynamic>>> loadMechanics(
 ) async {
   final raw = await bundle.loadString('assets/data/item_mechanics.json');
   final map = jsonDecode(raw) as Map<String, dynamic>;
-  return {
-    for (final e in map.entries) e.key: e.value as Map<String, dynamic>,
-  };
+  return {for (final e in map.entries) e.key: e.value as Map<String, dynamic>};
 }

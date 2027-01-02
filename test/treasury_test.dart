@@ -20,7 +20,11 @@ void main() {
       'id': 'c',
       'name': 'Старая',
       'createdAt': DateTime(2026).toIso8601String(),
-      'loot': ['Potion of Healing', 'Lantern of Revealing', 'Potion of Healing'],
+      'loot': [
+        'Potion of Healing',
+        'Lantern of Revealing',
+        'Potion of Healing',
+      ],
     });
     expect(campaign.treasury.length, 2);
     expect(campaign.treasury.first.ref, 'Potion of Healing');
@@ -59,8 +63,7 @@ void main() {
     expect(store.activeCampaign!.treasury, isEmpty);
   });
 
-  test('выдача награды квеста сливает предметы, отмена снимает по одной единице',
-      () async {
+  test('награда сливает предметы, отмена снимает по единице', () async {
     final store = await _store();
     store.addToTreasury(items: ['Potion of Healing']);
     store.saveQuest(

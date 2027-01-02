@@ -14,8 +14,11 @@ TreasuryGroup treasuryGroupOf(SrdItem? item) {
   return switch (item.category) {
     'potion' => TreasuryGroup.potions,
     'scroll' => TreasuryGroup.scrolls,
-    'wondrous-items' || 'ring' || 'rod' || 'staff' || 'wand' =>
-      TreasuryGroup.magic,
+    'wondrous-items' ||
+    'ring' ||
+    'rod' ||
+    'staff' ||
+    'wand' => TreasuryGroup.magic,
     'weapon' || 'ammunition' => TreasuryGroup.weapons,
     'armor' => TreasuryGroup.armor,
     _ => TreasuryGroup.other,
@@ -26,11 +29,7 @@ String _groupLabel(BuildContext context, TreasuryGroup group) =>
     switch (group) {
       TreasuryGroup.potions => tr(context, 'Зелья', 'Potions'),
       TreasuryGroup.scrolls => tr(context, 'Свитки', 'Scrolls'),
-      TreasuryGroup.magic => tr(
-        context,
-        'Магические предметы',
-        'Magic items',
-      ),
+      TreasuryGroup.magic => tr(context, 'Магические предметы', 'Magic items'),
       TreasuryGroup.weapons => tr(context, 'Оружие', 'Weapons'),
       TreasuryGroup.armor => tr(context, 'Доспехи и щиты', 'Armor and shields'),
       TreasuryGroup.other => tr(context, 'Прочее', 'Other'),
@@ -53,8 +52,7 @@ class _TreasurySectionState extends State<TreasurySection> {
   final Set<TreasuryGroup> _collapsed = {};
 
   void _snack(String text, {String? undoLabel, VoidCallback? onUndo}) {
-    final messenger = ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar();
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 5),
@@ -70,7 +68,11 @@ class _TreasurySectionState extends State<TreasurySection> {
     if (widget.store.adjustGold(delta)) return;
     final gold = widget.store.activeCampaign?.gold ?? 0;
     _snack(
-      tr(context, 'Недостаточно золота: доступно $gold зм', 'Not enough gold: $gold gp available'),
+      tr(
+        context,
+        'Недостаточно золота: доступно $gold зм',
+        'Not enough gold: $gold gp available',
+      ),
     );
   }
 
@@ -127,9 +129,7 @@ class _TreasurySectionState extends State<TreasurySection> {
               if (item == null)
                 Text(tr(context, 'Нет в каталоге', 'Not in catalog'))
               else if ((item.descRu ?? const []).isEmpty)
-                Text(
-                  tr(context, 'Описание уточняется', 'Description pending'),
-                )
+                Text(tr(context, 'Описание уточняется', 'Description pending'))
               else
                 for (final line in item.descRu!) Text(line),
             ],
@@ -241,15 +241,21 @@ class _TreasurySectionState extends State<TreasurySection> {
           segments: [
             ButtonSegment(
               value: 'all',
-              label: Text(tr(context, 'Все · ${all.length}', 'All · ${all.length}')),
+              label: Text(
+                tr(context, 'Все · ${all.length}', 'All · ${all.length}'),
+              ),
             ),
             ButtonSegment(
               value: 'potions',
-              label: Text(tr(context, 'Зелья · $potions', 'Potions · $potions')),
+              label: Text(
+                tr(context, 'Зелья · $potions', 'Potions · $potions'),
+              ),
             ),
             ButtonSegment(
               value: 'scrolls',
-              label: Text(tr(context, 'Свитки · $scrolls', 'Scrolls · $scrolls')),
+              label: Text(
+                tr(context, 'Свитки · $scrolls', 'Scrolls · $scrolls'),
+              ),
             ),
           ],
           selected: {_segment},
@@ -273,7 +279,9 @@ class _TreasurySectionState extends State<TreasurySection> {
     final items = [
       for (final t in visible)
         if (treasuryGroupOf(byName[t.ref]) == group) t,
-    ]..sort((a, b) => _displayName(a, byName).compareTo(_displayName(b, byName)));
+    ]..sort(
+      (a, b) => _displayName(a, byName).compareTo(_displayName(b, byName)),
+    );
     if (items.isEmpty) return const [];
     final collapsed = _collapsed.contains(group);
     final count = items.fold<int>(0, (sum, t) => sum + t.quantity);

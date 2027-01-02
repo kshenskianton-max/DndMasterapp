@@ -88,7 +88,7 @@ class _NotesPageState extends State<NotesPage> {
               ),
               const SizedBox(height: appGap),
               if (visible.isEmpty)
-                HintText(tr(context, 'Заметок пока нет', 'No notes yet')),
+                HintText(tr(context, 'Заметок нет', 'No notes')),
               for (final note in visible)
                 _NoteCard(
                   note: note,
@@ -103,8 +103,7 @@ class _NotesPageState extends State<NotesPage> {
                   }),
                   onEdit: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) =>
-                          NotePage(store: widget.store, note: note),
+                      builder: (_) => NotePage(store: widget.store, note: note),
                     ),
                   ),
                 ),
@@ -150,9 +149,7 @@ class _NoteCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(note.title, style: textTheme.titleSmall),
-              ),
+              Expanded(child: Text(note.title, style: textTheme.titleSmall)),
               Text(
                 noteCategoryLabel(context, note.category),
                 style: textTheme.labelSmall,
@@ -162,17 +159,25 @@ class _NoteCard extends StatelessWidget {
           ),
           if (open) ...[
             const SizedBox(height: 8),
-            if (note.body.isNotEmpty) Text(note.body, style: textTheme.bodyMedium),
+            if (note.body.isNotEmpty)
+              Text(note.body, style: textTheme.bodyMedium),
             if (note.secret.isNotEmpty) ...[
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: onReveal,
-                icon: Icon(revealed ? Icons.lock_open : Icons.lock_outline, size: 18),
+                icon: Icon(
+                  revealed ? Icons.lock_open : Icons.lock_outline,
+                  size: 18,
+                ),
                 label: Text(
                   revealed
                       ? tr(context, 'Скрыть секрет', 'Hide secret')
-                      : tr(context, 'Показать секрет · только мастер', 'Show secret · GM only'),
+                      : tr(
+                          context,
+                          'Показать секрет · только мастер',
+                          'Show secret · GM only',
+                        ),
                 ),
               ),
               if (revealed)
@@ -341,7 +346,11 @@ class _NotePageState extends State<NotePage> {
             minLines: 2,
             maxLines: 6,
             decoration: InputDecoration(
-              labelText: tr(context, 'Секрет (только мастер)', 'Secret (GM only)'),
+              labelText: tr(
+                context,
+                'Секрет (только мастер)',
+                'Secret (GM only)',
+              ),
               alignLabelWithHint: true,
             ),
           ),

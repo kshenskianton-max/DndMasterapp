@@ -271,7 +271,11 @@ class _MapTabState extends State<MapTab> {
     final ok = await confirmDialog(
       context,
       title: tr(context, 'Удалить локацию?', 'Delete location?'),
-      message: tr(context, 'Карта и метки локации будут удалены', 'Map and markers will be deleted'),
+      message: tr(
+        context,
+        'Карта и метки локации будут удалены',
+        'Map and markers will be deleted',
+      ),
       confirmLabel: tr(context, 'Удалить', 'Delete'),
     );
     if (!ok) return;
@@ -688,9 +692,15 @@ class _MarkerPageState extends State<MarkerPage> {
           const SizedBox(height: appGap),
           Row(
             children: [
-              Text(tr(context, 'Размер', 'Size'), style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                tr(context, 'Размер', 'Size'),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
               const Spacer(),
-              Text('${_size.round()} px', style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                '${_size.round()} px',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ],
           ),
           Slider(
@@ -701,13 +711,22 @@ class _MarkerPageState extends State<MarkerPage> {
           ),
           Row(
             children: [
-              Text(tr(context, 'мелкая', 'small'), style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                tr(context, 'мелкая', 'small'),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
               const Spacer(),
-              Text(tr(context, 'крупная', 'large'), style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                tr(context, 'крупная', 'large'),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ],
           ),
           const SizedBox(height: appGap),
-          Text(tr(context, 'Цвет', 'Color'), style: Theme.of(context).textTheme.labelSmall),
+          Text(
+            tr(context, 'Цвет', 'Color'),
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
           Row(
             children: [
               for (var i = 0; i < EsColors.labelPalette.length; i++)
@@ -725,7 +744,9 @@ class _MarkerPageState extends State<MarkerPage> {
                           color: EsColors.labelPalette[i],
                           border: _color == i
                               ? Border.all(
-                                  color: Theme.of(context).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   width: 2,
                                 )
                               : null,

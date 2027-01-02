@@ -162,9 +162,7 @@ class _CampaignBody extends StatelessWidget {
         const SizedBox(height: 8),
         AppCard(
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => BattleHubTab(store: store),
-            ),
+            MaterialPageRoute<void>(builder: (_) => BattleHubTab(store: store)),
           ),
           child: Row(
             children: [
@@ -541,9 +539,7 @@ class _BoardPreview extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PlotBoardPage(store: store),
-        ),
+        MaterialPageRoute<void>(builder: (_) => PlotBoardPage(store: store)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -558,7 +554,11 @@ class _BoardPreview extends StatelessWidget {
             child: blocks.isEmpty
                 ? Center(
                     child: Text(
-                      tr(context, 'Добавьте первый блок', 'Add the first block'),
+                      tr(
+                        context,
+                        'Добавьте первый блок',
+                        'Add the first block',
+                      ),
                       style: textTheme.bodySmall,
                     ),
                   )
@@ -592,8 +592,8 @@ class _BoardPreview extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border(
                                     left: BorderSide(
-                                      color: EsColors.labelPalette[
-                                          b.color.clamp(0, 5)],
+                                      color: EsColors
+                                          .labelPalette[b.color.clamp(0, 5)],
                                       width: 3,
                                     ),
                                   ),

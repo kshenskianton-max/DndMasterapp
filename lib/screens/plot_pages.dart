@@ -550,8 +550,7 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialog) {
-          final notes =
-              widget.store.activeCampaign?.notes ?? const <Note>[];
+          final notes = widget.store.activeCampaign?.notes ?? const <Note>[];
           return AlertDialog(
             title: Text(tr(context, 'Карточки блока', 'Block cards')),
             content: SizedBox(
@@ -641,11 +640,23 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
               ),
               ButtonSegment<int>(
                 value: 1,
-                label: Text(tr(context, 'Карточки ${cards.length}', 'Cards ${cards.length}')),
+                label: Text(
+                  tr(
+                    context,
+                    'Карточки ${cards.length}',
+                    'Cards ${cards.length}',
+                  ),
+                ),
               ),
               ButtonSegment<int>(
                 value: 2,
-                label: Text(tr(context, 'Связи ${neighbours.length}', 'Links ${neighbours.length}')),
+                label: Text(
+                  tr(
+                    context,
+                    'Связи ${neighbours.length}',
+                    'Links ${neighbours.length}',
+                  ),
+                ),
               ),
             ],
             selected: {_tab},
@@ -703,7 +714,11 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
               minLines: 4,
               maxLines: 12,
               decoration: InputDecoration(
-                labelText: tr(context, 'Описание мастера', 'Master description'),
+                labelText: tr(
+                  context,
+                  'Описание мастера',
+                  'Master description',
+                ),
                 alignLabelWithHint: true,
               ),
             ),

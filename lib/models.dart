@@ -433,11 +433,8 @@ class MapLocation {
   final String name;
   final CampaignMap map;
 
-  MapLocation copyWith({String? name, CampaignMap? map}) => MapLocation(
-    id: id,
-    name: name ?? this.name,
-    map: map ?? this.map,
-  );
+  MapLocation copyWith({String? name, CampaignMap? map}) =>
+      MapLocation(id: id, name: name ?? this.name, map: map ?? this.map);
 
   Map<String, dynamic> toJson() => {
     'id': id,

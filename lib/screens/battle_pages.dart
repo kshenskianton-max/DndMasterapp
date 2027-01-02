@@ -485,7 +485,9 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                   ),
                   const SizedBox(height: appGap),
                   FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
                     onPressed: () {
                       widget.store.setBattleGrid(cols: cols, rows: rows);
                       Navigator.of(sheetContext).pop();
@@ -741,13 +743,15 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                 child: dotOnly
                     ? null
                     : Text(
-                  _initials(token.name),
-                  style: TextStyle(
-                    color: token.isPlayer ? scheme.onPrimary : scheme.onError,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
+                        _initials(token.name),
+                        style: TextStyle(
+                          color: token.isPlayer
+                              ? scheme.onPrimary
+                              : scheme.onError,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
               ),
       ),
     );

@@ -603,9 +603,7 @@ class AppStore extends ChangeNotifier {
   /// Задаёт картинку карты. Прежний файл удаляется, если он заменён.
   void setMapImage(String? ref, {String? locationId}) {
     final campaign = activeCampaign;
-    final old = campaign == null
-        ? null
-        : mapFor(campaign, locationId).imageRef;
+    final old = campaign == null ? null : mapFor(campaign, locationId).imageRef;
     if (old != null && old != ref) ImageStore.delete(old);
     updateMap(
       ref == null

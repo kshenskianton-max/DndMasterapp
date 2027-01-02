@@ -142,7 +142,11 @@ class _QuestCard extends StatelessWidget {
       if (quest.rewardGold > 0)
         tr(context, '${quest.rewardGold} зм в казну', '${quest.rewardGold} gp'),
       if (quest.rewardItems.isNotEmpty)
-        tr(context, '${quest.rewardItems.length} предмет', '${quest.rewardItems.length} item'),
+        tr(
+          context,
+          '${quest.rewardItems.length} предмет',
+          '${quest.rewardItems.length} item',
+        ),
     ];
     return AppCard(
       onTap: () => Navigator.of(context).push(

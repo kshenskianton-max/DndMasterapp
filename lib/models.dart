@@ -922,6 +922,31 @@ class CampaignLogEntry {
 /// Блок сюжетной доски: название и текст, позиция на холсте.
 enum PlotStatus { notStarted, current, done }
 
+/// Враги блока доски: существо из бестиария и количество (кнопка «В бой»).
+class BlockEnemy {
+  const BlockEnemy({
+    required this.monsterId,
+    required this.name,
+    required this.count,
+  });
+
+  factory BlockEnemy.fromJson(Map<String, dynamic> json) => BlockEnemy(
+    monsterId: json['monsterId'] as String,
+    name: json['name'] as String? ?? '',
+    count: json['count'] as int? ?? 1,
+  );
+
+  final String monsterId;
+  final String name;
+  final int count;
+
+  Map<String, dynamic> toJson() => {
+    'monsterId': monsterId,
+    'name': name,
+    'count': count,
+  };
+}
+
 class PlotBlock {
   const PlotBlock({
     required this.id,
@@ -931,6 +956,7 @@ class PlotBlock {
     required this.y,
     this.color = 3,
     this.status = PlotStatus.notStarted,
+    this.enemies = const [],
   });
 
   factory PlotBlock.fromJson(Map<String, dynamic> json) => PlotBlock(
@@ -945,6 +971,7 @@ class PlotBlock {
       json['status'],
       PlotStatus.notStarted,
     ),
+    enemies: _readList(json['enemies'], BlockEnemy.fromJson),
   );
 
   final String id;
@@ -956,6 +983,7 @@ class PlotBlock {
   /// Индекс цвета блока в палитре меток (0..5).
   final int color;
   final PlotStatus status;
+  final List<BlockEnemy> enemies;
 
   PlotBlock copyWith({
     String? title,
@@ -964,6 +992,7 @@ class PlotBlock {
     double? y,
     int? color,
     PlotStatus? status,
+    List<BlockEnemy>? enemies,
   }) => PlotBlock(
     id: id,
     title: title ?? this.title,
@@ -972,6 +1001,7 @@ class PlotBlock {
     y: y ?? this.y,
     color: color ?? this.color,
     status: status ?? this.status,
+    enemies: enemies ?? this.enemies,
   );
 
   Map<String, dynamic> toJson() => {
@@ -982,6 +1012,7 @@ class PlotBlock {
     'y': y,
     'color': color,
     'status': status.name,
+    'enemies': [for (final e in enemies) e.toJson()],
   };
 }
 

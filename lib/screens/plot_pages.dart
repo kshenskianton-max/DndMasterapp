@@ -1,9 +1,12 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
+import '../bestiary.dart';
 import '../design/tokens.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
+import 'encounter_pages.dart';
 
 const double _blockW = 180;
 const double _blockH = 110;
@@ -471,6 +474,9 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
   );
   late int _color = _initial?.color ?? 3;
   late PlotStatus _status = _initial?.status ?? PlotStatus.notStarted;
+  late List<BlockEnemy> _enemies = List.of(
+    _initial?.enemies ?? const <BlockEnemy>[],
+  );
   int _tab = 0;
 
   PlotBlock? _find() {
@@ -488,6 +494,12 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
   }
 
   void _save() {
+    _persist();
+    Navigator.of(context).pop();
+  }
+
+  /// Сохраняет блок без выхода со страницы.
+  void _persist() {
     final plot = _plotOf(widget.store);
     if (_find() == null) return;
     widget.store.savePlot(
@@ -500,12 +512,78 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
                     text: _text.text,
                     color: _color,
                     status: _status,
+                    enemies: _enemies,
                   )
                 : b,
         ],
       ),
     );
-    Navigator.of(context).pop();
+  }
+
+  Future<void> _addEnemy() async {
+    final monster = await Navigator.of(context).push<Monster>(
+      MaterialPageRoute<Monster>(builder: (_) => const MonsterPickerPage()),
+    );
+    if (monster == null || !mounted) return;
+    final raw = await promptText(
+      context,
+      title: tr(context, 'Сколько существ?', 'How many creatures?'),
+      label: tr(context, 'Количество', 'Count'),
+      initial: '1',
+    );
+    final count = int.tryParse(raw?.trim() ?? '');
+    if (count == null || count < 1 || count > 20 || !mounted) return;
+    setState(() {
+      _enemies = [
+        ..._enemies,
+        BlockEnemy(
+          monsterId: monster.id,
+          name: monsterName(context, monster),
+          count: count,
+        ),
+      ];
+    });
+  }
+
+  /// Кнопка «В бой»: состав и враги блока передаются в бой без повторного ввода.
+  Future<void> _sendToBattle() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final store = widget.store;
+    final monsters = {for (final m in await loadBestiary(rootBundle)) m.id: m};
+    if (!mounted) return;
+    final combatants = <Combatant>[];
+    for (final enemy in _enemies) {
+      final monster = monsters[enemy.monsterId];
+      if (monster == null) continue;
+      final mod = abilityModifier(monster.abilities[1]);
+      for (var i = 0; i < enemy.count; i++) {
+        combatants.add(
+          Combatant(
+            id: newId(),
+            name: enemy.count == 1 ? enemy.name : '${enemy.name} ${i + 1}',
+            monsterId: monster.id,
+            maxHp: monster.hp,
+            hp: monster.hp,
+            initMod: mod,
+          ),
+        );
+      }
+    }
+    _persist();
+    store.loadBattleFromBlock(combatants);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(
+            context,
+            'Бой обновлён: ${combatants.length} существ из блока',
+            'Battle updated: ${combatants.length} creatures from block',
+          ),
+        ),
+      ),
+    );
+    navigator.popUntil((route) => route.isFirst);
   }
 
   Future<void> _delete() async {
@@ -728,6 +806,46 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
                 ),
                 alignLabelWithHint: true,
               ),
+            ),
+            const SizedBox(height: appGap),
+            SectionTitle(title: tr(context, 'ВРАГИ', 'ENEMIES')),
+            for (final enemy in _enemies)
+              ListTile(
+                minVerticalPadding: 8,
+                title: Text('${enemy.count} × ${enemy.name}'),
+                trailing: IconButton(
+                  tooltip: tr(context, 'Убрать', 'Remove'),
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(
+                    () => _enemies = [
+                      for (final e in _enemies)
+                        if (e != enemy) e,
+                    ],
+                  ),
+                ),
+              ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: _addEnemy,
+                    child: Text(tr(context, '+ враг', '+ enemy')),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: _enemies.isEmpty ? null : _sendToBattle,
+                    child: Text(tr(context, 'В бой', 'To battle')),
+                  ),
+                ),
+              ],
             ),
           ],
           if (_tab == 1) ...[

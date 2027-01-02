@@ -778,6 +778,21 @@ class AppStore extends ChangeNotifier {
     _editBattle((b) => b.copyWith(combatants: [...b.combatants, combatant]));
   }
 
+  /// Бой из блока доски: враги блока заменяют прежних, персонажи остаются.
+  void loadBattleFromBlock(List<Combatant> enemies) {
+    _editBattle(
+      (b) => b.copyWith(
+        combatants: [
+          for (final c in b.combatants)
+            if (c.isPlayer) c,
+          ...enemies,
+        ],
+        round: 0,
+        clearCurrent: true,
+      ),
+    );
+  }
+
   void updateCombatant(Combatant combatant) {
     _editBattle(
       (b) => b.copyWith(

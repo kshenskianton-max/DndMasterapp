@@ -476,7 +476,9 @@ class _QuestEditPageState extends State<QuestEditPage> {
     );
     if (picked == null || !mounted) return;
     // Предметы вне каталога (старый текст) сохраняются без изменений.
-    final known = {for (final i in _catalogList) ...[i.id, i.name]};
+    final known = {
+      for (final i in _catalogList) ...[i.id, i.name],
+    };
     setState(() {
       final next = {
         for (final e in _items.entries)

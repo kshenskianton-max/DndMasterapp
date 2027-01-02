@@ -349,6 +349,87 @@ class AppStore extends ChangeNotifier {
     );
   }
 
+  /// Отметка этапа: «выполнить» начисляет опыт этапа и пишет журнал,
+  /// снятие отметки откатывает именно эту выдачу.
+  void setStepDone(String questId, String stepId, bool done) {
+    _editActive((c) {
+      final quest = c.quests.where((q) => q.id == questId).firstOrNull;
+      if (quest == null) return c;
+      final step = quest.steps.where((s) => s.id == stepId).firstOrNull;
+      if (step == null || step.done == done) return c;
+      var characters = c.characters;
+      final granted = <String, int>{};
+      if (done) {
+        characters = [
+          for (var i = 0; i < c.characters.length; i++)
+            () {
+              final ch = c.characters[i];
+              final share = step.splitEqual
+                  ? engine.partyXpShare(
+                      step.rewardXp,
+                      c.characters.length,
+                      i,
+                    )
+                  : step.rewardXp;
+              if (share <= 0) return ch;
+              granted[ch.id] = share;
+              return engine.applyXp(
+                ch,
+                share,
+                'Этап «${step.title}»',
+                c.levelMode,
+              );
+            }(),
+        ];
+      } else {
+        characters = [
+          for (final ch in c.characters)
+            if ((step.grantedXp[ch.id] ?? 0) > 0)
+              engine.applyXp(
+                ch,
+                -step.grantedXp[ch.id]!,
+                'Отмена этапа «${step.title}»',
+                c.levelMode,
+              )
+            else
+              ch,
+        ];
+      }
+      final text = done
+          ? 'Этап «${step.title}» выполнен: +${step.rewardXp} опыта'
+                '${step.splitEqual ? ' поровну' : ' каждому'}'
+          : 'Отмена этапа «${step.title}»: опыт откатан';
+      return c.copyWith(
+        characters: characters,
+        quests: [
+          for (final q in c.quests)
+            q.id == questId
+                ? q.copyWith(
+                    steps: [
+                      for (final s in q.steps)
+                        s.id == stepId
+                            ? s.copyWith(
+                                done: done,
+                                grantedXp: done ? granted : const {},
+                              )
+                            : s,
+                    ],
+                  )
+                : q,
+        ],
+        log: [
+          ...c.log,
+          CampaignLogEntry(
+            id: newId(),
+            at: DateTime.now(),
+            kind: LogKind.quest,
+            text: text,
+          ),
+        ],
+      );
+    });
+  }
+
   /// Выдаёт награды квеста один раз: опыт группе, золото и предметы в казну.
   void grantQuestRewards(Quest quest, {required String questTitle}) {
     if (quest.rewardsGranted) return;

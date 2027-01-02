@@ -112,22 +112,62 @@ class Character {
 }
 
 class QuestStep {
-  const QuestStep({required this.id, required this.title, this.done = false});
+  const QuestStep({
+    required this.id,
+    required this.title,
+    this.done = false,
+    this.rewardXp = 0,
+    this.splitEqual = true,
+    this.grantedXp = const {},
+  });
 
   factory QuestStep.fromJson(Map<String, dynamic> json) => QuestStep(
     id: json['id'] as String,
     title: json['title'] as String,
     done: json['done'] as bool? ?? false,
+    rewardXp: json['rewardXp'] as int? ?? 0,
+    splitEqual: json['splitEqual'] as bool? ?? true,
+    grantedXp: {
+      for (final entry
+          in (json['grantedXp'] as Map<String, dynamic>? ?? const {}).entries)
+        entry.key: entry.value as int,
+    },
   );
 
   final String id;
   final String title;
   final bool done;
 
-  QuestStep copyWith({String? title, bool? done}) =>
-      QuestStep(id: id, title: title ?? this.title, done: done ?? this.done);
+  /// Опыт за этап. Делится поровну между персонажами, если [splitEqual].
+  final int rewardXp;
+  final bool splitEqual;
 
-  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'done': done};
+  /// Сколько опыта каждому персонажу выдано за этап (для отката).
+  final Map<String, int> grantedXp;
+
+  QuestStep copyWith({
+    String? title,
+    bool? done,
+    int? rewardXp,
+    bool? splitEqual,
+    Map<String, int>? grantedXp,
+  }) => QuestStep(
+    id: id,
+    title: title ?? this.title,
+    done: done ?? this.done,
+    rewardXp: rewardXp ?? this.rewardXp,
+    splitEqual: splitEqual ?? this.splitEqual,
+    grantedXp: grantedXp ?? this.grantedXp,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'done': done,
+    'rewardXp': rewardXp,
+    'splitEqual': splitEqual,
+    'grantedXp': grantedXp,
+  };
 }
 
 class QuestEvent {

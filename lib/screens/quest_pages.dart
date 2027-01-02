@@ -200,6 +200,16 @@ class _QuestCard extends StatelessWidget {
               children: [for (final r in rewards) Chip(label: Text(r))],
             ),
           ],
+          if (quest.steps.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final step in quest.steps)
+              _StepRow(
+                store: store,
+                quest: quest,
+                step: step,
+                enabled: quest.status == QuestStatus.active,
+              ),
+          ],
           if (quest.status == QuestStatus.active && !quest.rewardsGranted) ...[
             const SizedBox(height: 8),
             FilledButton(
@@ -216,6 +226,103 @@ class _QuestCard extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Этап в карточке квеста: отметка «Выполнить» начисляет опыт этапа.
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.store,
+    required this.quest,
+    required this.step,
+    required this.enabled,
+  });
+
+  final AppStore store;
+  final Quest quest;
+  final QuestStep step;
+  final bool enabled;
+
+  void _toggle(BuildContext context) {
+    final nowDone = !step.done;
+    store.setStepDone(quest.id, step.id, nowDone);
+    if (!nowDone) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 5),
+        content: Text(
+          step.rewardXp > 0
+              ? tr(
+                  context,
+                  'Этап выполнен · +${step.rewardXp} опыта',
+                  'Step done · +${step.rewardXp} XP',
+                )
+              : tr(context, 'Этап выполнен', 'Step done'),
+        ),
+        action: SnackBarAction(
+          label: tr(context, 'Отменить', 'Undo'),
+          onPressed: () => store.setStepDone(quest.id, step.id, false),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 12,
+            backgroundColor: step.done ? scheme.surfaceContainerHighest : null,
+            child: step.done
+                ? const Icon(Icons.check, size: 14)
+                : Text('•', style: textTheme.labelSmall),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    decoration: step.done
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                  ),
+                ),
+                if (step.rewardXp > 0)
+                  Text(
+                    tr(
+                      context,
+                      '+${step.rewardXp} опыта',
+                      '+${step.rewardXp} XP',
+                    ),
+                    style: textTheme.labelSmall,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: enabled ? () => _toggle(context) : null,
+            child: Text(
+              step.done
+                  ? tr(context, 'Выполнен', 'Done')
+                  : tr(context, 'Выполнить', 'Complete'),
+            ),
+          ),
         ],
       ),
     );
@@ -277,6 +384,23 @@ class _QuestEditPageState extends State<QuestEditPage> {
     if (text == null || text.isEmpty) return;
     setState(() {
       _steps = [..._steps, QuestStep(id: newId(), title: text)];
+    });
+  }
+
+  Future<void> _editStepXp(QuestStep step) async {
+    final text = await promptText(
+      context,
+      title: tr(context, 'Опыт за этап', 'Step XP'),
+      label: tr(context, 'Опыт группе', 'XP for the party'),
+      initial: '${step.rewardXp}',
+    );
+    if (text == null) return;
+    final xp = max(0, int.tryParse(text.trim()) ?? 0);
+    setState(() {
+      _steps = [
+        for (final s in _steps)
+          s.id == step.id ? s.copyWith(rewardXp: xp) : s,
+      ];
     });
   }
 
@@ -512,15 +636,11 @@ class _QuestEditPageState extends State<QuestEditPage> {
           for (final step in _steps)
             Row(
               children: [
-                Checkbox(
-                  value: step.done,
-                  onChanged: (value) => setState(() {
-                    _steps = [
-                      for (final s in _steps)
-                        s.id == step.id ? s.copyWith(done: value ?? false) : s,
-                    ];
-                  }),
+                Icon(
+                  step.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                  size: 20,
                 ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     step.title,
@@ -530,6 +650,11 @@ class _QuestEditPageState extends State<QuestEditPage> {
                           )
                         : textTheme.bodyMedium,
                   ),
+                ),
+                IconButton(
+                  tooltip: tr(context, 'Опыт за этап', 'Step XP'),
+                  icon: const Icon(Icons.stars_outlined),
+                  onPressed: () => _editStepXp(step),
                 ),
                 IconButton(
                   tooltip: tr(context, 'Удалить этап', 'Delete step'),

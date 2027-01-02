@@ -779,9 +779,9 @@ class AppStore extends ChangeNotifier {
   }
 
   /// Бой из блока доски: враги блока заменяют прежних, персонажи остаются.
-  void loadBattleFromBlock(List<Combatant> enemies) {
-    _editBattle(
-      (b) => b.copyWith(
+  void loadBattleFromBlock(List<Combatant> enemies, {String? blockTitle}) {
+    _editBattle((b) {
+      final updated = b.copyWith(
         combatants: [
           for (final c in b.combatants)
             if (c.isPlayer) c,
@@ -789,8 +789,11 @@ class AppStore extends ChangeNotifier {
         ],
         round: 0,
         clearCurrent: true,
-      ),
-    );
+        sourceTitle: blockTitle,
+        clearSource: blockTitle == null,
+      );
+      return updated.withLog('Состав из блока: ${enemies.length}');
+    });
   }
 
   void updateCombatant(Combatant combatant) {
@@ -864,7 +867,8 @@ class AppStore extends ChangeNotifier {
     _editBattle((b) {
       final order = engine.initiativeOrder(b.combatants);
       if (order.isEmpty) return b;
-      return b.copyWith(round: 1, currentId: order.first.id);
+      final updated = b.copyWith(round: 1, currentId: order.first.id);
+      return updated.withLog('Начало боя, раунд 1');
     });
   }
 
@@ -872,11 +876,16 @@ class AppStore extends ChangeNotifier {
     _editBattle((b) {
       if (!b.started) return b;
       final next = engine.nextTurn(b);
-      return b.copyWith(
+      final updated = b.copyWith(
         currentId: next.id,
         clearCurrent: next.id == null,
         round: next.wrapped ? b.round + 1 : b.round,
       );
+      final who = [
+        for (final c in b.combatants)
+          if (c.id == next.id) c.name,
+      ];
+      return who.isEmpty ? updated : updated.withLog('Ход: ${who.first}');
     });
   }
 

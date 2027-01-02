@@ -259,16 +259,12 @@ class _EncounterBody extends StatelessWidget {
                         minimumSize: const Size(0, 44),
                       ),
                       onPressed: battle.combatants.isEmpty ? null : _start,
-                      child: Text(
-                        battle.combatants.isEmpty
-                            ? tr(
-                                context,
-                                'Начать бой · добавьте участников',
-                                'Start battle · add combatants',
-                              )
-                            : tr(context, 'Начать бой', 'Start battle'),
-                      ),
+                      child: Text(tr(context, 'Начать бой', 'Start battle')),
                     ),
+                    if (battle.combatants.isEmpty)
+                      HintText(
+                        tr(context, 'добавьте участников', 'add combatants'),
+                      ),
                   ],
                 ),
         ),
@@ -302,14 +298,18 @@ class _EncounterBody extends StatelessWidget {
               ),
           ],
         ),
-        SectionTitle(title: tr(context, 'Участники', 'Participants')),
-        if (order.isEmpty)
+        if (battle.sourceTitle != null)
           HintText(
             tr(
               context,
-              'Добавьте существ или персонажей',
-              'Add creatures or characters',
+              'Из блока «${battle.sourceTitle}»',
+              'From block «${battle.sourceTitle}»',
             ),
+          ),
+        SectionTitle(title: tr(context, 'Участники', 'Participants')),
+        if (order.isEmpty)
+          HintText(
+            tr(context, 'Сначала добавьте участников', 'Add combatants first'),
           ),
         for (final c in order)
           AppCard(
@@ -375,6 +375,10 @@ class _EncounterBody extends StatelessWidget {
               ],
             ),
           ),
+        if (battle.log.isNotEmpty) ...[
+          SectionTitle(title: tr(context, 'Лог', 'Log')),
+          for (final line in battle.log) HintText(line),
+        ],
       ],
     );
   }

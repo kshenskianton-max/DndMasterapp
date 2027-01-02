@@ -571,7 +571,11 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
       }
     }
     _persist();
-    store.loadBattleFromBlock(combatants);
+    final title = _title.text.trim();
+    store.loadBattleFromBlock(
+      combatants,
+      blockTitle: title.isEmpty ? null : title,
+    );
     messenger.showSnackBar(
       SnackBar(
         content: Text(

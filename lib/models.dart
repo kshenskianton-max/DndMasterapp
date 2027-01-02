@@ -831,6 +831,8 @@ class BattleState {
     this.rows = 15,
     this.cellFeet = 5,
     this.backgroundRef,
+    this.sourceTitle,
+    this.log = const [],
   });
 
   factory BattleState.fromJson(Map<String, dynamic> json) => BattleState(
@@ -841,6 +843,11 @@ class BattleState {
     rows: json['rows'] as int? ?? 15,
     cellFeet: json['cellFeet'] as int? ?? 5,
     backgroundRef: json['backgroundRef'] as String?,
+    sourceTitle: json['sourceTitle'] as String?,
+    log: [
+      for (final line in json['log'] as List<dynamic>? ?? const [])
+        line as String,
+    ],
   );
 
   final List<Combatant> combatants;
@@ -850,6 +857,12 @@ class BattleState {
   final int cols;
   final int rows;
   final int cellFeet;
+
+  /// Название блока доски, из которого собран состав (null — собран вручную).
+  final String? sourceTitle;
+
+  /// Последние две строки действий боя.
+  final List<String> log;
 
   bool get started => round > 0;
 
@@ -863,6 +876,9 @@ class BattleState {
     int? cellFeet,
     String? backgroundRef,
     bool clearBackground = false,
+    String? sourceTitle,
+    bool clearSource = false,
+    List<String>? log,
   }) => BattleState(
     backgroundRef: clearBackground
         ? null
@@ -873,7 +889,15 @@ class BattleState {
     cols: cols ?? this.cols,
     rows: rows ?? this.rows,
     cellFeet: cellFeet ?? this.cellFeet,
+    sourceTitle: clearSource ? null : (sourceTitle ?? this.sourceTitle),
+    log: log ?? this.log,
   );
+
+  /// Добавляет строку в ленту, оставляя последние две.
+  BattleState withLog(String line) {
+    final all = [...log, line];
+    return copyWith(log: all.length > 2 ? all.sublist(all.length - 2) : all);
+  }
 
   Map<String, dynamic> toJson() => {
     'combatants': [for (final c in combatants) c.toJson()],
@@ -883,6 +907,8 @@ class BattleState {
     'rows': rows,
     'cellFeet': cellFeet,
     'backgroundRef': backgroundRef,
+    'sourceTitle': sourceTitle,
+    'log': log,
   };
 }
 

@@ -47,14 +47,19 @@ void main() {
     final minus1 = find.widgetWithText(OutlinedButton, '-1');
     expect(tester.widget<OutlinedButton>(minus1).onPressed, isNull);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, '+10'));
+    final plus10 = find.widgetWithText(OutlinedButton, '+10');
+    await tester.ensureVisible(plus10);
+    await tester.tap(plus10);
     await tester.pump();
     expect(find.text('10'), findsWidgets);
     await tester.tap(find.widgetWithText(OutlinedButton, '-10'));
     await tester.pump();
     expect(tester.widget<OutlinedButton>(minus1).onPressed, isNull);
 
-    await tester.tap(find.widgetWithText(SwitchListTile, 'Split XP equally'));
+    final split = find.widgetWithText(SwitchListTile, 'Split XP equally');
+    await tester.ensureVisible(split);
+    await tester.pump();
+    await tester.tap(split);
     await tester.pump();
     expect(
       find.text('Off: each character gets the full amount'),

@@ -80,9 +80,8 @@ class SrdItem {
   /// Цена в зм по полю [cost] каталога; null, если цена не указана.
   /// Медь, серебро, электрум и платина переводятся по курсу 5e.
   double? get priceGp {
-    final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$').firstMatch(
-      (cost ?? '').trim(),
-    );
+    final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$')
+        .firstMatch((cost ?? '').trim());
     if (match == null) return null;
     final amount = double.tryParse(match.group(1)!);
     if (amount == null) return null;

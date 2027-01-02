@@ -91,7 +91,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Совет'), findsOneWidget);
-    expect(find.text('Без названия'), findsOneWidget);
+    final shown = [
+      for (final w in tester.widgetList<Text>(find.byType(Text)))
+        w.data ?? '',
+    ];
+    expect(find.text('Совет'), findsOneWidget, reason: shown.join(' | '));
+    expect(find.text('Без названия'), findsOneWidget, reason: shown.join(' | '));
   });
 }

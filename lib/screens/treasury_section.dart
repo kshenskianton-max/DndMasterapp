@@ -68,6 +68,20 @@ int? sellPriceGp(SrdItem item) {
   return half >= 1 ? half.floor() : null;
 }
 
+/// Группы, в которых есть хотя бы одна позиция (B6.1): пустые не показываются.
+List<TreasuryGroup> treasuryGroupsPresent(
+  Iterable<TreasuryItem> items,
+  Map<String, SrdItem> byName,
+) {
+  final present = {
+    for (final t in items) treasuryGroupOf(byName[t.ref]),
+  };
+  return [
+    for (final g in TreasuryGroup.values)
+      if (present.contains(g)) g,
+  ];
+}
+
 class TreasurySection extends StatefulWidget {
   const TreasurySection({super.key, required this.store});
 

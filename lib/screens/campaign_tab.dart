@@ -7,12 +7,10 @@ import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'group_pages.dart';
-import 'note_pages.dart';
 import 'automation_pages.dart';
 import 'discover_pages.dart';
 import 'quest_pages.dart';
 import 'settings_page.dart';
-import 'battle_hub.dart';
 import 'plot_pages.dart';
 
 /// Вкладка «Кампания»: выбранная кампания, группа, квесты и заметки.

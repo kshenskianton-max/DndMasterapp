@@ -125,6 +125,8 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
   bool _encounterEmpty = false;
 
   LootRoll? _loot;
+  // Результат уже перенесён в казну: повторное «В казну» не создаёт дубль.
+  bool _lootMoved = false;
   List<SrdItem>? _magicCache;
 
   Campaign? get _campaign => widget.store.activeCampaign;
@@ -154,6 +156,26 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
     });
   }
 
+  String _lootTitle(BuildContext context, String ref) {
+    for (final item in _magicCache ?? const <SrdItem>[]) {
+      if (item.name == ref || item.id == ref) {
+        return item.title(isRu(context));
+      }
+    }
+    return ref;
+  }
+
+  void _moveLoot(LootRoll loot) {
+    if (_lootMoved) return;
+    // Флаг ставится до записи: второй тап в том же кадре ничего не добавит.
+    setState(() => _lootMoved = true);
+    widget.store.addToTreasury(gold: loot.gold, items: loot.items);
+    widget.store.addLogEntry(LogKind.loot, [
+      '${loot.gold} зм',
+      for (final ref in loot.items) _lootTitle(context, ref),
+    ].join(', '));
+  }
+
   Future<void> _rollLoot() async {
     final campaign = _campaign;
     if (campaign == null) return;
@@ -168,6 +190,7 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
         magicItems: _magicCache!,
         random: _random,
       );
+      _lootMoved = false;
     });
   }
 
@@ -332,7 +355,8 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                       'Gold: ${loot.gold} gp',
                     ),
                   ),
-                  for (final item in loot.items) Text('• $item'),
+                  for (final ref in loot.items)
+                    Text('• ${_lootTitle(context, ref)}'),
                   if (loot.items.isEmpty)
                     HintText(
                       tr(context, 'Магических предметов нет', 'No magic items'),
@@ -350,18 +374,16 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                     ),
                     if (loot != null && campaign != null)
                       TextButton(
-                        onPressed: () {
-                          widget.store.addToTreasury(
-                            gold: loot.gold,
-                            items: loot.items,
-                          );
-                          widget.store.addLogEntry(
-                            LogKind.loot,
-                            ['${loot.gold} зм', ...loot.items].join(', '),
-                          );
-                          setState(() => _loot = null);
-                        },
-                        child: Text(tr(context, 'В казну', 'To treasury')),
+                        onPressed: _lootMoved ? null : () => _moveLoot(loot),
+                        child: Text(
+                          _lootMoved
+                              ? tr(
+                                  context,
+                                  'Уже в казне',
+                                  'Already in treasury',
+                                )
+                              : tr(context, 'В казну', 'To treasury'),
+                        ),
                       ),
                   ],
                 ),

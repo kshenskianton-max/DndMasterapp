@@ -520,27 +520,27 @@ class TreasuryOperation {
     this.reversedBy,
   });
 
-  factory TreasuryOperation.fromJson(Map<String, dynamic> json) =>
-      TreasuryOperation(
-        id: json['id'] as String,
-        at: DateTime.parse(json['at'] as String),
-        kind: _enumByName(
-          TreasuryOpKind.values,
-          json['kind'],
-          TreasuryOpKind.adjust,
-        ),
-        reason: json['reason'] as String? ?? '',
-        goldDelta: json['goldDelta'] as int? ?? 0,
-        itemDeltas: {
-          for (final e
-              in (json['itemDeltas'] as Map<String, dynamic>? ?? const {})
-                  .entries)
-            e.key: e.value as int,
-        },
-        questId: json['questId'] as String?,
-        reverses: json['reverses'] as String?,
-        reversedBy: json['reversedBy'] as String?,
-      );
+  factory TreasuryOperation.fromJson(
+    Map<String, dynamic> json,
+  ) => TreasuryOperation(
+    id: json['id'] as String,
+    at: DateTime.parse(json['at'] as String),
+    kind: _enumByName(
+      TreasuryOpKind.values,
+      json['kind'],
+      TreasuryOpKind.adjust,
+    ),
+    reason: json['reason'] as String? ?? '',
+    goldDelta: json['goldDelta'] as int? ?? 0,
+    itemDeltas: {
+      for (final e
+          in (json['itemDeltas'] as Map<String, dynamic>? ?? const {}).entries)
+        e.key: e.value as int,
+    },
+    questId: json['questId'] as String?,
+    reverses: json['reverses'] as String?,
+    reversedBy: json['reversedBy'] as String?,
+  );
 
   final String id;
   final DateTime at;

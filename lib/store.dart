@@ -340,15 +340,22 @@ class AppStore extends ChangeNotifier {
     final goldLack = -(campaign.gold + goldDelta);
     if (goldLack > 0) lacks.add('золота $goldLack зм');
     for (final e in itemDeltas.entries) {
-      final have = campaign.treasury
-              .where((t) => t.ref == e.key)
-              .firstOrNull
-              ?.quantity ??
-          0;
+      final have = _qty(campaign, e.key);
       final lack = -(have + e.value);
       if (lack > 0) lacks.add('${e.key} ×$lack');
     }
     return lacks.isEmpty ? null : 'Не хватает: ${lacks.join(', ')}';
+  }
+
+  static int _qty(Campaign campaign, String ref) {
+    for (final t in campaign.treasury) {
+      if (t.ref == ref) return t.quantity;
+    }
+    return 0;
+  }
+
+  static Map<String, int> _negated(Map<String, int> deltas) {
+    return {for (final e in deltas.entries) e.key: -e.value};
   }
 
   /// Применяет операцию к балансу и казне и пишет её в журнал операций.
@@ -708,9 +715,7 @@ class AppStore extends ChangeNotifier {
       if (quest == null) return 'Квест не найден';
       return revertQuestRewards(quest);
     }
-    final itemDeltas = {
-      for (final e in op.itemDeltas.entries) e.key: -e.value,
-    };
+    final itemDeltas = _negated(op.itemDeltas);
     final shortage = treasuryShortage(
       campaign,
       goldDelta: -op.goldDelta,

@@ -81,7 +81,7 @@ class _TreasurySectionState extends State<TreasurySection> {
       context: context,
       builder: (_) => const _GoldAmountDialog(),
     );
-    if (result == null) return;
+    if (!mounted || result == null) return;
     final (amount, reason) = result;
     if (amount == 0) return;
     if (widget.store.adjustGold(amount, reason: reason)) return;
@@ -106,7 +106,9 @@ class _TreasurySectionState extends State<TreasurySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(title: tr(context, 'Операции казны', 'Treasury operations')),
+        SectionTitle(
+          title: tr(context, 'Операции казны', 'Treasury operations'),
+        ),
         if (ops.isEmpty)
           HintText(tr(context, 'Операций пока нет', 'No operations yet')),
         for (final op in ops)
@@ -128,7 +130,9 @@ class _TreasurySectionState extends State<TreasurySection> {
                 ),
                 if (op.reversedBy == null && op.kind != TreasuryOpKind.reverse)
                   TextButton(
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
                     onPressed: () => _undoOp(op),
                     child: Text(tr(context, 'Отменить', 'Undo')),
                   ),

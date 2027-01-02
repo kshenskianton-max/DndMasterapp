@@ -45,9 +45,8 @@ bool isConsumable(SrdItem item) =>
 /// Цена продажи в зм: половина цены каталога (правило 5e), целыми зм.
 /// null, если цена неизвестна или выручка меньше 1 зм.
 int? sellPriceGp(SrdItem item) {
-  final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$').firstMatch(
-    (item.cost ?? '').trim(),
-  );
+  final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$')
+      .firstMatch((item.cost ?? '').trim());
   if (match == null) return null;
   final amount = double.tryParse(match.group(1)!);
   if (amount == null) return null;

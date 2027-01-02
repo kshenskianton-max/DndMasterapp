@@ -8,7 +8,17 @@ import '../widgets.dart';
 import 'item_picker.dart';
 
 /// Группы казны: фиксированная таксономия, отображение по категории каталога.
-enum TreasuryGroup { potions, scrolls, magic, weapons, armor, other }
+/// Порядок групп — как в промте 06 (п. 3.4). Пустые группы не показываются.
+enum TreasuryGroup {
+  potions,
+  scrolls,
+  magic,
+  weapons,
+  armor,
+  consumables,
+  treasures,
+  other,
+}
 
 TreasuryGroup treasuryGroupOf(SrdItem? item) {
   if (item == null) return TreasuryGroup.other;
@@ -20,7 +30,8 @@ TreasuryGroup treasuryGroupOf(SrdItem? item) {
     'rod' ||
     'staff' ||
     'wand' => TreasuryGroup.magic,
-    'weapon' || 'ammunition' => TreasuryGroup.weapons,
+    'weapon' => TreasuryGroup.weapons,
+    'ammunition' => TreasuryGroup.consumables,
     'armor' => TreasuryGroup.armor,
     _ => TreasuryGroup.other,
   };
@@ -33,6 +44,12 @@ String treasuryGroupLabel(BuildContext context, TreasuryGroup group) =>
       TreasuryGroup.magic => tr(context, 'Магические предметы', 'Magic items'),
       TreasuryGroup.weapons => tr(context, 'Оружие', 'Weapons'),
       TreasuryGroup.armor => tr(context, 'Доспехи и щиты', 'Armor and shields'),
+      TreasuryGroup.consumables => tr(context, 'Расходуемые', 'Consumables'),
+      TreasuryGroup.treasures => tr(
+        context,
+        'Сокровища и драгоценности',
+        'Treasures and gems',
+      ),
       TreasuryGroup.other => tr(context, 'Прочее', 'Other'),
     };
 

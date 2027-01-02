@@ -398,8 +398,7 @@ class _QuestEditPageState extends State<QuestEditPage> {
     final xp = max(0, int.tryParse(text.trim()) ?? 0);
     setState(() {
       _steps = [
-        for (final s in _steps)
-          s.id == step.id ? s.copyWith(rewardXp: xp) : s,
+        for (final s in _steps) s.id == step.id ? s.copyWith(rewardXp: xp) : s,
       ];
     });
   }

@@ -365,11 +365,7 @@ class AppStore extends ChangeNotifier {
             () {
               final ch = c.characters[i];
               final share = step.splitEqual
-                  ? engine.partyXpShare(
-                      step.rewardXp,
-                      c.characters.length,
-                      i,
-                    )
+                  ? engine.partyXpShare(step.rewardXp, c.characters.length, i)
                   : step.rewardXp;
               if (share <= 0) return ch;
               granted[ch.id] = share;

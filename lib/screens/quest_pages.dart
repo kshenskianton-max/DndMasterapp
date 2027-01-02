@@ -7,7 +7,7 @@ import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
 
-/// Квестовая доска: список квестов кампании.
+/// Квесты: группы по статусу, карточка с этапами и наградами.
 class QuestsPage extends StatelessWidget {
   const QuestsPage({super.key, required this.store});
 
@@ -20,11 +20,36 @@ class QuestsPage extends StatelessWidget {
       builder: (context, _) {
         final campaign = store.activeCampaign;
         final quests = sortQuests(campaign?.quests ?? const <Quest>[]);
+        final currentId = quests
+            .where((q) => q.status == QuestStatus.active)
+            .firstOrNull
+            ?.id;
+        final groups = [
+          (QuestStatus.active, tr(context, 'ТЕКУЩИЕ', 'CURRENT')),
+          (QuestStatus.completed, tr(context, 'ВЫПОЛНЕННЫЕ', 'COMPLETED')),
+          (QuestStatus.failed, tr(context, 'ПРОВАЛЕННЫЕ', 'FAILED')),
+        ];
         return Scaffold(
-          appBar: AppBar(title: Text(tr(context, 'Квесты', 'Quests'))),
+          appBar: AppBar(
+            title: Text(tr(context, 'Квесты', 'Quests')),
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(22),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  tr(
+                    context,
+                    'Активных ${quests.where((q) => q.status == QuestStatus.active).length} из ${quests.length}',
+                    'Active ${quests.where((q) => q.status == QuestStatus.active).length} of ${quests.length}',
+                  ),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
+          ),
           floatingActionButton: FloatingActionButton.extended(
             icon: const Icon(Icons.add),
-            label: Text(tr(context, 'Квест', 'Quest')),
+            label: Text(tr(context, '+ Квест', '+ Quest')),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => QuestEditPage(store: store),
@@ -39,44 +64,156 @@ class QuestsPage extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.all(appGap),
                   children: [
-                    for (final quest in quests)
-                      AppCard(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                QuestEditPage(store: store, quest: quest),
+                    for (final (status, label) in groups)
+                      if (quests.any((q) => q.status == status)) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, bottom: 8),
+                          child: Text(
+                            label,
+                            style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              quest.title,
-                              style: Theme.of(context).textTheme.titleSmall,
+                        for (final quest in quests)
+                          if (quest.status == status)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _QuestCard(
+                                store: store,
+                                quest: quest,
+                                current: quest.id == currentId,
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Wrap(
-                              spacing: 8,
-                              children: [
-                                Chip(
-                                  label: Text(
-                                    questKindLabel(context, quest.kind),
-                                  ),
-                                ),
-                                Chip(
-                                  label: Text(
-                                    questStatusLabel(context, quest.status),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      ],
                   ],
                 ),
         );
       },
+    );
+  }
+}
+
+class _QuestCard extends StatelessWidget {
+  const _QuestCard({
+    required this.store,
+    required this.quest,
+    required this.current,
+  });
+
+  final AppStore store;
+  final Quest quest;
+  final bool current;
+
+  void _complete(BuildContext context) {
+    final updated = quest.copyWith(status: QuestStatus.completed);
+    store.saveQuest(updated);
+    store.grantQuestRewards(updated, questTitle: updated.title);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 5),
+          content: Text(
+            tr(
+              context,
+              'Опыт начислен группе: ${quest.rewardXp}',
+              'XP given to the party: ${quest.rewardXp}',
+            ),
+          ),
+          action: SnackBarAction(
+            label: tr(context, 'Отменить', 'Undo'),
+            onPressed: () {
+              store.revertQuestRewards(updated);
+              store.saveQuest(quest);
+            },
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final total = quest.steps.length;
+    final done = quest.steps.where((s) => s.done).length;
+    final rewards = [
+      if (quest.rewardXp > 0)
+        tr(context, '+${quest.rewardXp} опыта группе', '+${quest.rewardXp} XP'),
+      if (quest.rewardGold > 0)
+        tr(context, '${quest.rewardGold} зм в казну', '${quest.rewardGold} gp'),
+      if (quest.rewardItems.isNotEmpty)
+        tr(context, '${quest.rewardItems.length} предмет', '${quest.rewardItems.length} item'),
+    ];
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => QuestEditPage(store: store, quest: quest),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(quest.title, style: textTheme.titleSmall)),
+              if (current)
+                Text(
+                  tr(context, 'ТЕКУЩИЙ', 'CURRENT'),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: scheme.secondary,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            questKindLabel(context, quest.kind),
+            style: textTheme.labelSmall,
+          ),
+          if (quest.description.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              quest.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall,
+            ),
+          ],
+          if (total > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              tr(context, 'Этап $done из $total', 'Step $done of $total'),
+              style: textTheme.labelSmall,
+            ),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(value: done / total),
+          ],
+          if (rewards.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [for (final r in rewards) Chip(label: Text(r))],
+            ),
+          ],
+          if (quest.status == QuestStatus.active && !quest.rewardsGranted) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: () => _complete(context),
+              child: Text(
+                quest.rewardXp > 0
+                    ? tr(
+                        context,
+                        'Выполнен · +${quest.rewardXp} опыта группе',
+                        'Completed · +${quest.rewardXp} XP',
+                      )
+                    : tr(context, 'Выполнен', 'Completed'),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

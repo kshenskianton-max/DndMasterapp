@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
+
 import '../engine.dart';
 import '../models.dart';
 import '../store.dart';
@@ -10,6 +12,7 @@ import 'automation_pages.dart';
 import 'discover_pages.dart';
 import 'quest_pages.dart';
 import 'settings_page.dart';
+import 'battle_hub.dart';
 import 'plot_pages.dart';
 
 /// Вкладка «Кампания»: выбранная кампания, группа, квесты и заметки.
@@ -131,6 +134,77 @@ class _CampaignBody extends StatelessWidget {
             ],
           ),
         ),
+        _BoardPreview(store: store, campaign: campaign),
+        const SizedBox(height: appGap),
+        _CurrentQuest(store: store, campaign: campaign),
+        const SizedBox(height: appGap),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => QuestsPage(store: store)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.flag_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Квесты · активных $active из ${campaign.quests.length}',
+                    'Quests · $active of ${campaign.quests.length} active',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => BattleHubTab(store: store),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.casino_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Бой · участников ${campaign.battle.combatants.length}',
+                    'Battle · ${campaign.battle.combatants.length} combatants',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => NotesPage(store: store)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.edit_note_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Заметки · карточек ${campaign.notes.length}',
+                    'Notes · ${campaign.notes.length} cards',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
         const SizedBox(height: appGap),
         SegmentedButton<LevelMode>(
           segments: [
@@ -176,28 +250,6 @@ class _CampaignBody extends StatelessWidget {
             character: character,
             mode: campaign.levelMode,
           ),
-        SectionTitle(title: tr(context, 'Квесты', 'Quests')),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => QuestsPage(store: store)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.flag_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Активных: $active из ${campaign.quests.length}',
-                    'Active: $active of ${campaign.quests.length}',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
         SectionTitle(title: tr(context, 'Сюжет', 'Story')),
         AppCard(
           onTap: () => Navigator.of(context).push(
@@ -472,5 +524,151 @@ class CampaignsPage extends StatelessWidget {
       confirmLabel: tr(context, 'Удалить', 'Delete'),
     );
     if (ok) store.deleteCampaign(campaignId);
+  }
+}
+
+/// Мини-превью сюжетной доски: блоки масштабируются в рамку.
+class _BoardPreview extends StatelessWidget {
+  const _BoardPreview({required this.store, required this.campaign});
+
+  final AppStore store;
+  final Campaign campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    final blocks = campaign.plot.blocks;
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PlotBoardPage(store: store),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(context, 'СЮЖЕТНАЯ ДОСКА', 'PLOT BOARD'),
+            style: textTheme.labelSmall,
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 120,
+            child: blocks.isEmpty
+                ? Center(
+                    child: Text(
+                      tr(context, 'Добавьте первый блок', 'Add the first block'),
+                      style: textTheme.bodySmall,
+                    ),
+                  )
+                : LayoutBuilder(
+                    builder: (context, box) {
+                      var minX = double.infinity;
+                      var minY = double.infinity;
+                      var maxX = -double.infinity;
+                      var maxY = -double.infinity;
+                      for (final b in blocks) {
+                        minX = b.x < minX ? b.x : minX;
+                        minY = b.y < minY ? b.y : minY;
+                        maxX = b.x + 180 > maxX ? b.x + 180 : maxX;
+                        maxY = b.y + 110 > maxY ? b.y + 110 : maxY;
+                      }
+                      final scale = [
+                        box.maxWidth / (maxX - minX),
+                        120 / (maxY - minY),
+                      ].reduce((a, b) => a < b ? a : b);
+                      return Stack(
+                        children: [
+                          for (final b in blocks)
+                            Positioned(
+                              left: (b.x - minX) * scale,
+                              top: (b.y - minY) * scale,
+                              child: Container(
+                                width: 180 * scale,
+                                height: 110 * scale,
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: EsColors.labelPalette[
+                                          b.color.clamp(0, 5)],
+                                      width: 3,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              context,
+              '${blocks.length} блоков · открыть',
+              '${blocks.length} blocks · open',
+            ),
+            style: textTheme.labelSmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Текущий квест: первый активный, прогресс по этапам.
+class _CurrentQuest extends StatelessWidget {
+  const _CurrentQuest({required this.store, required this.campaign});
+
+  final AppStore store;
+  final Campaign campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final quest = campaign.quests
+        .where((q) => q.status == QuestStatus.active)
+        .firstOrNull;
+    if (quest == null) {
+      return AppCard(
+        child: Text(
+          tr(context, 'Активных квестов нет', 'No active quests'),
+          style: textTheme.bodySmall,
+        ),
+      );
+    }
+    final total = quest.steps.length;
+    final done = quest.steps.where((s) => s.done).length;
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => QuestEditPage(store: store, quest: quest),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(context, 'ТЕКУЩИЙ КВЕСТ', 'CURRENT QUEST'),
+            style: textTheme.labelSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(quest.title, style: textTheme.titleSmall),
+          if (total > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              tr(context, 'Этап $done из $total', 'Step $done of $total'),
+              style: textTheme.labelSmall,
+            ),
+            const SizedBox(height: 4),
+            LinearProgressIndicator(value: done / total),
+          ],
+        ],
+      ),
+    );
   }
 }

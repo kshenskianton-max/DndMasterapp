@@ -263,6 +263,8 @@ class Note {
     required this.body,
     required this.category,
     required this.updatedAt,
+    this.blockIds = const [],
+    this.secret = '',
   });
 
   factory Note.fromJson(Map<String, dynamic> json) => Note(
@@ -275,6 +277,11 @@ class Note {
       NoteCategory.other,
     ),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
+    blockIds: [
+      for (final id in json['blockIds'] as List<dynamic>? ?? const [])
+        id as String,
+    ],
+    secret: json['secret'] as String? ?? '',
   );
 
   final String id;
@@ -283,12 +290,20 @@ class Note {
   final NoteCategory category;
   final DateTime updatedAt;
 
+  /// Блоки сюжетной доски, к которым привязана карточка.
+  final List<String> blockIds;
+
+  /// Секрет: видит только мастер, открывается отдельным действием.
+  final String secret;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
     'body': body,
     'category': category.name,
     'updatedAt': updatedAt.toIso8601String(),
+    'blockIds': blockIds,
+    'secret': secret,
   };
 }
 
@@ -304,6 +319,8 @@ class MapMarker {
     required this.y,
     this.note = '',
     this.distanceKm,
+    this.size = 24,
+    this.color = 0,
   });
 
   factory MapMarker.fromJson(Map<String, dynamic> json) => MapMarker(
@@ -314,6 +331,8 @@ class MapMarker {
     y: (json['y'] as num).toDouble(),
     note: json['note'] as String? ?? '',
     distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+    size: (json['size'] as num? ?? 24).toDouble(),
+    color: json['color'] as int? ?? 0,
   );
 
   final String id;
@@ -326,10 +345,18 @@ class MapMarker {
   /// Расстояние до метки в километрах, задаётся Мастером вручную.
   final double? distanceKm;
 
+  /// Размер маркера в px (слайдер «мелкая — крупная»).
+  final double size;
+
+  /// Индекс цвета метки в палитре (0..5).
+  final int color;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'kind': kind.name,
+    'size': size,
+    'color': color,
     'x': x,
     'y': y,
     'note': note,
@@ -387,6 +414,38 @@ class CampaignMap {
   };
 }
 
+class MapLocation {
+  const MapLocation({
+    required this.id,
+    required this.name,
+    this.map = const CampaignMap(),
+  });
+
+  factory MapLocation.fromJson(Map<String, dynamic> json) => MapLocation(
+    id: json['id'] as String,
+    name: json['name'] as String? ?? '',
+    map: json['map'] == null
+        ? const CampaignMap()
+        : CampaignMap.fromJson(json['map'] as Map<String, dynamic>),
+  );
+
+  final String id;
+  final String name;
+  final CampaignMap map;
+
+  MapLocation copyWith({String? name, CampaignMap? map}) => MapLocation(
+    id: id,
+    name: name ?? this.name,
+    map: map ?? this.map,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'map': map.toJson(),
+  };
+}
+
 class Campaign {
   const Campaign({
     required this.id,
@@ -404,6 +463,7 @@ class Campaign {
     this.loot = const [],
     this.log = const [],
     this.battle = const BattleState(),
+    this.locations = const [],
   });
 
   factory Campaign.fromJson(Map<String, dynamic> json) => Campaign(
@@ -431,6 +491,7 @@ class Campaign {
     battle: json['battle'] == null
         ? const BattleState()
         : BattleState.fromJson(json['battle'] as Map<String, dynamic>),
+    locations: _readList(json['locations'], MapLocation.fromJson),
   );
 
   final String id;
@@ -455,6 +516,9 @@ class Campaign {
   /// Активный набор существ, участники и состояние поля боя.
   final BattleState battle;
 
+  /// Локации кампании (вкладки карты после «Глобальной»).
+  final List<MapLocation> locations;
+
   Campaign copyWith({
     String? name,
     String? description,
@@ -469,6 +533,7 @@ class Campaign {
     List<String>? loot,
     List<CampaignLogEntry>? log,
     BattleState? battle,
+    List<MapLocation>? locations,
   }) => Campaign(
     id: id,
     name: name ?? this.name,
@@ -485,6 +550,7 @@ class Campaign {
     loot: loot ?? this.loot,
     log: log ?? this.log,
     battle: battle ?? this.battle,
+    locations: locations ?? this.locations,
   );
 
   Map<String, dynamic> toJson() => {
@@ -503,6 +569,7 @@ class Campaign {
     'loot': loot,
     'log': [for (final entry in log) entry.toJson()],
     'battle': battle.toJson(),
+    'locations': [for (final l in locations) l.toJson()],
   };
 }
 
@@ -688,6 +755,8 @@ class CampaignLogEntry {
 }
 
 /// Блок сюжетной доски: название и текст, позиция на холсте.
+enum PlotStatus { notStarted, current, done }
+
 class PlotBlock {
   const PlotBlock({
     required this.id,
@@ -695,6 +764,8 @@ class PlotBlock {
     required this.text,
     required this.x,
     required this.y,
+    this.color = 3,
+    this.status = PlotStatus.notStarted,
   });
 
   factory PlotBlock.fromJson(Map<String, dynamic> json) => PlotBlock(
@@ -703,6 +774,12 @@ class PlotBlock {
     text: json['text'] as String? ?? '',
     x: (json['x'] as num? ?? 0).toDouble(),
     y: (json['y'] as num? ?? 0).toDouble(),
+    color: json['color'] as int? ?? 3,
+    status: _enumByName(
+      PlotStatus.values,
+      json['status'],
+      PlotStatus.notStarted,
+    ),
   );
 
   final String id;
@@ -711,14 +788,26 @@ class PlotBlock {
   final double x;
   final double y;
 
-  PlotBlock copyWith({String? title, String? text, double? x, double? y}) =>
-      PlotBlock(
-        id: id,
-        title: title ?? this.title,
-        text: text ?? this.text,
-        x: x ?? this.x,
-        y: y ?? this.y,
-      );
+  /// Индекс цвета блока в палитре меток (0..5).
+  final int color;
+  final PlotStatus status;
+
+  PlotBlock copyWith({
+    String? title,
+    String? text,
+    double? x,
+    double? y,
+    int? color,
+    PlotStatus? status,
+  }) => PlotBlock(
+    id: id,
+    title: title ?? this.title,
+    text: text ?? this.text,
+    x: x ?? this.x,
+    y: y ?? this.y,
+    color: color ?? this.color,
+    status: status ?? this.status,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -726,6 +815,8 @@ class PlotBlock {
     'text': text,
     'x': x,
     'y': y,
+    'color': color,
+    'status': status.name,
   };
 }
 

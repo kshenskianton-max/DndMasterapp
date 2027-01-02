@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../image_picker_util.dart';
+import '../design/tokens.dart';
 import '../image_store.dart';
 import '../models.dart';
 import '../store.dart';
@@ -25,6 +26,9 @@ class MapTab extends StatefulWidget {
 class _MapTabState extends State<MapTab> {
   bool _moveParty = false;
 
+  /// null — глобальная карта; иначе id локации.
+  String? _locationId;
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -44,7 +48,11 @@ class _MapTabState extends State<MapTab> {
             ),
           );
         }
-        final map = campaign.map;
+        if (_locationId != null &&
+            !campaign.locations.any((l) => l.id == _locationId)) {
+          _locationId = null;
+        }
+        final map = widget.store.mapFor(campaign, _locationId);
         return Scaffold(
           appBar: AppBar(
             title: Text(tr(context, 'Карта', 'Map')),
@@ -60,7 +68,8 @@ class _MapTabState extends State<MapTab> {
                 onPressed: () => editImage(
                   context,
                   current: map.imageRef,
-                  apply: widget.store.setMapImage,
+                  apply: (ref) =>
+                      widget.store.setMapImage(ref, locationId: _locationId),
                 ),
               ),
               IconButton(
@@ -81,6 +90,7 @@ class _MapTabState extends State<MapTab> {
           ),
           body: Column(
             children: [
+              _tabsRow(context, campaign),
               Padding(
                 padding: const EdgeInsets.all(appGap),
                 child: HintText(
@@ -133,12 +143,20 @@ class _MapTabState extends State<MapTab> {
 
   void _onCellTap(BuildContext context, CampaignMap map, Offset cell) {
     if (_moveParty) {
-      widget.store.updateMap(map.copyWith(partyX: cell.dx, partyY: cell.dy));
+      widget.store.updateMap(
+        map.copyWith(partyX: cell.dx, partyY: cell.dy),
+        locationId: _locationId,
+      );
       return;
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MarkerPage(store: widget.store, x: cell.dx, y: cell.dy),
+        builder: (_) => MarkerPage(
+          store: widget.store,
+          x: cell.dx,
+          y: cell.dy,
+          locationId: _locationId,
+        ),
       ),
     );
   }
@@ -146,7 +164,11 @@ class _MapTabState extends State<MapTab> {
   void _editMarker(BuildContext context, MapMarker marker) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MarkerPage(store: widget.store, marker: marker),
+        builder: (_) => MarkerPage(
+          store: widget.store,
+          marker: marker,
+          locationId: _locationId,
+        ),
       ),
     );
   }
@@ -160,7 +182,101 @@ class _MapTabState extends State<MapTab> {
     );
     final value = double.tryParse((text ?? '').replaceAll(',', '.'));
     if (value == null || value <= 0) return;
-    widget.store.updateMap(map.copyWith(kmPerCell: value));
+    widget.store.updateMap(
+      map.copyWith(kmPerCell: value),
+      locationId: _locationId,
+    );
+  }
+
+  Widget _tabsRow(BuildContext context, Campaign campaign) {
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: appGap),
+        children: [
+          _mapTab(
+            context,
+            label: tr(context, 'Глобальная', 'Global'),
+            selected: _locationId == null,
+            onTap: () => setState(() => _locationId = null),
+          ),
+          for (final location in campaign.locations)
+            _mapTab(
+              context,
+              label: location.name,
+              selected: _locationId == location.id,
+              onTap: () => setState(() => _locationId = location.id),
+              onLongPress: () => _removeLocation(context, location.id),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: () => _addLocation(context),
+              child: Text(tr(context, '+ Локация', '+ Location')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mapTab(
+    BuildContext context, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+    VoidCallback? onLongPress,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Material(
+        color: selected ? scheme.surfaceContainerHighest : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addLocation(BuildContext context) async {
+    final name = await promptText(
+      context,
+      title: tr(context, 'Новая локация', 'New location'),
+      label: tr(context, 'Например, Вайлдхейвен', 'For example, Wildhaven'),
+    );
+    if (name == null || name.trim().isEmpty) return;
+    final id = widget.store.addLocation(name.trim());
+    setState(() => _locationId = id);
+  }
+
+  Future<void> _removeLocation(BuildContext context, String id) async {
+    final ok = await confirmDialog(
+      context,
+      title: tr(context, 'Удалить локацию?', 'Delete location?'),
+      message: tr(context, 'Карта и метки локации будут удалены', 'Map and markers will be deleted'),
+      confirmLabel: tr(context, 'Удалить', 'Delete'),
+    );
+    if (!ok) return;
+    widget.store.removeLocation(id);
+    if (_locationId == id) setState(() => _locationId = null);
   }
 
   void _showList(BuildContext context, CampaignMap map) {
@@ -274,7 +390,7 @@ class _MapCanvas extends StatelessWidget {
             for (final marker in map.markers)
               Positioned(
                 left: marker.x * cellPx - 70,
-                top: marker.y * cellPx - 42,
+                top: marker.y * cellPx - marker.size / 2 - 24,
                 width: 140,
                 child: IgnorePointer(
                   child: Center(child: _MarkerLabel(text: marker.name)),
@@ -282,18 +398,27 @@ class _MapCanvas extends StatelessWidget {
               ),
             for (final marker in map.markers)
               Positioned(
-                left: marker.x * cellPx - 14,
-                top: marker.y * cellPx - 14,
+                left: marker.x * cellPx - marker.size / 2,
+                top: marker.y * cellPx - marker.size / 2,
                 child: GestureDetector(
                   key: ValueKey(marker.id),
                   onTap: () => onMarkerTap(marker),
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: scheme.secondaryContainer,
+                  child: Container(
+                    width: marker.size,
+                    height: marker.size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: scheme.surfaceContainerHighest,
+                      border: Border.all(
+                        color: scheme.outlineVariant,
+                        width: 1,
+                      ),
+                    ),
+                    alignment: Alignment.center,
                     child: Icon(
-                      markerIcon(marker.kind),
-                      size: 16,
-                      color: scheme.onSecondaryContainer,
+                      Icons.place,
+                      size: marker.size * 0.6,
+                      color: EsColors.labelPalette[marker.color.clamp(0, 5)],
                     ),
                   ),
                 ),
@@ -304,8 +429,8 @@ class _MapCanvas extends StatelessWidget {
               child: IgnorePointer(
                 child: CircleAvatar(
                   radius: 16,
-                  backgroundColor: scheme.primary,
-                  child: Icon(Icons.groups, size: 18, color: scheme.onPrimary),
+                  backgroundColor: EsColors.labelPalette[4],
+                  child: Icon(Icons.groups, size: 18, color: scheme.surface),
                 ),
               ),
             ),
@@ -391,12 +516,16 @@ class MarkerPage extends StatefulWidget {
     this.marker,
     this.x = 0,
     this.y = 0,
+    this.locationId,
   });
 
   final AppStore store;
   final MapMarker? marker;
   final double x;
   final double y;
+
+  /// Вкладка карты: null — глобальная, иначе локация.
+  final String? locationId;
 
   @override
   State<MarkerPage> createState() => _MarkerPageState();
@@ -415,6 +544,8 @@ class _MarkerPageState extends State<MarkerPage> {
         : _fmt(widget.marker!.distanceKm!),
   );
   late MarkerKind _kind = widget.marker?.kind ?? MarkerKind.other;
+  late double _size = widget.marker?.size ?? 24;
+  late int _color = widget.marker?.color ?? 0;
 
   @override
   void dispose() {
@@ -424,7 +555,12 @@ class _MarkerPageState extends State<MarkerPage> {
     super.dispose();
   }
 
-  CampaignMap? get _map => widget.store.activeCampaign?.map;
+  CampaignMap? get _map {
+    final campaign = widget.store.activeCampaign;
+    return campaign == null
+        ? null
+        : widget.store.mapFor(campaign, widget.locationId);
+  }
 
   void _save() {
     final map = _map;
@@ -440,11 +576,16 @@ class _MarkerPageState extends State<MarkerPage> {
       y: old?.y ?? widget.y,
       note: _note.text.trim(),
       distanceKm: distanceText.isEmpty ? null : double.tryParse(distanceText),
+      size: _size,
+      color: _color,
     );
     final markers = old == null
         ? [...map.markers, marker]
         : [for (final m in map.markers) m.id == old.id ? marker : m];
-    widget.store.updateMap(map.copyWith(markers: markers));
+    widget.store.updateMap(
+      map.copyWith(markers: markers),
+      locationId: widget.locationId,
+    );
     Navigator.of(context).pop();
   }
 
@@ -466,6 +607,7 @@ class _MarkerPageState extends State<MarkerPage> {
             if (m.id != old.id) m,
         ],
       ),
+      locationId: widget.locationId,
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -542,6 +684,57 @@ class _MarkerPageState extends State<MarkerPage> {
               labelText: tr(context, 'Заметка', 'Note'),
               alignLabelWithHint: true,
             ),
+          ),
+          const SizedBox(height: appGap),
+          Row(
+            children: [
+              Text(tr(context, 'Размер', 'Size'), style: Theme.of(context).textTheme.labelSmall),
+              const Spacer(),
+              Text('${_size.round()} px', style: Theme.of(context).textTheme.labelSmall),
+            ],
+          ),
+          Slider(
+            min: 14,
+            max: 36,
+            value: _size,
+            onChanged: (v) => setState(() => _size = v),
+          ),
+          Row(
+            children: [
+              Text(tr(context, 'мелкая', 'small'), style: Theme.of(context).textTheme.labelSmall),
+              const Spacer(),
+              Text(tr(context, 'крупная', 'large'), style: Theme.of(context).textTheme.labelSmall),
+            ],
+          ),
+          const SizedBox(height: appGap),
+          Text(tr(context, 'Цвет', 'Color'), style: Theme.of(context).textTheme.labelSmall),
+          Row(
+            children: [
+              for (var i = 0; i < EsColors.labelPalette.length; i++)
+                GestureDetector(
+                  onTap: () => setState(() => _color = i),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: EsColors.labelPalette[i],
+                          border: _color == i
+                              ? Border.all(
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                  width: 2,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

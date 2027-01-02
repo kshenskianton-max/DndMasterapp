@@ -30,11 +30,11 @@ class _BattleHubTabState extends State<BattleHubTab> {
               segments: [
                 ButtonSegment<int>(
                   value: 0,
-                  label: Text(tr(context, 'Энкаунтеры', 'Encounters')),
+                  label: Text(tr(context, 'Участники', 'Members')),
                 ),
                 ButtonSegment<int>(
                   value: 1,
-                  label: Text(tr(context, 'Поле боя', 'Battlefield')),
+                  label: Text(tr(context, 'Карта боя', 'Battle map')),
                 ),
               ],
               selected: {_part},

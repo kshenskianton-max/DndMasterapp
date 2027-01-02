@@ -216,10 +216,18 @@ class _EncounterBody extends StatelessWidget {
                     Text(
                       tr(
                         context,
-                        'Раунд ${battle.round}. Ход: ${currentName ?? '—'}',
-                        'Round ${battle.round}. Turn: ${currentName ?? '—'}',
+                        'Раунд ${battle.round} · ${battle.combatants.length} участников',
+                        'Round ${battle.round} · ${battle.combatants.length} combatants',
                       ),
                       style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      tr(
+                        context,
+                        'Ход ${order.indexWhere((c) => c.id == current) + 1} из ${order.length}${currentName == null ? '' : ': $currentName'}',
+                        'Turn ${order.indexWhere((c) => c.id == current) + 1} of ${order.length}${currentName == null ? '' : ': $currentName'}',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: appGap),
                     Wrap(
@@ -247,8 +255,19 @@ class _EncounterBody extends StatelessWidget {
                     Text(tr(context, 'Бой не начат', 'Battle not started')),
                     const SizedBox(height: appGap),
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
                       onPressed: battle.combatants.isEmpty ? null : _start,
-                      child: Text(tr(context, 'Начать бой', 'Start battle')),
+                      child: Text(
+                        battle.combatants.isEmpty
+                            ? tr(
+                                context,
+                                'Начать бой · добавьте участников',
+                                'Start battle · add combatants',
+                              )
+                            : tr(context, 'Начать бой', 'Start battle'),
+                      ),
                     ),
                   ],
                 ),
@@ -379,26 +398,113 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
 
   static const double _cell = 44;
 
-  Future<void> _editGrid(BuildContext context, BattleState battle) async {
-    final text = await promptText(
-      context,
-      title: tr(
-        context,
-        'Поле: ширина x высота x футы',
-        'Grid: width x height x feet',
+  /// Форма и размер поля: квадрат, 3:2 или вытянутое 1:2; размер — длинная сторона.
+  Future<void> _setupGrid(BuildContext context, BattleState battle) async {
+    var shape = 0;
+    var size = 16;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheet) {
+          final scheme = Theme.of(context).colorScheme;
+          final cols = shape == 2 ? (size / 2).round() : size;
+          final rows = switch (shape) {
+            1 => (size * 2 / 3).round(),
+            _ => size,
+          };
+          final tiles = [
+            (tr(context, 'Квадрат', 'Square'), 36.0, 36.0),
+            (tr(context, 'Прямоугольник', 'Rectangle'), 42.0, 28.0),
+            (tr(context, 'Вытянутое', 'Tall'), 24.0, 48.0),
+          ];
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(appGap, 0, appGap, appGap),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      for (var i = 0; i < tiles.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 96),
+                              backgroundColor: shape == i
+                                  ? scheme.surfaceContainerHighest
+                                  : null,
+                            ),
+                            onPressed: () => setSheet(() => shape = i),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: tiles[i].$2,
+                                  height: tiles[i].$3,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: scheme.onSurface,
+                                      width: 1.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  tiles[i].$1,
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: appGap),
+                  SegmentedButton<int>(
+                    segments: [
+                      ButtonSegment<int>(
+                        value: 10,
+                        label: Text(tr(context, 'Мелкий 10', 'Small 10')),
+                      ),
+                      ButtonSegment<int>(
+                        value: 16,
+                        label: Text(tr(context, 'Средний 16', 'Medium 16')),
+                      ),
+                      ButtonSegment<int>(
+                        value: 24,
+                        label: Text(tr(context, 'Большой 24', 'Large 24')),
+                      ),
+                    ],
+                    selected: {size},
+                    onSelectionChanged: (s) => setSheet(() => size = s.first),
+                  ),
+                  const SizedBox(height: appGap),
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () {
+                      widget.store.setBattleGrid(cols: cols, rows: rows);
+                      Navigator.of(sheetContext).pop();
+                    },
+                    child: Text(
+                      tr(
+                        context,
+                        'Создать поле · $cols × $rows',
+                        'Create grid · $cols × $rows',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
-      label: tr(context, 'Например 20x15x5', 'For example 20x15x5'),
-      initial: '${battle.cols}x${battle.rows}x${battle.cellFeet}',
     );
-    if (text == null) return;
-    final parts = text
-        .split(RegExp(r'[xх×*]'))
-        .map((p) => int.tryParse(p.trim()));
-    final list = parts.toList();
-    if (list.length != 3 || list.any((v) => v == null || v < 1)) return;
-    final cols = math.min(60, list[0]!);
-    final rows = math.min(60, list[1]!);
-    widget.store.setBattleGrid(cols: cols, rows: rows, cellFeet: list[2]!);
   }
 
   void _onCellTap(BuildContext context, BattleState battle, int x, int y) {
@@ -446,7 +552,7 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
       IconButton(
         tooltip: tr(context, 'Размер поля', 'Grid size'),
         icon: const Icon(Icons.aspect_ratio),
-        onPressed: () => _editGrid(context, battle),
+        onPressed: () => _setupGrid(context, battle),
       ),
       IconButton(
         tooltip: tr(context, 'Фон поля', 'Field background'),
@@ -553,11 +659,8 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
             ),
           ),
           Expanded(
-            child: InteractiveViewer(
-              minScale: 0.5,
-              maxScale: 3,
-              constrained: false,
-              boundaryMargin: const EdgeInsets.all(120),
+            child: FittedBox(
+              fit: BoxFit.contain,
               child: Padding(
                 padding: const EdgeInsets.all(appGap),
                 child: Stack(
@@ -607,6 +710,7 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
     int y,
     ColorScheme scheme,
   ) {
+    final dotOnly = battle.cols >= 24 || battle.rows >= 24;
     final isCurrent = token != null && token.id == battle.currentId;
     final isSelected = token != null && token.id == _selected;
     return GestureDetector(
@@ -621,8 +725,8 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
         child: token == null
             ? null
             : Container(
-                width: _BattlefieldTabState._cell - 6,
-                height: _BattlefieldTabState._cell - 6,
+                width: dotOnly ? 8 : _BattlefieldTabState._cell - 6,
+                height: dotOnly ? 8 : _BattlefieldTabState._cell - 6,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: token.isPlayer ? scheme.primary : scheme.error,
@@ -634,7 +738,9 @@ class _BattlefieldTabState extends State<BattlefieldTab> {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: dotOnly
+                    ? null
+                    : Text(
                   _initials(token.name),
                   style: TextStyle(
                     color: token.isPlayer ? scheme.onPrimary : scheme.onError,

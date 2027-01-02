@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
 import '../models.dart';
 import '../store.dart';
 import '../widgets.dart';
@@ -330,6 +331,22 @@ List<PlotLink> _linksAfterMove(
   return result;
 }
 
+String _statusLabel(BuildContext context, PlotStatus status) =>
+    switch (status) {
+      PlotStatus.notStarted => tr(context, 'не начат', 'not started'),
+      PlotStatus.current => tr(context, 'текущий', 'current'),
+      PlotStatus.done => tr(context, 'сыграно', 'played'),
+    };
+
+Color _statusTone(PlotStatus status) => switch (status) {
+  PlotStatus.notStarted => EsColors.labelPalette[5],
+  PlotStatus.current => EsColors.labelPalette[1],
+  PlotStatus.done => EsColors.labelPalette[2],
+};
+
+Color _blockTone(int index) =>
+    EsColors.labelPalette[index.clamp(0, EsColors.labelPalette.length - 1)];
+
 class _BlockCard extends StatelessWidget {
   const _BlockCard({
     required this.number,
@@ -359,54 +376,74 @@ class _BlockCard extends StatelessWidget {
       child: Container(
         width: _blockW,
         height: _blockH,
-        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: scheme.outlineVariant),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 11,
-                  backgroundColor: scheme.primary,
-                  child: Text(
-                    '$number',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: scheme.onPrimary,
-                    ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 3, color: _blockTone(block.color)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 8, 8, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              block.title.isEmpty ? '—' : block.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleSmall,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          CircleAvatar(
+                            radius: 9.5,
+                            backgroundColor: scheme.onSurface,
+                            child: Text(
+                              '$number',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: scheme.surface,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Expanded(
+                        child: Text(
+                          block.text,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                      Text(
+                        _statusLabel(context, block.status),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: _statusTone(block.status),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    block.title.isEmpty ? '—' : block.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleSmall,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: Text(
-                block.text,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+/// Блок доски: вкладки «Описание», «Карточки» (заметки), «Связи» (соседи).
 class PlotBlockPage extends StatefulWidget {
   const PlotBlockPage({super.key, required this.store, required this.blockId});
 
@@ -425,6 +462,9 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
   late final TextEditingController _text = TextEditingController(
     text: _initial?.text ?? '',
   );
+  late int _color = _initial?.color ?? 3;
+  late PlotStatus _status = _initial?.status ?? PlotStatus.notStarted;
+  int _tab = 0;
 
   PlotBlock? _find() {
     for (final b in _plotOf(widget.store).blocks) {
@@ -448,7 +488,12 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
         blocks: [
           for (final b in plot.blocks)
             b.id == widget.blockId
-                ? b.copyWith(title: _title.text.trim(), text: _text.text)
+                ? b.copyWith(
+                    title: _title.text.trim(),
+                    text: _text.text,
+                    color: _color,
+                    status: _status,
+                  )
                 : b,
         ],
       ),
@@ -482,11 +527,96 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  void _setNoteLink(Note note, bool linked) {
+    widget.store.saveNote(
+      Note(
+        id: note.id,
+        title: note.title,
+        body: note.body,
+        category: note.category,
+        updatedAt: note.updatedAt,
+        secret: note.secret,
+        blockIds: [
+          for (final id in note.blockIds)
+            if (id != widget.blockId) id,
+          if (linked) widget.blockId,
+        ],
+      ),
+    );
+  }
+
+  Future<void> _attachNotes() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialog) {
+          final notes =
+              widget.store.activeCampaign?.notes ?? const <Note>[];
+          return AlertDialog(
+            title: Text(tr(context, 'Карточки блока', 'Block cards')),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: notes.isEmpty
+                  ? HintText(tr(context, 'Заметок пока нет', 'No notes yet'))
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final note in notes)
+                          CheckboxListTile(
+                            value: note.blockIds.contains(widget.blockId),
+                            title: Text(note.title),
+                            subtitle: Text(
+                              noteCategoryLabel(context, note.category),
+                            ),
+                            onChanged: (v) {
+                              _setNoteLink(note, v ?? false);
+                              setDialog(() {});
+                            },
+                          ),
+                      ],
+                    ),
+            ),
+            actions: [
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(tr(context, 'Готово', 'Done')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final plot = _plotOf(widget.store);
+    final index = plot.blocks.indexWhere((b) => b.id == widget.blockId);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final cards =
+        widget.store.activeCampaign?.notes
+            .where((n) => n.blockIds.contains(widget.blockId))
+            .toList() ??
+        const <Note>[];
+    final neighbours = <(int, PlotBlock)>[];
+    for (final l in plot.links) {
+      String? other;
+      if (l.fromId == widget.blockId) other = l.toId;
+      if (l.toId == widget.blockId) other = l.fromId;
+      if (other == null) continue;
+      for (var i = 0; i < plot.blocks.length; i++) {
+        if (plot.blocks[i].id == other) neighbours.add((i + 1, plot.blocks[i]));
+      }
+    }
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(context, 'Блок', 'Block')),
+        title: Text(
+          index < 0
+              ? tr(context, 'Блок', 'Block')
+              : tr(context, 'Блок ${index + 1}', 'Block ${index + 1}'),
+        ),
         actions: [
           IconButton(
             tooltip: tr(context, 'Удалить', 'Delete'),
@@ -503,22 +633,163 @@ class _PlotBlockPageState extends State<PlotBlockPage> {
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [
-          TextField(
-            controller: _title,
-            decoration: InputDecoration(
-              labelText: tr(context, 'Название', 'Title'),
-            ),
+          SegmentedButton<int>(
+            segments: [
+              ButtonSegment<int>(
+                value: 0,
+                label: Text(tr(context, 'Описание', 'Description')),
+              ),
+              ButtonSegment<int>(
+                value: 1,
+                label: Text(tr(context, 'Карточки ${cards.length}', 'Cards ${cards.length}')),
+              ),
+              ButtonSegment<int>(
+                value: 2,
+                label: Text(tr(context, 'Связи ${neighbours.length}', 'Links ${neighbours.length}')),
+              ),
+            ],
+            selected: {_tab},
+            onSelectionChanged: (s) => setState(() => _tab = s.first),
           ),
           const SizedBox(height: appGap),
-          TextField(
-            controller: _text,
-            minLines: 5,
-            maxLines: 15,
-            decoration: InputDecoration(
-              labelText: tr(context, 'Описание', 'Description'),
-              alignLabelWithHint: true,
+          if (_tab == 0) ...[
+            SegmentedButton<PlotStatus>(
+              segments: [
+                for (final status in PlotStatus.values)
+                  ButtonSegment<PlotStatus>(
+                    value: status,
+                    label: Text(_statusLabel(context, status)),
+                  ),
+              ],
+              selected: {_status},
+              onSelectionChanged: (s) => setState(() => _status = s.first),
             ),
-          ),
+            const SizedBox(height: appGap),
+            Row(
+              children: [
+                for (var i = 0; i < EsColors.labelPalette.length; i++)
+                  GestureDetector(
+                    onTap: () => setState(() => _color = i),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: EsColors.labelPalette[i],
+                            border: _color == i
+                                ? Border.all(color: scheme.onSurface, width: 2)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: appGap),
+            TextField(
+              controller: _title,
+              decoration: InputDecoration(
+                labelText: tr(context, 'Название', 'Title'),
+              ),
+            ),
+            const SizedBox(height: appGap),
+            TextField(
+              controller: _text,
+              minLines: 4,
+              maxLines: 12,
+              decoration: InputDecoration(
+                labelText: tr(context, 'Описание мастера', 'Master description'),
+                alignLabelWithHint: true,
+              ),
+            ),
+          ],
+          if (_tab == 1) ...[
+            Text(
+              tr(context, 'ИЗ ЗАМЕТОК', 'FROM NOTES'),
+              style: textTheme.labelSmall,
+            ),
+            const SizedBox(height: 8),
+            if (cards.isEmpty)
+              HintText(tr(context, 'Карточек пока нет', 'No cards yet')),
+            for (final note in cards)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(note.title, style: textTheme.titleSmall),
+                      ),
+                      Text(
+                        noteCategoryLabel(context, note.category),
+                        style: textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+              onPressed: _attachNotes,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(tr(context, 'Привязать карточку', 'Attach card')),
+            ),
+            const SizedBox(height: 8),
+            HintText(
+              tr(
+                context,
+                'Карточки лежат отдельно от описания блока.',
+                'Cards are kept apart from the block description.',
+              ),
+            ),
+          ],
+          if (_tab == 2) ...[
+            Text(
+              tr(context, 'СОСЕДНИЕ БЛОКИ', 'NEIGHBOURS'),
+              style: textTheme.labelSmall,
+            ),
+            const SizedBox(height: 8),
+            if (neighbours.isEmpty)
+              HintText(
+                tr(
+                  context,
+                  'Блок ни с чем не касается. Подведите край к соседнему блоку.',
+                  'Nothing touches this block. Move an edge next to another block.',
+                ),
+              ),
+            for (final (number, block) in neighbours)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 9.5,
+                        backgroundColor: scheme.onSurface,
+                        child: Text(
+                          '$number',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: scheme.surface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          block.title.isEmpty ? '—' : block.title,
+                          style: textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

@@ -578,19 +578,75 @@ class AppStore extends ChangeNotifier {
 
   // Карта
 
-  void updateMap(CampaignMap map) {
-    _editActive((c) => c.copyWith(map: map));
+  /// Карта выбранной вкладки: глобальная (null) или локация.
+  CampaignMap mapFor(Campaign campaign, String? locationId) {
+    if (locationId == null) return campaign.map;
+    for (final l in campaign.locations) {
+      if (l.id == locationId) return l.map;
+    }
+    return campaign.map;
+  }
+
+  void updateMap(CampaignMap map, {String? locationId}) {
+    _editActive(
+      (c) => locationId == null
+          ? c.copyWith(map: map)
+          : c.copyWith(
+              locations: [
+                for (final l in c.locations)
+                  l.id == locationId ? l.copyWith(map: map) : l,
+              ],
+            ),
+    );
   }
 
   /// Задаёт картинку карты. Прежний файл удаляется, если он заменён.
-  void setMapImage(String? ref) {
-    final old = activeCampaign?.map.imageRef;
+  void setMapImage(String? ref, {String? locationId}) {
+    final campaign = activeCampaign;
+    final old = campaign == null
+        ? null
+        : mapFor(campaign, locationId).imageRef;
     if (old != null && old != ref) ImageStore.delete(old);
+    updateMap(
+      ref == null
+          ? mapFor(campaign!, locationId).copyWith(clearImage: true)
+          : mapFor(campaign!, locationId).copyWith(imageRef: ref),
+      locationId: locationId,
+    );
+  }
+
+  /// Новая локация; возвращает её id.
+  String addLocation(String name) {
+    final id = newId();
     _editActive(
       (c) => c.copyWith(
-        map: ref == null
-            ? c.map.copyWith(clearImage: true)
-            : c.map.copyWith(imageRef: ref),
+        locations: [
+          ...c.locations,
+          MapLocation(id: id, name: name),
+        ],
+      ),
+    );
+    return id;
+  }
+
+  void renameLocation(String locationId, String name) {
+    _editActive(
+      (c) => c.copyWith(
+        locations: [
+          for (final l in c.locations)
+            l.id == locationId ? l.copyWith(name: name) : l,
+        ],
+      ),
+    );
+  }
+
+  void removeLocation(String locationId) {
+    _editActive(
+      (c) => c.copyWith(
+        locations: [
+          for (final l in c.locations)
+            if (l.id != locationId) l,
+        ],
       ),
     );
   }

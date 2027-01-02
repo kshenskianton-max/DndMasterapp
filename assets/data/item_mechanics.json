@@ -156,7 +156,6 @@
  "potion-of-diminution": {
   "effectRu": "Эффект «уменьшения» заклинания «Увеличение/уменьшение», без концентрации.",
   "durationText": "1к4 часа",
-  "diceText": "1к4 часа",
   "sourceRef": "SRD 5.1"
  },
  "potion-of-flying": {
@@ -207,7 +206,6 @@
  "potion-of-growth": {
   "effectRu": "Эффект «увеличения» заклинания «Увеличение/уменьшение», без концентрации.",
   "durationText": "1к4 часа",
-  "diceText": "1к4 часа",
   "sourceRef": "SRD 5.1"
  },
  "potion-of-heroism": {

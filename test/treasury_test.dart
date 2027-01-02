@@ -90,7 +90,7 @@ void main() {
   });
 
   test('казна переживает JSON в новом формате', () {
-    const campaign = Campaign(
+    final campaign = Campaign(
       id: 'c',
       name: 'Казна',
       description: '',

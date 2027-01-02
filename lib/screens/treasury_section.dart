@@ -262,8 +262,7 @@ class _TreasurySectionState extends State<TreasurySection> {
           onSelectionChanged: (s) => setState(() => _segment = s.first),
         ),
         const SizedBox(height: appGap),
-        if (visible.isEmpty)
-          HintText(tr(context, 'Предметов нет', 'No items')),
+        if (visible.isEmpty) HintText(tr(context, 'Предметов нет', 'No items')),
         for (final group in TreasuryGroup.values)
           ..._groupRows(context, group, visible, byName),
       ],
@@ -279,7 +278,8 @@ class _TreasurySectionState extends State<TreasurySection> {
     final items = [
       for (final t in visible)
         if (treasuryGroupOf(byName[t.ref]) == group) t,
-    ]..sort(
+    ];
+    items.sort(
       (a, b) => _displayName(a, byName).compareTo(_displayName(b, byName)),
     );
     if (items.isEmpty) return const [];

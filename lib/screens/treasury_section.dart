@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:material_ui/material_ui.dart';
 
 import '../items.dart';
@@ -333,6 +334,16 @@ class _TreasurySectionState extends State<TreasurySection> {
                 item.name: item,
               },
             };
+            // Старые записи по английскому названию переходят на id один раз.
+            final toId = <String, String>{
+              for (final item in snapshot.data ?? const <SrdItem>[])
+                if (item.name != item.id) item.name: item.id,
+            };
+            if (toId.isNotEmpty) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => widget.store.canonicalizeTreasuryRefs(toId),
+              );
+            }
             return _body(context, campaign, byName);
           },
         );

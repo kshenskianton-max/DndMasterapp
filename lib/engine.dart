@@ -331,7 +331,8 @@ LootRoll rollLoot({
   if (pool.isNotEmpty && random.nextInt(100) < 60) {
     final count = 1 + random.nextInt(2);
     for (var i = 0; i < count; i++) {
-      items.add(pool[random.nextInt(pool.length)].name);
+      // Ключ каталога — стабильный id предмета.
+      items.add(pool[random.nextInt(pool.length)].id);
     }
   }
   return LootRoll(gold: gold, items: items);

@@ -374,7 +374,7 @@ class AppStore extends ChangeNotifier {
     );
   }
 
-  /// Пополнение казны: золото и предметы (по английскому ключу каталога).
+  /// Пополнение казны: золото и предметы (по id каталога).
   void addToTreasury({int gold = 0, List<String> items = const []}) {
     final counts = <String, int>{};
     for (final item in items) {
@@ -459,6 +459,28 @@ class AppStore extends ChangeNotifier {
           reason: reason,
           itemDeltas: {ref: delta},
         ),
+      ),
+    );
+  }
+
+  /// Приводит записи казны, сохранённые по английскому названию, к id каталога.
+  /// Количества двух записей одного предмета складываются. Баланс и журнал
+  /// операций не меняются: это только смена ключа.
+  void canonicalizeTreasuryRefs(Map<String, String> nameToId) {
+    final campaign = activeCampaign;
+    if (campaign == null) return;
+    if (!campaign.treasury.any((t) => nameToId.containsKey(t.ref))) return;
+    final counts = <String, int>{};
+    for (final t in campaign.treasury) {
+      final ref = nameToId[t.ref] ?? t.ref;
+      counts[ref] = (counts[ref] ?? 0) + t.quantity;
+    }
+    _editActive(
+      (c) => c.copyWith(
+        treasury: [
+          for (final e in counts.entries)
+            if (e.value > 0) TreasuryItem(ref: e.key, quantity: e.value),
+        ],
       ),
     );
   }

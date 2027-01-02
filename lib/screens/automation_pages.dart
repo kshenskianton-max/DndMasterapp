@@ -165,6 +165,31 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
     return ref;
   }
 
+  /// Карточка предмета добычи: русское название, группа и редкость.
+  Widget _lootCard(BuildContext context, String ref) {
+    SrdItem? item;
+    for (final candidate in _magicCache ?? const <SrdItem>[]) {
+      if (candidate.name == ref || candidate.id == ref) {
+        item = candidate;
+        break;
+      }
+    }
+    final group = treasuryGroupLabel(context, treasuryGroupOf(item));
+    final rarity = item?.rarity;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item?.title(isRu(context)) ?? ref),
+            HintText(rarity == null ? group : '$group · $rarity'),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _moveLoot(LootRoll loot) {
     if (_lootMoved) return;
     // Флаг ставится до записи: второй тап в том же кадре ничего не добавит.
@@ -358,8 +383,7 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
                       'Gold: ${loot.gold} gp',
                     ),
                   ),
-                  for (final ref in loot.items)
-                    Text('• ${_lootTitle(context, ref)}'),
+                  for (final ref in loot.items) _lootCard(context, ref),
                   if (loot.items.isEmpty)
                     HintText(
                       tr(context, 'Магических предметов нет', 'No magic items'),

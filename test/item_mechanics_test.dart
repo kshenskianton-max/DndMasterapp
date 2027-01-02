@@ -30,4 +30,14 @@ void main() {
       expect(item.effectRu, isNotNull, reason: item.id);
     }
   });
+
+  test('русские названия каталога взаимно различимы', () async {
+    final items = await loadItems(rootBundle);
+    final seen = <String>{};
+    for (final item in items) {
+      final ru = item.nameRu;
+      expect(ru, isNotNull, reason: item.id);
+      expect(seen.add(ru!.toLowerCase()), isTrue, reason: '$ru (${item.id})');
+    }
+  });
 }

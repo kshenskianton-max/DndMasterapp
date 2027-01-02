@@ -170,10 +170,13 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
     // Флаг ставится до записи: второй тап в том же кадре ничего не добавит.
     setState(() => _lootMoved = true);
     widget.store.addToTreasury(gold: loot.gold, items: loot.items);
-    widget.store.addLogEntry(LogKind.loot, [
-      '${loot.gold} зм',
-      for (final ref in loot.items) _lootTitle(context, ref),
-    ].join(', '));
+    widget.store.addLogEntry(
+      LogKind.loot,
+      [
+        '${loot.gold} зм',
+        for (final ref in loot.items) _lootTitle(context, ref),
+      ].join(', '),
+    );
   }
 
   Future<void> _rollLoot() async {

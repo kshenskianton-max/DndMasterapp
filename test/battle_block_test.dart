@@ -9,9 +9,8 @@ void main() {
   });
 
   test('источник из блока и лента сохраняются в JSON', () {
-    final battle = const BattleState(
-      sourceTitle: 'Замок',
-    ).withLog('Состав из блока: 2');
+    final battle = const BattleState(sourceTitle: 'Замок')
+        .withLog('Состав из блока: 2');
     final back = BattleState.fromJson(battle.toJson());
     expect(back.sourceTitle, 'Замок');
     expect(back.log, ['Состав из блока: 2']);

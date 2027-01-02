@@ -138,5 +138,105 @@
   "effectRu": "Свиток заклинания 9-го круга. Сл спасброска 19, бонус атаки +11.",
   "durationText": "Мгновенно",
   "sourceRef": "SRD 5.1"
+ },
+ "potion-of-animal-friendship": {
+  "effectRu": "Можно без ограничений сотворять заклинание «Дружба с животными» (Сл спасброска 13).",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-clairvoyance": {
+  "effectRu": "Эффект заклинания «Ясновидение».",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-climbing": {
+  "effectRu": "Скорость лазания равна скорости ходьбы; преимущество на проверки Атлетики для лазания.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-diminution": {
+  "effectRu": "Эффект «уменьшения» заклинания «Увеличение/уменьшение», без концентрации.",
+  "durationText": "1к4 часа",
+  "diceText": "1к4 часа",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-flying": {
+  "effectRu": "Скорость полёта равна скорости ходьбы, можно зависать в воздухе. Если эффект закончится в воздухе, вы упадёте.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-gaseous-form": {
+  "effectRu": "Эффект заклинания «Газообразная форма» без концентрации; заканчивается раньше бонусным действием.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength": {
+  "effectRu": "Сила меняется до значения по типу великана: холмовой 21, ледяной и каменный 23, огненный 25, облачный 27, штормовой 29. Без эффекта, если ваша сила не ниже этого значения.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-hill": {
+  "effectRu": "Сила становится 21 (сила холмового великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-frost": {
+  "effectRu": "Сила становится 23 (сила ледяного великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-stone": {
+  "effectRu": "Сила становится 23 (сила каменного великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-fire": {
+  "effectRu": "Сила становится 25 (сила огненного великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-cloud": {
+  "effectRu": "Сила становится 27 (сила облачного великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-giant-strength-storm": {
+  "effectRu": "Сила становится 29 (сила штормового великана) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-growth": {
+  "effectRu": "Эффект «увеличения» заклинания «Увеличение/уменьшение», без концентрации.",
+  "durationText": "1к4 часа",
+  "diceText": "1к4 часа",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-heroism": {
+  "effectRu": "10 временных хитов и эффект заклинания «Благословение» (без концентрации).",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-invisibility": {
+  "effectRu": "Вы становитесь невидимым вместе со снаряжением. Эффект прекращается, если вы атакуете или сотворяете заклинание.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-mind-reading": {
+  "effectRu": "Эффект заклинания «Обнаружение мыслей» (Сл спасброска 13).",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-poison": {
+  "effectRu": "Выглядит как целебное зелье, но это яд. При питье: 3к6 урона ядом и спасбросок Телосложения Сл 13, при провале — отравлен; каждый ход урон 3к6, в конце хода можно повторить спасбросок.",
+  "diceText": "3к6",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-speed": {
+  "effectRu": "Эффект заклинания «Ускорение» без концентрации.",
+  "durationText": "1 минута",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-water-breathing": {
+  "effectRu": "Можно дышать под водой.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
  }
 }

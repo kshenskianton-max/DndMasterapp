@@ -10,13 +10,7 @@ Future<AppStore> _storeWithParty() async {
   store.createCampaign('Тест');
   for (final (id, xp) in [('a', 0), ('b', 0), ('c', 0)]) {
     store.addCharacter(
-      Character(
-        id: id,
-        name: id,
-        classKey: 'fighter',
-        level: 1,
-        xp: xp,
-      ),
+      Character(id: id, name: id, classKey: 'fighter', level: 1, xp: xp),
     );
   }
   store.saveQuest(

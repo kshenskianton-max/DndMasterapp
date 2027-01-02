@@ -10,9 +10,9 @@ import 'package:dnd_master_assistant/store.dart';
 /// «До» — чтение legacy-файла; «после» — результат AppStore.open.
 void main() {
   test('миграция legacy-копии: таблица до/после совпадает с отчётом', () async {
-    final json =
-        jsonDecode(File('prompts/data/user_backup.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      File('prompts/data/user_backup.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     json.remove('_synthetic');
     final before = (json['campaigns'] as List).single as Map<String, dynamic>;
 
@@ -35,7 +35,10 @@ void main() {
     expect(after.gold, 114); // золото не меняется
     expect(after.treasury.length, 2); // loot → слияние по названию
     expect(after.treasury.fold<int>(0, (s, t) => s + t.quantity), 2);
-    expect(after.quests.single.rewardItems.length, 2); // наградные строки сохранены
+    expect(
+      after.quests.single.rewardItems.length,
+      2,
+    ); // наградные строки сохранены
     expect(after.quests.single.rewardGold, 40);
     expect(after.log.length, 1); // история не переписана (B7.4)
     expect(after.log.single.text, before['log'][0]['text']);

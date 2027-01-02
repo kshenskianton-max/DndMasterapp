@@ -4,13 +4,8 @@ import 'package:dnd_master_assistant/items.dart';
 import 'package:dnd_master_assistant/models.dart';
 import 'package:dnd_master_assistant/screens/treasury_section.dart';
 
-SrdItem _item(String id, String category) => SrdItem(
-  id: id,
-  name: id,
-  kind: 'magic',
-  category: category,
-  sub: '',
-);
+SrdItem _item(String id, String category) =>
+    SrdItem(id: id, name: id, kind: 'magic', category: category, sub: '');
 
 void main() {
   test('B6.1: пустые группы не показываются, порядок как в промте', () {
@@ -22,14 +17,11 @@ void main() {
       ])
         i.id: i,
     };
-    final groups = treasuryGroupsPresent(
-      const [
-        TreasuryItem(ref: 'ammo-x', quantity: 20),
-        TreasuryItem(ref: 'potion-x'),
-        TreasuryItem(ref: 'scroll-x'),
-      ],
-      byName,
-    );
+    final groups = treasuryGroupsPresent(const [
+      TreasuryItem(ref: 'ammo-x', quantity: 20),
+      TreasuryItem(ref: 'potion-x'),
+      TreasuryItem(ref: 'scroll-x'),
+    ], byName);
     expect(groups, [
       TreasuryGroup.potions,
       TreasuryGroup.scrolls,

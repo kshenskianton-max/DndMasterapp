@@ -73,9 +73,7 @@ List<TreasuryGroup> treasuryGroupsPresent(
   Iterable<TreasuryItem> items,
   Map<String, SrdItem> byName,
 ) {
-  final present = {
-    for (final t in items) treasuryGroupOf(byName[t.ref]),
-  };
+  final present = {for (final t in items) treasuryGroupOf(byName[t.ref])};
   return [
     for (final g in TreasuryGroup.values)
       if (present.contains(g)) g,

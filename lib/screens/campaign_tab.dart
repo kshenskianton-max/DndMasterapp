@@ -134,93 +134,15 @@ class _CampaignBody extends StatelessWidget {
             ],
           ),
         ),
-        _BoardPreview(store: store, campaign: campaign),
         const SizedBox(height: appGap),
         _CurrentQuest(store: store, campaign: campaign),
         const SizedBox(height: appGap),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => QuestsPage(store: store)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.flag_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Квесты · активных $active из ${campaign.quests.length}',
-                    'Quests · $active of ${campaign.quests.length} active',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => BattleHubTab(store: store)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.casino_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Бой · участников ${campaign.battle.combatants.length}',
-                    'Battle · ${campaign.battle.combatants.length} combatants',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => NotesPage(store: store)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.edit_note_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Заметки · карточек ${campaign.notes.length}',
-                    'Notes · ${campaign.notes.length} cards',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        const SizedBox(height: appGap),
-        SegmentedButton<LevelMode>(
-          segments: [
-            ButtonSegment<LevelMode>(
-              value: LevelMode.xp,
-              label: Text(levelModeLabel(context, LevelMode.xp)),
-            ),
-            ButtonSegment<LevelMode>(
-              value: LevelMode.milestone,
-              label: Text(levelModeLabel(context, LevelMode.milestone)),
-            ),
-          ],
-          selected: {campaign.levelMode},
-          onSelectionChanged: (selection) =>
-              store.setLevelMode(selection.first),
-        ),
         SectionTitle(
-          title: tr(context, 'Группа', 'Party'),
+          title: tr(
+            context,
+            'Группа · ${campaign.characters.length}',
+            'Party · ${campaign.characters.length}',
+          ),
           actions: [
             IconButton(
               tooltip: tr(context, 'Опыт группе', 'Group XP'),
@@ -229,14 +151,13 @@ class _CampaignBody extends StatelessWidget {
                   ? null
                   : () => _groupXp(context),
             ),
-            IconButton(
-              tooltip: tr(context, 'Добавить персонажа', 'Add character'),
-              icon: const Icon(Icons.person_add_alt_1_outlined),
+            TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => CharacterEditPage(store: store),
                 ),
               ),
+              child: Text(tr(context, '+ персонаж', '+ character')),
             ),
           ],
         ),
@@ -248,113 +169,52 @@ class _CampaignBody extends StatelessWidget {
             character: character,
             mode: campaign.levelMode,
           ),
-        SectionTitle(title: tr(context, 'Сюжет', 'Story')),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => PlotBoardPage(store: store),
-            ),
+        const SizedBox(height: appGap),
+        _BoardPreview(store: store, campaign: campaign),
+        const SizedBox(height: appGap),
+        _LinkCard(
+          icon: Icons.flag_outlined,
+          label: tr(
+            context,
+            'Квесты · активных $active из ${campaign.quests.length} · по этапам',
+            'Quests · $active of ${campaign.quests.length} active · by step',
           ),
-          child: Row(
-            children: [
-              const Icon(Icons.hub_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Сюжетная доска: блоков ${campaign.plot.blocks.length}',
-                    'Plot board: blocks ${campaign.plot.blocks.length}',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => QuestsPage(store: store)),
           ),
         ),
         SectionTitle(title: tr(context, 'Мастеру', 'For the DM')),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => GeneratorsPage(store: store),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.auto_awesome_outlined),
-              const SizedBox(width: appGap),
-              Expanded(child: Text(tr(context, 'Генераторы', 'Generators'))),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CampaignLogPage(store: store),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.account_balance_wallet_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Казна: ${campaign.gold} зм',
-                    'Treasury: ${campaign.gold} gp',
+        Row(
+          children: [
+            Expanded(
+              child: _LinkCard(
+                icon: Icons.auto_awesome_outlined,
+                label: tr(context, 'Генераторы', 'Generators'),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => GeneratorsPage(store: store),
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CampaignHistoryPage(store: store),
             ),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.menu_book_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'История кампании: ${campaign.log.length}',
-                    'Campaign history: ${campaign.log.length}',
+            const SizedBox(width: 8),
+            Expanded(
+              child: _LinkCard(
+                icon: Icons.account_balance_wallet_outlined,
+                label: tr(context, 'Журнал и казна', 'Log and treasury'),
+                sub: tr(
+                  context,
+                  'Казна: ${campaign.gold} зм',
+                  'Treasury: ${campaign.gold} gp',
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CampaignLogPage(store: store),
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
-        ),
-        SectionTitle(title: tr(context, 'Заметки', 'Notes')),
-        AppCard(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => NotesPage(store: store)),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.sticky_note_2_outlined),
-              const SizedBox(width: appGap),
-              Expanded(
-                child: Text(
-                  tr(
-                    context,
-                    'Заметок: ${campaign.notes.length}',
-                    'Notes: ${campaign.notes.length}',
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -702,6 +562,45 @@ class _CurrentQuest extends StatelessWidget {
             const SizedBox(height: 4),
             LinearProgressIndicator(value: done / total),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Плитка-ссылка на раздел (без дублирования нижнего меню).
+class _LinkCard extends StatelessWidget {
+  const _LinkCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.sub,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon),
+          const SizedBox(width: appGap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label),
+                if (sub != null)
+                  Text(sub!, style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right),
         ],
       ),
     );

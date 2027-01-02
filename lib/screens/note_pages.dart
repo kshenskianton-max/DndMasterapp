@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../design/tokens.dart';
 import '../engine.dart';
 import '../models.dart';
 import '../store.dart';
@@ -74,13 +75,18 @@ class _NotesPageState extends State<NotesPage> {
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: Text(tr(context, 'Все', 'All')),
+                    label: Text(
+                      '${tr(context, 'Все', 'All')} · ${notes.length}',
+                    ),
                     selected: _category == null,
                     onSelected: (_) => setState(() => _category = null),
                   ),
                   for (final category in NoteCategory.values)
                     ChoiceChip(
-                      label: Text(noteCategoryLabel(context, category)),
+                      label: Text(
+                        '${noteCategoryLabel(context, category)} · '
+                        '${notes.where((n) => n.category == category).length}',
+                      ),
                       selected: _category == category,
                       onSelected: (_) => setState(() => _category = category),
                     ),
@@ -88,25 +94,39 @@ class _NotesPageState extends State<NotesPage> {
               ),
               const SizedBox(height: appGap),
               if (visible.isEmpty)
-                HintText(tr(context, 'Заметок нет', 'No notes')),
-              for (final note in visible)
-                _NoteCard(
-                  note: note,
-                  blocks: blocks,
-                  open: _open.contains(note.id),
-                  revealed: _revealed.contains(note.id),
-                  onToggle: () => setState(() {
-                    if (!_open.remove(note.id)) _open.add(note.id);
-                  }),
-                  onReveal: () => setState(() {
-                    if (!_revealed.remove(note.id)) _revealed.add(note.id);
-                  }),
-                  onEdit: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => NotePage(store: widget.store, note: note),
-                    ),
+                HintText(tr(context, 'Заметок пока нет', 'No notes yet')),
+              for (final category in NoteCategory.values)
+                if (visible.any((n) => n.category == category)) ...[
+                  SectionTitle(
+                    title:
+                        '${noteCategoryLabel(context, category)} · '
+                        '${visible.where((n) => n.category == category).length}',
                   ),
-                ),
+                  for (final note in visible)
+                    if (note.category == category)
+                      _NoteCard(
+                        note: note,
+                        blocks: blocks,
+                        open: _open.contains(note.id),
+                        revealed: _revealed.contains(note.id),
+                        onToggle: () => setState(() {
+                          if (!_open.remove(note.id)) _open.add(note.id);
+                        }),
+                        onReveal: () => setState(() {
+                          if (!_revealed.remove(note.id)) {
+                            _revealed.add(note.id);
+                          }
+                        }),
+                        onEdit: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                NotePage(store: widget.store, note: note),
+                          ),
+                        ),
+                      ),
+                ],
+              // Отступ, чтобы «+ Заметка» не перекрывала последний элемент.
+              const SizedBox(height: 120),
             ],
           ),
         );
@@ -157,6 +177,35 @@ class _NoteCard extends StatelessWidget {
               Icon(open ? Icons.expand_less : Icons.expand_more),
             ],
           ),
+          const SizedBox(height: 6),
+          Text(
+            note.body,
+            maxLines: open ? null : 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall,
+          ),
+          const SizedBox(height: 6),
+          if (linked.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                border: Border.all(color: EsColors.amber),
+                borderRadius: BorderRadius.circular(EsRadius.chip),
+              ),
+              child: Text(
+                tr(context, 'без привязки', 'unlinked'),
+                style: textTheme.labelSmall?.copyWith(color: EsColors.amber),
+              ),
+            )
+          else
+            Text(
+              tr(
+                context,
+                'блок ${linked.first.$1} · ${linked.first.$2.title}',
+                'block ${linked.first.$1} · ${linked.first.$2.title}',
+              ),
+              style: textTheme.labelSmall,
+            ),
           if (open) ...[
             const SizedBox(height: 8),
             if (note.body.isNotEmpty)

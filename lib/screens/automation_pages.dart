@@ -451,7 +451,25 @@ class CampaignLogPage extends StatelessWidget {
           ? const Center(child: Text('—'))
           : ListView(
               padding: const EdgeInsets.all(appGap),
-              children: [TreasurySection(store: store)],
+              children: [
+                TreasurySection(store: store),
+                const SizedBox(height: appGap),
+                Card(
+                  child: ListTile(
+                    minVerticalPadding: 12,
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(
+                      tr(context, 'История кампании', 'Campaign history'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CampaignHistoryPage(store: store),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
     );
   }

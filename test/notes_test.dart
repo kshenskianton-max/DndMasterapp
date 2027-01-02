@@ -19,7 +19,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(home: NotesPage(store: store)));
     await tester.pump();
-    expect(find.text('No notes'), findsOneWidget);
+    expect(find.text('No notes yet'), findsOneWidget);
 
     store.saveNote(
       Note(
@@ -33,6 +33,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('Трактирщик'), findsOneWidget);
-    expect(find.text('No notes'), findsNothing);
+    expect(find.text('No notes yet'), findsNothing);
   });
 }

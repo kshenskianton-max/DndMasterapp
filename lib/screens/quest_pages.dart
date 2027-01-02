@@ -67,6 +67,24 @@ class QuestsPage extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.all(appGap),
                   children: [
+                    SegmentedButton<LevelMode>(
+                      segments: [
+                        ButtonSegment<LevelMode>(
+                          value: LevelMode.milestone,
+                          label: Text(
+                            levelModeLabel(context, LevelMode.milestone),
+                          ),
+                        ),
+                        ButtonSegment<LevelMode>(
+                          value: LevelMode.xp,
+                          label: Text(levelModeLabel(context, LevelMode.xp)),
+                        ),
+                      ],
+                      selected: {campaign?.levelMode ?? LevelMode.xp},
+                      onSelectionChanged: (selection) =>
+                          store.setLevelMode(selection.first),
+                    ),
+                    const SizedBox(height: appGap),
                     for (final (status, label) in groups)
                       if (quests.any((q) => q.status == status)) ...[
                         Padding(

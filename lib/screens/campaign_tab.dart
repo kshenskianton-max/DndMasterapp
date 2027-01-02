@@ -296,14 +296,37 @@ class _CampaignBody extends StatelessWidget {
           ),
           child: Row(
             children: [
+              const Icon(Icons.account_balance_wallet_outlined),
+              const SizedBox(width: appGap),
+              Expanded(
+                child: Text(
+                  tr(
+                    context,
+                    'Казна: ${campaign.gold} зм',
+                    'Treasury: ${campaign.gold} gp',
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CampaignHistoryPage(store: store),
+            ),
+          ),
+          child: Row(
+            children: [
               const Icon(Icons.menu_book_outlined),
               const SizedBox(width: appGap),
               Expanded(
                 child: Text(
                   tr(
                     context,
-                    'Журнал: ${campaign.log.length}, казна: ${campaign.gold} зм',
-                    'Log: ${campaign.log.length}, treasury: ${campaign.gold} gp',
+                    'История кампании: ${campaign.log.length}',
+                    'Campaign history: ${campaign.log.length}',
                   ),
                 ),
               ),

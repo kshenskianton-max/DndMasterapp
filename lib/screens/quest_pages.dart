@@ -409,6 +409,27 @@ class _QuestEditPageState extends State<QuestEditPage> {
     });
   }
 
+  bool get _locked => widget.quest?.rewardsGranted ?? false;
+
+  int get _goldValue => max(0, int.tryParse(_rewardGold.text.trim()) ?? 0);
+
+  int get _xpValue => max(0, int.tryParse(_rewardXp.text.trim()) ?? 0);
+
+  bool get _canGrant =>
+      _goldValue > 0 ||
+      _xpValue > 0 ||
+      _rewardItems.text.split('\n').any((l) => l.trim().isNotEmpty);
+
+  List<String> _rewardPreview(BuildContext context) => [
+    if (_goldValue > 0) tr(context, '$_goldValue зм', '$_goldValue gp'),
+    for (final line in _rewardItems.text.split('\n'))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
+
+  void _stepGold(int delta) {
+    setState(() => _rewardGold.text = '${max(0, _goldValue + delta)}');
+  }
+
   void _save({bool grant = false}) {
     final title = _title.text.trim();
     if (title.isEmpty) return;
@@ -532,28 +553,39 @@ class _QuestEditPageState extends State<QuestEditPage> {
             ),
           ),
           SectionTitle(title: tr(context, 'Награды', 'Rewards')),
+          TextField(
+            controller: _rewardXp,
+            enabled: !_locked,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: tr(context, 'Опыт группе', 'XP for party'),
+            ),
+          ),
+          const SizedBox(height: appGap),
+          HintText(tr(context, 'Золото в казну', 'Gold to treasury')),
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _rewardXp,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: tr(context, 'Опыт группе', 'XP for party'),
+              for (final d in const [-10, -1, 1, 10]) ...[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _locked || (d < 0 && _goldValue <= 0)
+                        ? null
+                        : () => _stepGold(d),
+                    child: Text(d > 0 ? '+$d' : '$d'),
                   ),
                 ),
-              ),
-              const SizedBox(width: appGap),
-              Expanded(
+                const SizedBox(width: 4),
+              ],
+              SizedBox(
+                width: 84,
                 child: TextField(
                   controller: _rewardGold,
+                  enabled: !_locked,
+                  textAlign: TextAlign.center,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: tr(
-                      context,
-                      'Золото в казну',
-                      'Gold to treasury',
-                    ),
+                    suffixText: tr(context, 'зм', 'gp'),
                   ),
                 ),
               ),
@@ -562,8 +594,10 @@ class _QuestEditPageState extends State<QuestEditPage> {
           const SizedBox(height: appGap),
           TextField(
             controller: _rewardItems,
+            enabled: !_locked,
             minLines: 1,
             maxLines: 4,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: tr(
                 context,
@@ -575,20 +609,39 @@ class _QuestEditPageState extends State<QuestEditPage> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _splitEqual,
-            onChanged: (v) => setState(() => _splitEqual = v),
+            onChanged: _locked ? null : (v) => setState(() => _splitEqual = v),
             title: Text(tr(context, 'Делить опыт поровну', 'Split XP equally')),
             subtitle: Text(
-              tr(
-                context,
-                'Выключено: каждый получает полную сумму',
-                'Off: each character gets the full amount',
-              ),
+              _splitEqual
+                  ? tr(
+                      context,
+                      'Опыт делится поровну между персонажами',
+                      'XP is split evenly between characters',
+                    )
+                  : tr(
+                      context,
+                      'Выключено: каждый получает полную сумму',
+                      'Off: each character gets the full amount',
+                    ),
             ),
           ),
+          if (_rewardPreview(context).isNotEmpty)
+            HintText(
+              '${tr(context, 'В казну уйдёт', 'Goes to treasury')}: '
+              '${_rewardPreview(context).join(' · ')}',
+            ),
           if (widget.quest != null) ...[
             const SizedBox(height: appGap),
+            if (!_canGrant && !_locked)
+              HintText(
+                tr(
+                  context,
+                  'Добавьте опыт, золото или предметы, чтобы выдать награды',
+                  'Add XP, gold or items to grant rewards',
+                ),
+              ),
             OutlinedButton.icon(
-              onPressed: widget.quest!.rewardsGranted
+              onPressed: widget.quest!.rewardsGranted || !_canGrant
                   ? null
                   : () => _save(grant: true),
               icon: const Icon(Icons.card_giftcard_outlined),

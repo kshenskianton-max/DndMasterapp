@@ -387,7 +387,7 @@ class _GeneratorsPageState extends State<GeneratorsPage> {
   }
 }
 
-/// Журнал кампании и казна группы.
+/// Казна группы: золото, предметы и лента операций казны.
 class CampaignLogPage extends StatelessWidget {
   const CampaignLogPage({super.key, required this.store});
 
@@ -396,16 +396,37 @@ class CampaignLogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final campaign = store.activeCampaign;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(context, 'Казна', 'Treasury'))),
+      body: campaign == null
+          ? const Center(child: Text('—'))
+          : ListView(
+              padding: const EdgeInsets.all(appGap),
+              children: [TreasurySection(store: store)],
+            ),
+    );
+  }
+}
+
+/// История кампании: нарративные записи. В казну не переносятся.
+class CampaignHistoryPage extends StatelessWidget {
+  const CampaignHistoryPage({super.key, required this.store});
+
+  final AppStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final campaign = store.activeCampaign;
     if (campaign == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'Журнал', 'Log'))),
+        appBar: AppBar(title: Text(tr(context, 'История', 'History'))),
         body: const Center(child: Text('—')),
       );
     }
     final entries = campaign.log.reversed.toList();
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(context, 'Казна', 'Treasury')),
+        title: Text(tr(context, 'История кампании', 'Campaign history')),
         actions: [
           IconButton(
             tooltip: tr(context, 'Добавить запись', 'Add entry'),
@@ -413,7 +434,7 @@ class CampaignLogPage extends StatelessWidget {
             onPressed: () async {
               final text = await promptText(
                 context,
-                title: tr(context, 'Запись в журнал', 'Log entry'),
+                title: tr(context, 'Запись в историю', 'History entry'),
                 label: tr(context, 'Текст', 'Text'),
                 multiline: true,
               );
@@ -426,8 +447,6 @@ class CampaignLogPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(appGap),
         children: [
-          TreasurySection(store: store),
-          SectionTitle(title: tr(context, 'История', 'History')),
           if (entries.isEmpty)
             HintText(tr(context, 'Записей пока нет', 'No entries yet')),
           for (final entry in entries)

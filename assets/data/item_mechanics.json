@@ -1,0 +1,142 @@
+{
+ "potion-of-healing-common": {
+  "effectRu": "Восстанавливает хиты при питье.",
+  "diceText": "2к4 + 2",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-healing-greater": {
+  "effectRu": "Восстанавливает хиты при питье.",
+  "diceText": "4к4 + 4",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-healing-superior": {
+  "effectRu": "Восстанавливает хиты при питье.",
+  "diceText": "8к4 + 8",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-healing-supreme": {
+  "effectRu": "Восстанавливает хиты при питье. Значение по SRD 5.1: 10к4 + 20 (в спецификации было 10к4 + 10 — расхождение, см. отчёт).",
+  "diceText": "10к4 + 20",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-healing": {
+  "effectRu": "Восстанавливает хиты; количество зависит от редкости зелья: обычное 2к4 + 2, великое 4к4 + 4, превосходное 8к4 + 8, высшее 10к4 + 20.",
+  "diceText": "2к4 + 2 … 10к4 + 20",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance": {
+  "effectRu": "Сопротивление одному типу урона на выбор Мастера (или по d10) на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-acid": {
+  "effectRu": "Сопротивление урону кислотой на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-cold": {
+  "effectRu": "Сопротивление урону холодом на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-fire": {
+  "effectRu": "Сопротивление урону огнём на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-force": {
+  "effectRu": "Сопротивление урону силовым уроном на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-lightning": {
+  "effectRu": "Сопротивление урону молнией на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-necrotic": {
+  "effectRu": "Сопротивление урону некротической энергией на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-poison": {
+  "effectRu": "Сопротивление урону ядом на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-psychic": {
+  "effectRu": "Сопротивление урону психической энергией на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-radiant": {
+  "effectRu": "Сопротивление урону излучением на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "potion-of-resistance-thunder": {
+  "effectRu": "Сопротивление урону громом на 1 час.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll": {
+  "effectRu": "Свиток с одним заклинанием. Сотворяется действием без компонентов, если заклинание есть в списке вашего класса; иначе свиток не читается. Если круг выше вашего, нужна проверка: Сл 10 + круг. После применения свиток рассыпается.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-cantrip": {
+  "effectRu": "Свиток заклинания заговора. Сл спасброска 13, бонус атаки +5.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-1st": {
+  "effectRu": "Свиток заклинания 1-го круга. Сл спасброска 13, бонус атаки +5.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-2nd": {
+  "effectRu": "Свиток заклинания 2-го круга. Сл спасброска 13, бонус атаки +5.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-3rd": {
+  "effectRu": "Свиток заклинания 3-го круга. Сл спасброска 15, бонус атаки +7.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-4th": {
+  "effectRu": "Свиток заклинания 4-го круга. Сл спасброска 15, бонус атаки +7.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-5th": {
+  "effectRu": "Свиток заклинания 5-го круга. Сл спасброска 17, бонус атаки +9.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-6th": {
+  "effectRu": "Свиток заклинания 6-го круга. Сл спасброска 17, бонус атаки +9.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-7th": {
+  "effectRu": "Свиток заклинания 7-го круга. Сл спасброска 18, бонус атаки +10.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-8th": {
+  "effectRu": "Свиток заклинания 8-го круга. Сл спасброска 18, бонус атаки +10.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ },
+ "spell-scroll-9th": {
+  "effectRu": "Свиток заклинания 9-го круга. Сл спасброска 19, бонус атаки +11.",
+  "durationText": "Мгновенно",
+  "sourceRef": "SRD 5.1"
+ }
+}

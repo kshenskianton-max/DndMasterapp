@@ -20,6 +20,10 @@ class SrdItem {
     this.nameRu,
     this.descRu,
     this.descSource,
+    this.effectRu,
+    this.diceText,
+    this.durationText,
+    this.sourceRef,
   });
 
   factory SrdItem.fromJson(Map<String, dynamic> json) => SrdItem(
@@ -45,6 +49,10 @@ class SrdItem {
         ?.map((d) => d as String)
         .toList(),
     descSource: json['descSource'] as String?,
+    effectRu: json['effectRu'] as String?,
+    diceText: json['diceText'] as String?,
+    durationText: json['durationText'] as String?,
+    sourceRef: json['sourceRef'] as String?,
   );
 
   final String id;
@@ -75,6 +83,18 @@ class SrdItem {
   /// Источник русского описания: 'palihov' (CC-BY-SA-4.0) или 'own'.
   final String? descSource;
 
+  /// Механический эффект своими словами (русский); null — не подтверждён.
+  final String? effectRu;
+
+  /// Формула кубов, например «2к4 + 2»; null, если её нет.
+  final String? diceText;
+
+  /// Длительность, например «1 час» или «Мгновенно»; null, если не задана.
+  final String? durationText;
+
+  /// Источник механики, например «SRD 5.1».
+  final String? sourceRef;
+
   bool get isMagic => kind == 'magic';
 
   /// Цена в зм по полю [cost] каталога; null, если цена не указана.
@@ -103,6 +123,27 @@ List<SrdItem> parseItems(String raw) {
   ];
 }
 
+/// Каталог с механикой из item_mechanics.json (сливается по id).
+/// Записи без механики остаются как были.
 Future<List<SrdItem>> loadItems(AssetBundle bundle) async {
-  return parseItems(await bundle.loadString('assets/data/srd_items.json'));
+  final raw = await bundle.loadString('assets/data/srd_items.json');
+  final mechanics = await loadMechanics(bundle);
+  final list = jsonDecode(raw) as List<dynamic>;
+  return [
+    for (final item in list)
+      SrdItem.fromJson({
+        ...item as Map<String, dynamic>,
+        ...?mechanics[item['id']],
+      }),
+  ];
+}
+
+Future<Map<String, Map<String, dynamic>>> loadMechanics(
+  AssetBundle bundle,
+) async {
+  final raw = await bundle.loadString('assets/data/item_mechanics.json');
+  final map = jsonDecode(raw) as Map<String, dynamic>;
+  return {
+    for (final e in map.entries) e.key: e.value as Map<String, dynamic>,
+  };
 }

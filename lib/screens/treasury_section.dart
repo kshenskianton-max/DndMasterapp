@@ -239,9 +239,30 @@ class _TreasurySectionState extends State<TreasurySection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              HintText(entry.ref),
+              HintText(item?.name ?? entry.ref),
               const SizedBox(height: 8),
               Text(treasuryGroupLabel(context, treasuryGroupOf(item))),
+              if (item?.effectRu != null) ...[
+                const SizedBox(height: 8),
+                Text(item!.effectRu!),
+              ],
+              if (item?.diceText != null)
+                HintText(
+                  tr(
+                    context,
+                    'Кубы: ${item!.diceText}',
+                    'Dice: ${item.diceText}',
+                  ),
+                ),
+              if (item?.durationText != null)
+                HintText(
+                  tr(
+                    context,
+                    'Длительность: ${item!.durationText}',
+                    'Duration: ${item.durationText}',
+                  ),
+                ),
+              if (item?.sourceRef != null) HintText(item!.sourceRef!),
               if (item?.cost != null)
                 HintText(
                   tr(context, 'Цена: ${item!.cost}', 'Price: ${item.cost}'),

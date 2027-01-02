@@ -346,10 +346,8 @@ class _TreasurySectionState extends State<TreasurySection> {
           IconButton(
             tooltip: tr(context, 'Увеличить', 'Increase'),
             icon: const Icon(Icons.add),
-            onPressed: () => widget.store.setTreasuryQuantity(
-              item.ref,
-              item.quantity + 1,
-            ),
+            onPressed: () =>
+                widget.store.setTreasuryQuantity(item.ref, item.quantity + 1),
           ),
           IconButton(
             tooltip: tr(context, 'Удалить весь запас', 'Remove all'),

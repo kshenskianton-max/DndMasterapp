@@ -367,10 +367,7 @@ class AppStore extends ChangeNotifier {
   int treasuryQuantity(String ref) {
     final campaign = activeCampaign;
     if (campaign == null) return 0;
-    return campaign.treasury
-            .where((t) => t.ref == ref)
-            .firstOrNull
-            ?.quantity ??
+    return campaign.treasury.where((t) => t.ref == ref).firstOrNull?.quantity ??
         0;
   }
 

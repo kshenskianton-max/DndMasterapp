@@ -60,7 +60,7 @@ void main() {
       find.byType(TextField).at(1),
       'Первый абзац.\n\nВторой абзац.',
     );
-    await tester.tap(find.byTooltip('Сохранить'));
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.check));
     await tester.pump();
 
     final block = store.activeCampaign!.plot.blocks.single;

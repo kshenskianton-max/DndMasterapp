@@ -502,6 +502,85 @@ class TreasuryItem {
   Map<String, dynamic> toJson() => {'ref': ref, 'quantity': quantity};
 }
 
+enum TreasuryOpKind { adjust, items, loot, reward, reverse }
+
+/// Операция казны. [goldDelta] и [itemDeltas] — знаковые изменения.
+/// Отмена создаёт обратную операцию ([reverses]); исходная помечается
+/// [reversedBy] и остаётся в ленте как аудит.
+class TreasuryOperation {
+  const TreasuryOperation({
+    required this.id,
+    required this.at,
+    required this.kind,
+    required this.reason,
+    this.goldDelta = 0,
+    this.itemDeltas = const {},
+    this.questId,
+    this.reverses,
+    this.reversedBy,
+  });
+
+  factory TreasuryOperation.fromJson(Map<String, dynamic> json) =>
+      TreasuryOperation(
+        id: json['id'] as String,
+        at: DateTime.parse(json['at'] as String),
+        kind: _enumByName(
+          TreasuryOpKind.values,
+          json['kind'],
+          TreasuryOpKind.adjust,
+        ),
+        reason: json['reason'] as String? ?? '',
+        goldDelta: json['goldDelta'] as int? ?? 0,
+        itemDeltas: {
+          for (final e
+              in (json['itemDeltas'] as Map<String, dynamic>? ?? const {})
+                  .entries)
+            e.key: e.value as int,
+        },
+        questId: json['questId'] as String?,
+        reverses: json['reverses'] as String?,
+        reversedBy: json['reversedBy'] as String?,
+      );
+
+  final String id;
+  final DateTime at;
+  final TreasuryOpKind kind;
+  final String reason;
+  final int goldDelta;
+  final Map<String, int> itemDeltas;
+  final String? questId;
+  final String? reverses;
+  final String? reversedBy;
+
+  TreasuryOperation copyWith({
+    DateTime? at,
+    int? goldDelta,
+    String? reversedBy,
+  }) => TreasuryOperation(
+    id: id,
+    at: at ?? this.at,
+    kind: kind,
+    reason: reason,
+    goldDelta: goldDelta ?? this.goldDelta,
+    itemDeltas: itemDeltas,
+    questId: questId,
+    reverses: reverses,
+    reversedBy: reversedBy ?? this.reversedBy,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'at': at.toIso8601String(),
+    'kind': kind.name,
+    'reason': reason,
+    'goldDelta': goldDelta,
+    'itemDeltas': itemDeltas,
+    'questId': questId,
+    'reverses': reverses,
+    'reversedBy': reversedBy,
+  };
+}
+
 /// Слияние позиций по ссылке. Порядок первого появления сохраняется,
 /// нулевые и отрицательные количества отбрасываются.
 List<TreasuryItem> mergeTreasury(Iterable<TreasuryItem> items) {
@@ -542,6 +621,7 @@ class Campaign {
     this.templates = const [],
     this.gold = 0,
     this.treasury = const [],
+    this.treasuryOps = const [],
     this.log = const [],
     this.battle = const BattleState(),
     this.locations = const [],
@@ -565,6 +645,7 @@ class Campaign {
     templates: _readList(json['templates'], EncounterTemplate.fromJson),
     gold: json['gold'] as int? ?? 0,
     treasury: _readTreasury(json),
+    treasuryOps: _readList(json['treasuryOps'], TreasuryOperation.fromJson),
     log: _readList(json['log'], CampaignLogEntry.fromJson),
     battle: json['battle'] == null
         ? const BattleState()
@@ -588,6 +669,9 @@ class Campaign {
   final int gold;
   final List<TreasuryItem> treasury;
 
+  /// Журнал операций казны: каждая правка, с возможностью отмены откатом.
+  final List<TreasuryOperation> treasuryOps;
+
   /// История кампании: события, бои, добыча, квесты, опыт.
   final List<CampaignLogEntry> log;
 
@@ -609,6 +693,7 @@ class Campaign {
     List<EncounterTemplate>? templates,
     int? gold,
     List<TreasuryItem>? treasury,
+    List<TreasuryOperation>? treasuryOps,
     List<CampaignLogEntry>? log,
     BattleState? battle,
     List<MapLocation>? locations,
@@ -626,6 +711,7 @@ class Campaign {
     templates: templates ?? this.templates,
     gold: gold ?? this.gold,
     treasury: treasury ?? this.treasury,
+    treasuryOps: treasuryOps ?? this.treasuryOps,
     log: log ?? this.log,
     battle: battle ?? this.battle,
     locations: locations ?? this.locations,
@@ -645,6 +731,7 @@ class Campaign {
     'templates': [for (final t in templates) t.toJson()],
     'gold': gold,
     'treasury': [for (final t in treasury) t.toJson()],
+    'treasuryOps': [for (final o in treasuryOps) o.toJson()],
     'log': [for (final entry in log) entry.toJson()],
     'battle': battle.toJson(),
     'locations': [for (final l in locations) l.toJson()],

@@ -35,3 +35,6 @@ key.properties
 
 # Python-кэш инструментов
 __pycache__/
+
+# Локальный SDK Flutter (не коммитить)
+.toolcache/

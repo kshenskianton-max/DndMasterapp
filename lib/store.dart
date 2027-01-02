@@ -326,39 +326,132 @@ class AppStore extends ChangeNotifier {
     );
   }
 
-  /// Пополнение казны: золото и предметы (по английскому ключу каталога)
-  /// сливаются с уже лежащими позициями.
+  /// Быстрые правки золота подряд сливаются в одну операцию ленты.
+  static const String quickGoldReason = 'Быстрая правка';
+  static const Duration _mergeWindow = Duration(seconds: 10);
+
+  /// Нехватка для изменения: текст по дефицитным ресурсам или null.
+  String? treasuryShortage(
+    Campaign campaign, {
+    required int goldDelta,
+    required Map<String, int> itemDeltas,
+  }) {
+    final lacks = <String>[];
+    final goldLack = -(campaign.gold + goldDelta);
+    if (goldLack > 0) lacks.add('золота $goldLack зм');
+    for (final e in itemDeltas.entries) {
+      final have = campaign.treasury
+              .where((t) => t.ref == e.key)
+              .firstOrNull
+              ?.quantity ??
+          0;
+      final lack = -(have + e.value);
+      if (lack > 0) lacks.add('${e.key} ×$lack');
+    }
+    return lacks.isEmpty ? null : 'Не хватает: ${lacks.join(', ')}';
+  }
+
+  /// Применяет операцию к балансу и казне и пишет её в журнал операций.
+  Campaign _applyOp(Campaign c, TreasuryOperation op) {
+    final totals = {for (final t in c.treasury) t.ref: t.quantity};
+    op.itemDeltas.forEach((ref, delta) {
+      totals[ref] = (totals[ref] ?? 0) + delta;
+    });
+    return c.copyWith(
+      gold: c.gold + op.goldDelta,
+      treasury: [
+        for (final e in totals.entries)
+          if (e.value > 0) TreasuryItem(ref: e.key, quantity: e.value),
+      ],
+      treasuryOps: [...c.treasuryOps, op],
+    );
+  }
+
+  /// Пополнение казны: золото и предметы (по английскому ключу каталога).
   void addToTreasury({int gold = 0, List<String> items = const []}) {
+    final counts = <String, int>{};
+    for (final item in items) {
+      counts[item] = (counts[item] ?? 0) + 1;
+    }
     _editActive(
-      (c) => c.copyWith(
-        gold: c.gold + gold,
-        treasury: mergeTreasury([
-          ...c.treasury,
-          for (final item in items) TreasuryItem(ref: item),
-        ]),
+      (c) => _applyOp(
+        c,
+        TreasuryOperation(
+          id: newId(),
+          at: DateTime.now(),
+          kind: TreasuryOpKind.loot,
+          reason: 'Добыча',
+          goldDelta: gold,
+          itemDeltas: counts,
+        ),
       ),
     );
   }
 
   /// Меняет золото на [delta]. Баланс не уходит в минус: при нехватке
-  /// ничего не меняется и возвращается false.
-  bool adjustGold(int delta) {
+  /// ничего не меняется и возвращается false. Быстрые правки подряд
+  /// (в пределах 10 секунд) сливаются в одну операцию; баланс при этом
+  /// сохраняется сразу, без ожидания.
+  bool adjustGold(int delta, {String reason = quickGoldReason}) {
     final campaign = activeCampaign;
     if (campaign == null) return false;
-    if (campaign.gold + delta < 0) return false;
-    _editActive((c) => c.copyWith(gold: c.gold + delta));
+    if (treasuryShortage(campaign, goldDelta: delta, itemDeltas: const {}) !=
+        null) {
+      return false;
+    }
+    _editActive((c) {
+      final now = DateTime.now();
+      final last = c.treasuryOps.isEmpty ? null : c.treasuryOps.last;
+      final mergeable =
+          reason == quickGoldReason &&
+          last != null &&
+          last.kind == TreasuryOpKind.adjust &&
+          last.reason == quickGoldReason &&
+          last.reversedBy == null &&
+          now.difference(last.at) < _mergeWindow;
+      if (mergeable) {
+        return c.copyWith(
+          gold: c.gold + delta,
+          treasuryOps: [
+            ...c.treasuryOps.sublist(0, c.treasuryOps.length - 1),
+            last.copyWith(goldDelta: last.goldDelta + delta, at: now),
+          ],
+        );
+      }
+      return _applyOp(
+        c,
+        TreasuryOperation(
+          id: newId(),
+          at: now,
+          kind: TreasuryOpKind.adjust,
+          reason: reason,
+          goldDelta: delta,
+        ),
+      );
+    });
     return true;
   }
 
   /// Задаёт количество позиции казны; 0 убирает её целиком.
-  void setTreasuryQuantity(String ref, int quantity) {
+  void setTreasuryQuantity(
+    String ref,
+    int quantity, {
+    String reason = 'Ручная правка',
+  }) {
+    final current = treasuryQuantity(ref);
+    final delta = quantity - current;
+    if (delta == 0) return;
+    if (quantity < 0) return;
     _editActive(
-      (c) => c.copyWith(
-        treasury: mergeTreasury([
-          for (final t in c.treasury)
-            if (t.ref != ref) t,
-          if (quantity > 0) TreasuryItem(ref: ref, quantity: quantity),
-        ]),
+      (c) => _applyOp(
+        c,
+        TreasuryOperation(
+          id: newId(),
+          at: DateTime.now(),
+          kind: TreasuryOpKind.items,
+          reason: reason,
+          itemDeltas: {ref: delta},
+        ),
       ),
     );
   }
@@ -449,8 +542,13 @@ class AppStore extends ChangeNotifier {
   }
 
   /// Выдаёт награды квеста один раз: опыт группе, золото и предметы в казну.
+  /// Выдача пишется одной операцией казны (kind reward, со ссылкой на квест).
   void grantQuestRewards(Quest quest, {required String questTitle}) {
     if (quest.rewardsGranted) return;
+    final counts = <String, int>{};
+    for (final item in quest.rewardItems) {
+      counts[item] = (counts[item] ?? 0) + 1;
+    }
     _editActive((c) {
       final granted = <String, int>{};
       final characters = <Character>[];
@@ -471,13 +569,8 @@ class AppStore extends ChangeNotifier {
         if (quest.rewardGold > 0) '${quest.rewardGold} зм',
         ...quest.rewardItems,
       ].join(', ');
-      return c.copyWith(
+      final next = c.copyWith(
         characters: characters,
-        gold: c.gold + quest.rewardGold,
-        treasury: mergeTreasury([
-          ...c.treasury,
-          for (final item in quest.rewardItems) TreasuryItem(ref: item),
-        ]),
         quests: [
           for (final q in c.quests)
             q.id == quest.id
@@ -494,18 +587,56 @@ class AppStore extends ChangeNotifier {
           ),
         ],
       );
+      return _applyOp(
+        next,
+        TreasuryOperation(
+          id: newId(),
+          at: DateTime.now(),
+          kind: TreasuryOpKind.reward,
+          reason: 'Награда за квест «$questTitle»',
+          goldDelta: quest.rewardGold,
+          itemDeltas: counts,
+          questId: quest.id,
+        ),
+      );
     });
   }
 
   /// Откат наград квеста: снимает начисленный опыт, золото и предметы
   /// именно этой выдачи. Записи журнала персонажей остаются.
-  void revertQuestRewards(Quest quest) {
+  String? revertQuestRewards(Quest quest) {
+    final campaign = activeCampaign;
+    if (campaign == null) return null;
+    final current = campaign.quests.firstWhere(
+      (q) => q.id == quest.id,
+      orElse: () => quest,
+    );
+    if (!current.rewardsGranted) return null;
+    final rewardOps = [
+      for (final o in campaign.treasuryOps)
+        if (o.kind == TreasuryOpKind.reward &&
+            o.questId == current.id &&
+            o.reversedBy == null)
+          o,
+    ];
+    final rewardOp = rewardOps.isEmpty ? null : rewardOps.last;
+    final goldDelta = -(rewardOp?.goldDelta ?? current.rewardGold);
+    final itemDeltas = <String, int>{};
+    if (rewardOp != null) {
+      rewardOp.itemDeltas.forEach((ref, qty) => itemDeltas[ref] = -qty);
+    } else {
+      for (final item in current.rewardItems) {
+        itemDeltas[item] = (itemDeltas[item] ?? 0) - 1;
+      }
+    }
+    final shortage = treasuryShortage(
+      campaign,
+      goldDelta: goldDelta,
+      itemDeltas: itemDeltas,
+    );
+    if (shortage != null) return shortage;
+    final reverseId = newId();
     _editActive((c) {
-      final current = c.quests.firstWhere(
-        (q) => q.id == quest.id,
-        orElse: () => quest,
-      );
-      if (!current.rewardsGranted) return c;
       final characters = [
         for (final ch in c.characters)
           if ((current.grantedXp[ch.id] ?? 0) > 0)
@@ -518,21 +649,8 @@ class AppStore extends ChangeNotifier {
           else
             ch,
       ];
-      final treasury = [...c.treasury];
-      for (final item in current.rewardItems) {
-        final index = treasury.indexWhere((t) => t.ref == item);
-        if (index < 0) continue;
-        final t = treasury[index];
-        if (t.quantity > 1) {
-          treasury[index] = t.copyWith(quantity: t.quantity - 1);
-        } else {
-          treasury.removeAt(index);
-        }
-      }
-      return c.copyWith(
+      final next = c.copyWith(
         characters: characters,
-        gold: math.max(0, c.gold - current.rewardGold),
-        treasury: treasury,
         quests: [
           for (final q in c.quests)
             q.id == current.id
@@ -545,11 +663,82 @@ class AppStore extends ChangeNotifier {
             id: newId(),
             at: DateTime.now(),
             kind: LogKind.quest,
-            text: 'Отмена наград за «${current.title}»',
+            text: 'Отмена наград: ${current.title}',
           ),
         ],
       );
+      final applied = _applyOp(
+        next,
+        TreasuryOperation(
+          id: reverseId,
+          at: DateTime.now(),
+          kind: TreasuryOpKind.reverse,
+          reason: 'Отмена наград: ${current.title}',
+          goldDelta: goldDelta,
+          itemDeltas: itemDeltas,
+          questId: current.id,
+          reverses: rewardOp?.id,
+        ),
+      );
+      if (rewardOp == null) return applied;
+      return applied.copyWith(
+        treasuryOps: [
+          for (final o in applied.treasuryOps)
+            o.id == rewardOp.id ? o.copyWith(reversedBy: reverseId) : o,
+        ],
+      );
     });
+    return null;
+  }
+
+  /// Отмена операции казны откатом. Награда квеста отменяется через квест.
+  /// Возвращает сообщение об ошибке или null.
+  String? undoTreasuryOp(String opId) {
+    final campaign = activeCampaign;
+    if (campaign == null) return null;
+    final op = campaign.treasuryOps.where((o) => o.id == opId).firstOrNull;
+    if (op == null) return null;
+    if (op.reversedBy != null || op.kind == TreasuryOpKind.reverse) {
+      return 'Операция уже отменена';
+    }
+    if (op.kind == TreasuryOpKind.reward && op.questId != null) {
+      final quest = campaign.quests
+          .where((q) => q.id == op.questId)
+          .firstOrNull;
+      if (quest == null) return 'Квест не найден';
+      return revertQuestRewards(quest);
+    }
+    final itemDeltas = {
+      for (final e in op.itemDeltas.entries) e.key: -e.value,
+    };
+    final shortage = treasuryShortage(
+      campaign,
+      goldDelta: -op.goldDelta,
+      itemDeltas: itemDeltas,
+    );
+    if (shortage != null) return shortage;
+    final reverseId = newId();
+    _editActive((c) {
+      final applied = _applyOp(
+        c,
+        TreasuryOperation(
+          id: reverseId,
+          at: DateTime.now(),
+          kind: TreasuryOpKind.reverse,
+          reason: 'Отмена: ${op.reason}',
+          goldDelta: -op.goldDelta,
+          itemDeltas: itemDeltas,
+          reverses: op.id,
+        ),
+      );
+      return applied.copyWith(
+        treasuryOps: [
+          for (final o in applied.treasuryOps)
+            o.id == op.id ? o.copyWith(reversedBy: reverseId) : o,
+        ],
+      );
+    });
+    return null;
   }
 
   // Бой

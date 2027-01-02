@@ -77,18 +77,76 @@ class _TreasurySectionState extends State<TreasurySection> {
   }
 
   Future<void> _typeGoldChange() async {
-    final text = await promptText(
-      context,
-      title: tr(context, 'Изменить золото', 'Change gold'),
-      label: tr(
+    final result = await showDialog<(int, String)>(
+      context: context,
+      builder: (_) => const _GoldAmountDialog(),
+    );
+    if (result == null) return;
+    final (amount, reason) = result;
+    if (amount == 0) return;
+    if (widget.store.adjustGold(amount, reason: reason)) return;
+    final gold = widget.store.activeCampaign?.gold ?? 0;
+    _snack(
+      tr(
         context,
-        'Сумма: + получить, − потратить',
-        'Amount: + receive, − spend',
+        'Недостаточно золота: доступно $gold зм',
+        'Not enough gold: $gold gp available',
       ),
     );
-    final amount = int.tryParse((text ?? '').trim());
-    if (amount == null || amount == 0) return;
-    _adjustGold(amount);
+  }
+
+  void _undoOp(TreasuryOperation op) {
+    final error = widget.store.undoTreasuryOp(op.id);
+    if (error != null) _snack(error);
+  }
+
+  Widget _opsSection(BuildContext context, Campaign campaign) {
+    final textTheme = Theme.of(context).textTheme;
+    final ops = campaign.treasuryOps.reversed.take(50).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(title: tr(context, 'Операции казны', 'Treasury operations')),
+        if (ops.isEmpty)
+          HintText(tr(context, 'Операций пока нет', 'No operations yet')),
+        for (final op in ops)
+          AppCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HintText(
+                        '${formatDateTime(op.at)}'
+                        '${op.reversedBy != null ? ' · отменено' : ''}',
+                      ),
+                      Text(op.reason, style: textTheme.titleSmall),
+                      Text(_opDetails(op)),
+                    ],
+                  ),
+                ),
+                if (op.reversedBy == null && op.kind != TreasuryOpKind.reverse)
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                    onPressed: () => _undoOp(op),
+                    child: Text(tr(context, 'Отменить', 'Undo')),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _opDetails(TreasuryOperation op) {
+    final parts = <String>[
+      if (op.goldDelta != 0)
+        '${op.goldDelta > 0 ? '+' : '−'}${op.goldDelta.abs()} зм',
+      for (final e in op.itemDeltas.entries)
+        '${e.key} ${e.value > 0 ? '+' : '−'}${e.value.abs()}',
+    ];
+    return parts.isEmpty ? '—' : parts.join(', ');
   }
 
   void _removeAll(TreasuryItem item, String name) {
@@ -265,6 +323,8 @@ class _TreasurySectionState extends State<TreasurySection> {
         if (visible.isEmpty) HintText(tr(context, 'Предметов нет', 'No items')),
         for (final group in TreasuryGroup.values)
           ..._groupRows(context, group, visible, byName),
+        const SizedBox(height: appGap),
+        _opsSection(context, campaign),
       ],
     );
   }
@@ -356,6 +416,101 @@ class _TreasurySectionState extends State<TreasurySection> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Точная сумма золота: знак задаёт направление, причина — чипом или строкой.
+class _GoldAmountDialog extends StatefulWidget {
+  const _GoldAmountDialog();
+
+  @override
+  State<_GoldAmountDialog> createState() => _GoldAmountDialogState();
+}
+
+class _GoldAmountDialogState extends State<_GoldAmountDialog> {
+  static const _presets = [
+    'Покупка',
+    'Услуги',
+    'Продажа',
+    'Награда',
+    'Ручная правка',
+  ];
+  final _amount = TextEditingController();
+  final _custom = TextEditingController();
+  String _preset = 'Ручная правка';
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _custom.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    final amount = int.tryParse(_amount.text.trim());
+    if (amount == null || amount == 0) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final custom = _custom.text.trim();
+    Navigator.of(context).pop((amount, custom.isEmpty ? _preset : custom));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(tr(context, 'Изменить золото', 'Change gold')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: tr(
+                  context,
+                  'Сумма: + получить, − потратить',
+                  'Amount: + receive, − spend',
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in _presets)
+                  ChoiceChip(
+                    label: Text(p),
+                    selected: _preset == p,
+                    onSelected: (_) => setState(() => _preset = p),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _custom,
+              decoration: InputDecoration(
+                labelText: tr(context, 'Своя причина', 'Custom reason'),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(tr(context, 'Отмена', 'Cancel')),
+        ),
+        FilledButton(
+          onPressed: _apply,
+          child: Text(tr(context, 'Применить', 'Apply')),
+        ),
+      ],
     );
   }
 }

@@ -122,7 +122,13 @@ class _QuestCard extends StatelessWidget {
           action: SnackBarAction(
             label: tr(context, 'Отменить', 'Undo'),
             onPressed: () {
-              store.revertQuestRewards(updated);
+              final error = store.revertQuestRewards(updated);
+              if (error != null) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(error)));
+                return;
+              }
               store.saveQuest(quest);
             },
           ),
@@ -451,7 +457,12 @@ class _QuestEditPageState extends State<QuestEditPage> {
   void _revert() {
     final old = widget.quest;
     if (old == null) return;
-    widget.store.revertQuestRewards(old);
+    final error = widget.store.revertQuestRewards(old);
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error)));
+    }
     setState(() {});
   }
 

@@ -1,0 +1,64 @@
+{
+  "_synthetic": "Синтетическая legacy-копия (schemaVersion 1, казна в формате loot). Не персональные данные.",
+  "schemaVersion": 1,
+  "campaigns": [
+    {
+      "id": "legacy-c1",
+      "name": "Синтетическая кампания (legacy)",
+      "description": "",
+      "levelMode": "xp",
+      "createdAt": "2027-01-02T10:00:00",
+      "characters": [
+        {
+          "id": "ch1",
+          "name": "Алиса",
+          "classKey": "wizard",
+          "level": 2,
+          "xp": 300,
+          "xpLog": []
+        }
+      ],
+      "quests": [
+        {
+          "id": "q1",
+          "title": "Доставка тележки",
+          "description": "досать тележку",
+          "location": "город",
+          "kind": "side",
+          "status": "completed",
+          "steps": [],
+          "history": [],
+          "rewardXp": 0,
+          "rewardGold": 40,
+          "rewardItems": [
+            "Potion of Healing",
+            "Zorblax Relic (нет в каталоге)"
+          ],
+          "rewardsGranted": true,
+          "splitEqual": true,
+          "grantedXp": {}
+        }
+      ],
+      "notes": [],
+      "map": {},
+      "plot": {},
+      "templates": [],
+      "gold": 114,
+      "loot": [
+        "Lantern of Revealing",
+        "Potion of Thunder Resistance"
+      ],
+      "log": [
+        {
+          "id": "l1",
+          "at": "2027-01-02T15:29:00",
+          "kind": "loot",
+          "text": "114 зм, Lantern of Revealing, Potion of Thunder Resistance"
+        }
+      ],
+      "battle": {},
+      "locations": []
+    }
+  ],
+  "activeCampaignId": "legacy-c1"
+}

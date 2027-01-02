@@ -52,12 +52,15 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.enterText(find.byType(TextField).first, 'Совет в Теневом лесу');
+    await tester.enterText(
+      find.byType(TextField).first,
+      'Совет в Теневом лесу',
+    );
     await tester.enterText(
       find.byType(TextField).at(1),
       'Первый абзац.\n\nВторой абзац.',
     );
-    await tester.tap(find.byIcon(Icons.check));
+    await tester.tap(find.byTooltip('Сохранить'));
     await tester.pump();
 
     final block = store.activeCampaign!.plot.blocks.single;
@@ -82,7 +85,9 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: CampaignTab(store: store))),
+      MaterialApp(
+        home: Scaffold(body: CampaignTab(store: store)),
+      ),
     );
     await tester.pump();
 

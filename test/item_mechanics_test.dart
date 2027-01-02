@@ -19,7 +19,7 @@ void main() {
     expect(thunder.effectRu, 'Сопротивление урону громом на 1 час.');
 
     // Записи без механики остаются без полей.
-    expect(byId['potion-of-speed']!.effectRu, isNull);
+    expect(byId['philter-of-love']!.effectRu, isNull);
   });
 
   test(

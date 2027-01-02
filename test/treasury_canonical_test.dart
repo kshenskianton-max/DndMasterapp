@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:dnd_master_assistant/models.dart';
 import 'package:dnd_master_assistant/store.dart';
 
 void main() {
@@ -13,7 +12,8 @@ void main() {
     store.addToTreasury(items: ['potion-of-healing']);
     store.addToTreasury(items: ['Potion of Healing']);
     final before = store.activeCampaign!;
-    expect(before.treasury.length, 3);
+    // Две записи: по названию и по id (третья добавка слилась с первой).
+    expect(before.treasury.length, 2);
     final opsBefore = before.treasuryOps.length;
 
     store.canonicalizeTreasuryRefs({'Potion of Healing': 'potion-of-healing'});

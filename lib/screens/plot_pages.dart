@@ -32,6 +32,7 @@ class PlotBoardPage extends StatefulWidget {
 
 class _PlotBoardPageState extends State<PlotBoardPage> {
   final TransformationController _zoom = TransformationController();
+  bool _magnet = true;
   String? _dragId;
   Offset _dragPos = Offset.zero;
 
@@ -76,11 +77,6 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
           appBar: AppBar(
             title: Text(tr(context, 'Сюжетная доска', 'Plot board')),
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            icon: const Icon(Icons.add),
-            label: Text(tr(context, 'Блок', 'Block')),
-            onPressed: () => _addBlock(context),
-          ),
           body: Column(
             children: [
               Padding(
@@ -118,10 +114,78 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
                   ),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(appGap, 0, appGap, appGap),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: () => _addBlock(context),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: Text(tr(context, 'Блок', 'Block')),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: () => setState(() => _magnet = !_magnet),
+                        icon: Icon(
+                          _magnet ? Icons.link : Icons.link_off,
+                          size: 18,
+                        ),
+                        label: Text(tr(context, 'Магнит', 'Magnet')),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: _renumber,
+                        icon: const Icon(Icons.format_list_numbered, size: 18),
+                        label: Text(tr(context, 'Порядок', 'Order')),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Порядок по цепочке: от верхнего левого блока по связям; остальные — в конце.
+  void _renumber() {
+    final plot = _plotOf(widget.store);
+    if (plot.blocks.isEmpty) return;
+    final byId = {for (final b in plot.blocks) b.id: b};
+    final sorted = [...plot.blocks]
+      ..sort((a, b) => a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x));
+    final order = <String>[];
+    final queue = <String>[sorted.first.id];
+    while (queue.isNotEmpty) {
+      final id = queue.removeAt(0);
+      if (order.contains(id)) continue;
+      order.add(id);
+      for (final l in plot.links) {
+        if (l.fromId == id) queue.add(l.toId);
+        if (l.toId == id) queue.add(l.fromId);
+      }
+    }
+    for (final b in sorted) {
+      if (!order.contains(b.id)) order.add(b.id);
+    }
+    widget.store.savePlot(
+      plot.copyWith(blocks: [for (final id in order) byId[id]!]),
     );
   }
 
@@ -140,7 +204,9 @@ class _PlotBoardPageState extends State<PlotBoardPage> {
       _clampD(_dragPos.dy + delta.dy / scale, _canvasH - _blockH),
     );
     setState(() {
-      _dragPos = _snapped(block.id, raw, _plotOf(widget.store).blocks);
+      _dragPos = _magnet
+          ? _snapped(block.id, raw, _plotOf(widget.store).blocks)
+          : raw;
     });
   }
 

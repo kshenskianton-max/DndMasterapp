@@ -54,9 +54,7 @@ void main() {
     await tester.pump();
     expect(tester.widget<OutlinedButton>(minus1).onPressed, isNull);
 
-    await tester.tap(
-      find.widgetWithText(SwitchListTile, 'Split XP equally'),
-    );
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Split XP equally'));
     await tester.pump();
     expect(
       find.text('Off: each character gets the full amount'),

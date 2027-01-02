@@ -57,6 +57,17 @@ class _MapTabState extends State<MapTab> {
           appBar: AppBar(
             title: Text(tr(context, 'Карта', 'Map')),
             actions: [
+              if (map.imageRef != null)
+                IconButton(
+                  tooltip: tr(context, 'Подгонять под сетку', 'Fit to grid'),
+                  icon: Icon(
+                    map.fitToGrid ? Icons.aspect_ratio : Icons.crop_free,
+                  ),
+                  onPressed: () => widget.store.setMapFit(
+                    !map.fitToGrid,
+                    locationId: _locationId,
+                  ),
+                ),
               IconButton(
                 tooltip: tr(context, 'Список меток', 'Marker list'),
                 icon: const Icon(Icons.format_list_bulleted),
@@ -386,7 +397,10 @@ class _MapCanvas extends StatelessWidget {
           children: [
             if (map.imageRef != null)
               Positioned.fill(
-                child: ImageStore.view(map.imageRef!, fit: BoxFit.fill),
+                child: ImageStore.view(
+                  map.imageRef!,
+                  fit: map.fitToGrid ? BoxFit.fill : BoxFit.contain,
+                ),
               ),
             Positioned.fill(
               child: CustomPaint(painter: _GridPainter(scheme.outlineVariant)),
@@ -397,7 +411,9 @@ class _MapCanvas extends StatelessWidget {
                 top: marker.y * cellPx - marker.size / 2 - 24,
                 width: 140,
                 child: IgnorePointer(
-                  child: Center(child: _MarkerLabel(text: marker.name)),
+                  child: Center(
+                    child: _MarkerLabel(text: marker.name.toLowerCase()),
+                  ),
                 ),
               ),
             for (final marker in map.markers)
@@ -550,6 +566,38 @@ class _MarkerPageState extends State<MarkerPage> {
   late MarkerKind _kind = widget.marker?.kind ?? MarkerKind.other;
   late double _size = widget.marker?.size ?? 24;
   late int _color = widget.marker?.color ?? 0;
+  late String _noteId = widget.marker?.noteId ?? '';
+
+  String _linkedTitle(BuildContext context) {
+    final notes = widget.store.activeCampaign?.notes ?? const <Note>[];
+    for (final note in notes) {
+      if (note.id == _noteId) return note.title;
+    }
+    return tr(context, 'Не связано', 'Not linked');
+  }
+
+  Future<void> _pickNote() async {
+    final notes = widget.store.activeCampaign?.notes ?? const <Note>[];
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(tr(ctx, 'Связать с заметкой', 'Link to note')),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(ctx).pop(''),
+            child: Text(tr(ctx, 'Не связано', 'Not linked')),
+          ),
+          for (final note in notes)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(note.id),
+              child: Text(note.title),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _noteId = picked);
+  }
 
   @override
   void dispose() {
@@ -579,6 +627,7 @@ class _MarkerPageState extends State<MarkerPage> {
       x: old?.x ?? widget.x,
       y: old?.y ?? widget.y,
       note: _note.text.trim(),
+      noteId: _noteId,
       distanceKm: distanceText.isEmpty ? null : double.tryParse(distanceText),
       size: _size,
       color: _color,
@@ -690,6 +739,13 @@ class _MarkerPageState extends State<MarkerPage> {
             ),
           ),
           const SizedBox(height: appGap),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(tr(context, 'Связано', 'Linked')),
+            subtitle: Text(_linkedTitle(context)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _pickNote,
+          ),
           Row(
             children: [
               Text(

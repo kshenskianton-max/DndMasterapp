@@ -361,6 +361,7 @@ class MapMarker {
     this.distanceKm,
     this.size = 24,
     this.color = 0,
+    this.noteId = '',
   });
 
   factory MapMarker.fromJson(Map<String, dynamic> json) => MapMarker(
@@ -373,6 +374,7 @@ class MapMarker {
     distanceKm: (json['distanceKm'] as num?)?.toDouble(),
     size: (json['size'] as num? ?? 24).toDouble(),
     color: json['color'] as int? ?? 0,
+    noteId: json['noteId'] as String? ?? '',
   );
 
   final String id;
@@ -391,6 +393,9 @@ class MapMarker {
   /// Индекс цвета метки в палитре (0..5).
   final int color;
 
+  /// Связанная заметка (NPC или место); пусто — не связано.
+  final String noteId;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -401,6 +406,7 @@ class MapMarker {
     'y': y,
     'note': note,
     'distanceKm': distanceKm,
+    'noteId': noteId,
   };
 }
 
@@ -412,6 +418,7 @@ class CampaignMap {
     this.partyY = 1.5,
     this.markers = const [],
     this.imageRef,
+    this.fitToGrid = true,
   });
 
   factory CampaignMap.fromJson(Map<String, dynamic> json) => CampaignMap(
@@ -420,6 +427,7 @@ class CampaignMap {
     partyY: (json['partyY'] as num?)?.toDouble() ?? 1.5,
     markers: _readList(json['markers'], MapMarker.fromJson),
     imageRef: json['imageRef'] as String?,
+    fitToGrid: json['fitToGrid'] as bool? ?? true,
   );
 
   final double kmPerCell;
@@ -430,6 +438,9 @@ class CampaignMap {
   /// Ссылка на картинку карты (см. ImageStore); null — без картинки.
   final String? imageRef;
 
+  /// Картинка растягивается по клеткам (true) или вписывается целиком (false).
+  final bool fitToGrid;
+
   CampaignMap copyWith({
     double? kmPerCell,
     double? partyX,
@@ -437,12 +448,14 @@ class CampaignMap {
     List<MapMarker>? markers,
     String? imageRef,
     bool clearImage = false,
+    bool? fitToGrid,
   }) => CampaignMap(
     kmPerCell: kmPerCell ?? this.kmPerCell,
     partyX: partyX ?? this.partyX,
     partyY: partyY ?? this.partyY,
     markers: markers ?? this.markers,
     imageRef: clearImage ? null : (imageRef ?? this.imageRef),
+    fitToGrid: fitToGrid ?? this.fitToGrid,
   );
 
   Map<String, dynamic> toJson() => {
@@ -451,6 +464,7 @@ class CampaignMap {
     'partyY': partyY,
     'markers': [for (final m in markers) m.toJson()],
     'imageRef': imageRef,
+    'fitToGrid': fitToGrid,
   };
 }
 

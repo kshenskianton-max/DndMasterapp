@@ -950,6 +950,14 @@ class AppStore extends ChangeNotifier {
   }
 
   /// Задаёт картинку карты. Прежний файл удаляется, если он заменён.
+  /// Переключатель «Подогнать под сетку».
+  void setMapFit(bool fit, {String? locationId}) {
+    final campaign = activeCampaign;
+    if (campaign == null) return;
+    final map = mapFor(campaign, locationId);
+    updateMap(map.copyWith(fitToGrid: fit), locationId: locationId);
+  }
+
   void setMapImage(String? ref, {String? locationId}) {
     final campaign = activeCampaign;
     final old = campaign == null ? null : mapFor(campaign, locationId).imageRef;

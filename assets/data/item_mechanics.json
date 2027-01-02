@@ -236,5 +236,25 @@
   "effectRu": "Можно дышать под водой.",
   "durationText": "1 час",
   "sourceRef": "SRD 5.1"
+ },
+ "oil-of-etherealness": {
+  "effectRu": "Наносится на существо (10 минут): эффект заклинания «Эфирность».",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "oil-of-sharpness": {
+  "effectRu": "Покрывает одно колющее или рубящее оружие либо до 5 боеприпасов (1 минута): +3 к броскам атаки и урона.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
+ },
+ "oil-of-slipperiness": {
+  "effectRu": "Наносится на существо (10 минут): эффект заклинания «Свобода передвижения».",
+  "durationText": "8 часов",
+  "sourceRef": "SRD 5.1"
+ },
+ "philter-of-love": {
+  "effectRu": "При следующей встрече в течение 10 минут вы очаровываетесь этим существом.",
+  "durationText": "1 час",
+  "sourceRef": "SRD 5.1"
  }
 }

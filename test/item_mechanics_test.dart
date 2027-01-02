@@ -23,10 +23,12 @@ void main() {
   });
 
   test(
-    'зелья и свитки каталога: у каждой записи есть цена или механика',
+    'все зелья и свитки каталога имеют эффект (SRD 5.1)',
     () async {
       final items = await loadItems(rootBundle);
-      for (final item in items.where((i) => i.category == 'scroll')) {
+      for (final item in items.where(
+        (i) => i.category == 'potion' || i.category == 'scroll',
+      )) {
         expect(item.effectRu, isNotNull, reason: item.id);
       }
     },

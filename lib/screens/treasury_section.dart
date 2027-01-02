@@ -38,6 +38,24 @@ String treasuryGroupLabel(BuildContext context, TreasuryGroup group) =>
 
 /// Казна группы: золото с шагами ±1/±10 и точным вводом, предметы по группам
 /// с количествами и удалением (с отменой).
+/// Расходуемые предметы: зелья и свитки.
+bool isConsumable(SrdItem item) =>
+    item.category == 'potion' || item.category == 'scroll';
+
+/// Цена продажи в зм: половина цены каталога (правило 5e), целыми зм.
+/// null, если цена неизвестна или выручка меньше 1 зм.
+int? sellPriceGp(SrdItem item) {
+  final match = RegExp(r'^([\d.]+)\s*(cp|sp|ep|gp|pp)$').firstMatch(
+    (item.cost ?? '').trim(),
+  );
+  if (match == null) return null;
+  final amount = double.tryParse(match.group(1)!);
+  if (amount == null) return null;
+  const perGp = {'cp': 0.01, 'sp': 0.1, 'ep': 0.5, 'gp': 1.0, 'pp': 10.0};
+  final gp = amount * perGp[match.group(2)!]! / 2;
+  return gp >= 1 ? gp.floor() : null;
+}
+
 class TreasurySection extends StatefulWidget {
   const TreasurySection({super.key, required this.store});
 
@@ -200,9 +218,13 @@ class _TreasurySectionState extends State<TreasurySection> {
     );
   }
 
-  void _stepDown(TreasuryItem item, String name) {
+  void _stepDown(
+    TreasuryItem item,
+    String name, {
+    String reason = 'Ручная правка',
+  }) {
     final next = item.quantity - 1;
-    widget.store.setTreasuryQuantity(item.ref, next);
+    widget.store.setTreasuryQuantity(item.ref, next, reason: reason);
     if (next > 0) return;
     _snack(
       tr(context, '$name убран из казны', '$name removed from treasury'),
@@ -236,12 +258,53 @@ class _TreasurySectionState extends State<TreasurySection> {
           ),
         ),
         actions: [
+          if (item != null && isConsumable(item))
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _stepDown(
+                  entry,
+                  name,
+                  reason: tr(context, 'Использовано: $name', 'Used: $name'),
+                );
+              },
+              child: Text(tr(context, 'Использовать', 'Use')),
+            ),
+          if (item != null && sellPriceGp(item) != null)
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _sell(entry, name, item);
+              },
+              child: Text(
+                tr(
+                  context,
+                  'Продать за ${sellPriceGp(item)} зм',
+                  'Sell for ${sellPriceGp(item)} gp',
+                ),
+              ),
+            ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(tr(context, 'Закрыть', 'Close')),
           ),
         ],
       ),
+    );
+  }
+
+  /// Продажа: одна единица уходит из казны, золото приходит по половине цены.
+  void _sell(TreasuryItem entry, String name, SrdItem item) {
+    final price = sellPriceGp(item);
+    if (price == null) return;
+    widget.store.adjustGold(
+      price,
+      reason: tr(context, 'Продажа: $name', 'Sold: $name'),
+    );
+    _stepDown(
+      entry,
+      name,
+      reason: tr(context, 'Продажа: $name', 'Sold: $name'),
     );
   }
 

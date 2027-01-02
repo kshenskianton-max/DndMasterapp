@@ -38,3 +38,4 @@ __pycache__/
 
 # Локальный SDK Flutter (не коммитить)
 .toolcache/
+.ci-logs/
